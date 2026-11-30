@@ -4413,6 +4413,55 @@ html body .scr.edu-v93 #edu-v93-map .geo-lesson .geo-lesson-name {
   }
 }
 </style>
+
+<style id="edu-v209-balanced-label-width">
+/* The actual width is calculated per label, rather than the same 190px cap. */
+html body .scr.edu-v93 #edu-v93-map .geo-lesson .geo-lesson-name{
+  width:var(--edu-v209-label-width, max-content)!important;
+  max-width:min(190px, 39vw)!important;
+  min-width:0!important;
+  padding:7px 9px!important;
+  box-sizing:border-box!important;
+  flex:0 0 auto!important;
+}
+</style>
+<script id="edu-v209-fit-lesson-labels">
+(function(){
+  function fitLabels(){
+    const map=document.querySelector('.scr.edu-v93 #edu-v93-map');
+    if(!map)return;
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    map.querySelectorAll('.geo-lesson-name').forEach(el=>{
+      const name=el.textContent.trim();
+      if(!name)return;
+      const style=getComputedStyle(el);
+      ctx.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+      const words=name.split(/\s+/);
+      const max=Math.min(190,innerWidth*.39),pad=18;
+      const min=Math.min(max,Math.max(82,Math.ceil(Math.max(...words.map(w=>ctx.measureText(w).width)))+pad));
+      let best=max,bestScore=Infinity;
+      for(let width=Math.ceil(min);width<=max;width+=2){
+        const usable=width-pad;
+        let lines=[],line='';
+        for(const word of words){
+          const test=line?line+' '+word:word;
+          if(line&&ctx.measureText(test).width>usable){lines.push(line);line=word;}else line=test;
+        }
+        if(line)lines.push(line);
+        const empty=lines.reduce((sum,l)=>sum+Math.max(0,usable-ctx.measureText(l).width),0);
+        const score=lines.length*36+width*.13+empty*.085;
+        if(score<bestScore){bestScore=score;best=width;}
+      }
+      el.style.setProperty('--edu-v209-label-width',Math.ceil(best)+'px');
+    });
+  }
+  let queued=false;
+  function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;fitLabels();});}
+  new MutationObserver(queue).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',queue,{passive:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue,{once:true});else queue();
+})();
+</script>
 </head>
 <body>
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
