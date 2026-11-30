@@ -4208,6 +4208,54 @@ html body:has(.edu-v93) .scr.edu-v93{
 }
 </style>
 
+
+<style id="edu-v204-stable-landscape">
+/* Do not re-fit the landscape when Chrome's address bar collapses during scrolling. */
+html body:has(.edu-v93) #edu-v202-backdrop{
+  background-attachment:scroll!important;
+  background-repeat:no-repeat!important;
+  transform:none!important;
+  transition:none!important;
+  contain:paint!important;
+}
+html body:has(.edu-v93) .scr.edu-v93,
+html body:has(.edu-v93) .scr.edu-v93 #edu-v93-map{
+  background-image:none!important;
+}
+</style>
+<script id="edu-v204-freeze-landscape-script">
+(function(){
+  'use strict';
+  let active=false;
+  const imgW=850,imgH=1510;
+  function freezeLandscape(){
+    const visible=!!document.querySelector('.scr.edu-v93');
+    const layer=document.getElementById('edu-v202-backdrop');
+    if(!visible){active=false;return;}
+    if(active||!layer)return;
+    active=true;
+    // A stable viewport snapshot is taken ONLY when the grade page opens.
+    // Scroll and browser-bar resizing never recompute the background crop.
+    const w=Math.max(1,document.documentElement.clientWidth||window.innerWidth);
+    const h=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0,
+      (window.screen&&window.screen.height)||0);
+    const scale=Math.max(w/imgW,h/imgH);
+    const renderedW=Math.ceil(imgW*scale),renderedH=Math.ceil(imgH*scale);
+    layer.style.setProperty('width',w+'px','important');
+    layer.style.setProperty('height',h+'px','important');
+    layer.style.setProperty('min-height',h+'px','important');
+    layer.style.setProperty('max-height',h+'px','important');
+    layer.style.setProperty('background-size',renderedW+'px '+renderedH+'px','important');
+    layer.style.setProperty('background-position',Math.round((w-renderedW)/2)+'px 0px','important');
+  }
+  function check(){freezeLandscape();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});
+  else check();
+  new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('pageshow',check);
+})();
+</script>
+
 </head>
 <body>
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
