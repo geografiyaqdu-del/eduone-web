@@ -4345,6 +4345,48 @@ html body .scr.edu-v93 #edu-v93-map > svg#edu-v93-road {
 html body .scr.edu-v93 #edu-v93-map > .geo-chapter,
 html body .scr.edu-v93 #edu-v93-map > .geo-lesson {position:relative!important;z-index:2!important;}
 </style>
+
+<style id="edu-v207-banner-scrolls-with-lessons">
+/* The grade-7 screen is the sole scroll container.  Keeping the header
+   and map as siblings in the same scroll flow makes them move together,
+   while #edu-v202-backdrop remains fixed behind both. */
+html body:has(.scr.edu-v93) .scr.edu-v93 {
+  display:block!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y!important;
+  scrollbar-width:none;
+  height:100%!important;
+  max-height:100%!important;
+}
+html body:has(.scr.edu-v93) .scr.edu-v93::-webkit-scrollbar{display:none}
+html body:has(.scr.edu-v93) .scr.edu-v93 > .geo-top.geo-premium-banner {
+  position:relative!important;
+  top:auto!important;
+  display:block!important;
+  width:100%!important;
+  z-index:3!important;
+}
+html body:has(.scr.edu-v93) .scr.edu-v93 > #edu-v93-map {
+  position:relative!important;
+  display:block!important;
+  flex:none!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  touch-action:auto!important;
+  padding-bottom:60px!important;
+}
+/* Road retains the full content height calculated by drawRoad(). */
+html body:has(.scr.edu-v93) .scr.edu-v93 #edu-v93-road {
+  max-height:none!important;
+  transform:none!important;
+}
+</style>
 </head>
 <body>
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
