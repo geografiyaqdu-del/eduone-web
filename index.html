@@ -4256,6 +4256,79 @@ html body:has(.edu-v93) .scr.edu-v93 #edu-v93-map{
 })();
 </script>
 
+
+<style id="edu-v205-internal-scroll-fix">
+/* Only the Geography grade-7 screen uses an internal scroller.
+   This prevents the document itself from scrolling and triggering
+   Chrome's address-bar collapse in normal touch scrolling. */
+html:has(.scr.edu-v93),
+html body:has(.scr.edu-v93) {
+  height:100%!important;
+  width:100%!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+html body:has(.scr.edu-v93) #app {
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-width:none!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+html body:has(.scr.edu-v93) .scr.edu-v93 {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  gap:0!important;
+  background:transparent!important;
+}
+html body:has(.scr.edu-v93) .scr.edu-v93 > .geo-top.geo-premium-banner {
+  position:relative!important;
+  top:auto!important;
+  flex:0 0 auto!important;
+  z-index:30!important;
+  margin:0!important;
+}
+html body:has(.scr.edu-v93) .scr.edu-v93 > #edu-v93-map {
+  position:relative!important;
+  display:block!important;
+  flex:1 1 0%!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y!important;
+  padding-bottom:32px!important;
+  background:transparent!important;
+  scrollbar-width:none;
+}
+html body:has(.scr.edu-v93) .scr.edu-v93 > #edu-v93-map::-webkit-scrollbar {
+  display:none;
+}
+html body:has(.scr.edu-v93) #edu-v202-backdrop {
+  position:fixed!important;
+  inset:0!important;
+  pointer-events:none!important;
+  transform:none!important;
+  transition:none!important;
+  background-repeat:no-repeat!important;
+}
+</style>
+
 </head>
 <body>
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
