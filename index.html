@@ -4453,6 +4453,19 @@ html body .scr.edu-v93 #edu-v93-map .geo-lesson .geo-lesson-name{
         if(score<bestScore){bestScore=score;best=width;}
       }
       el.style.setProperty('--edu-v209-label-width',Math.ceil(best)+'px');
+      // V210: Force a compact card for the two titles that were still oversized.
+      // Use the rendered font and a fixed wrapping width, not a wide parent card.
+      const normalized=name.replace(/\s+/g,' ').trim().toLowerCase();
+      if(normalized==='geografik kashfiyotlar va hozirgi zamon geografiyasi'){
+        el.style.setProperty('width','176px','important');
+        el.style.setProperty('max-width','176px','important');
+        el.style.setProperty('min-width','0px','important');
+      }else if(normalized==='geografik koordinatalar'){
+        el.style.setProperty('width','154px','important');
+        el.style.setProperty('max-width','154px','important');
+        el.style.setProperty('min-width','0px','important');
+      }
+
     });
   }
   let queued=false;
