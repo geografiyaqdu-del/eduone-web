@@ -4387,6 +4387,32 @@ html body:has(.scr.edu-v93) .scr.edu-v93 #edu-v93-road {
   transform:none!important;
 }
 </style>
+
+<style id="edu-v208-auto-sized-lesson-labels">
+/* V208: label follows the text rather than occupying a fixed-width card.
+   Keep the existing road, background, scrolling, banners and node positions. */
+html body .scr.edu-v93 #edu-v93-map .geo-lesson .geo-lesson-name {
+  box-sizing:border-box!important;
+  width:max-content!important;
+  max-width:min(190px,39vw)!important;
+  min-width:0!important;
+  padding:7px 11px!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  hyphens:none!important;
+  text-align:center!important;
+}
+@media(max-width:365px){
+  html body .scr.edu-v93 #edu-v93-map .geo-lesson .geo-lesson-name {
+    width:max-content!important;
+    max-width:40vw!important;
+    padding:7px 9px!important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
