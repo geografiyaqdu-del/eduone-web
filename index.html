@@ -7218,5 +7218,47 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-v212]');if(!b)
 document.addEventListener('click',function(e){const node=e.target.closest('[data-geo-lesson]');if(!node)return;if(!document.getElementById('edu-v93-map')?.contains(node))return;if(!node.classList.contains('active')&&!node.classList.contains('done'))return;e.preventDefault();e.stopImmediatePropagation();openLesson(node.dataset.geoLesson)},true);
 window.eduOneOpenGeo7Lesson=openLesson;
 })();
-</script></body>
+</script>
+<style id="edu-v217-effective-last-overrides">
+/* V217: IMPORTANT: placed after V215 body-level CSS so the final rules actually win. */
+#edu-v212-lesson .player{
+  aspect-ratio:1.87/1!important;
+  height:auto!important;min-height:0!important;
+  background-size:cover!important;
+  background-position:center center!important;
+}
+#edu-v212-lesson .titleline{
+  display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:9px!important;
+  margin:14px 0 12px!important;width:100%!important;
+}
+#edu-v212-lesson .titleline .title{
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  width:auto!important;font-size:clamp(20px,4.7vw,28px)!important;
+  line-height:1.17!important;letter-spacing:-.02em!important;
+}
+#edu-v212-lesson .titletools{flex:0 0 auto!important;gap:9px!important}
+#edu-v212-lesson .panel.prog{
+  display:grid!important;
+  grid-template-columns:clamp(65px,16.8vw,90px) minmax(0,1fr) clamp(93px,24.5vw,138px)!important;
+  gap:clamp(7px,1.6vw,13px)!important;
+  align-items:center!important;padding:clamp(10px,2.2vw,15px)!important;
+}
+#edu-v212-lesson .circle{width:clamp(65px,16.8vw,90px)!important;height:clamp(65px,16.8vw,90px)!important}
+#edu-v212-lesson .circle span{font-size:clamp(23px,5.5vw,31px)!important;font-weight:900!important}
+#edu-v212-lesson .prog-copy{min-width:0!important;width:auto!important;flex:1 1 auto!important;padding-left:clamp(7px,1.8vw,12px)!important}
+#edu-v212-lesson .prog-copy h3{font-size:clamp(14px,3.45vw,20px)!important;line-height:1.13!important;margin:0 0 6px!important;overflow-wrap:normal!important;word-break:normal!important}
+#edu-v212-lesson .prog-copy .muted{font-size:clamp(12px,2.9vw,16px)!important;line-height:1.25!important}
+#edu-v212-lesson .goal{width:100%!important;max-width:100%!important;min-width:0!important}
+@media(max-width:370px){
+ #edu-v212-lesson .panel.prog{grid-template-columns:60px minmax(0,1fr) 86px!important;gap:5px!important;padding:8px!important}
+ #edu-v212-lesson .circle{width:60px!important;height:60px!important}
+ #edu-v212-lesson .circle span{font-size:22px!important}
+ #edu-v212-lesson .prog-copy h3{font-size:13px!important}
+ #edu-v212-lesson .prog-copy .muted{font-size:11px!important}
+ #edu-v212-lesson .goal{padding:6px 3px!important}
+ #edu-v212-lesson .titleline .title{font-size:19px!important}
+}
+</style>
+</body>
 </html>
