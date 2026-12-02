@@ -7729,5 +7729,53 @@ window.eduOneOpenGeo7Lesson=openLesson;
  #edu-v212-lesson h3.section{font-size:16px!important}
 }
 </style>
+
+<style id="edu-v228-compact-viewport-fix">
+/* Only compact the mastery panel and materials heading; preserve premium 3D cards/video. */
+#edu-v212-lesson .panel.prog{
+  min-height:0!important;height:clamp(72px,10.3dvh,88px)!important;
+  padding:7px 10px!important;
+  grid-template-columns:clamp(57px,15vw,75px) minmax(0,1fr) clamp(83px,23vw,117px)!important;
+  gap:clamp(5px,1.5vw,10px)!important;
+  margin-top:0!important;margin-bottom:8px!important;
+}
+#edu-v212-lesson .panel.prog .circle{
+  width:clamp(57px,15vw,75px)!important;height:clamp(57px,15vw,75px)!important;
+}
+#edu-v212-lesson .panel.prog .circle span{font-size:clamp(20px,5.5vw,28px)!important}
+#edu-v212-lesson .panel.prog .prog-copy{min-width:0!important;padding-left:clamp(6px,1.5vw,10px)!important}
+#edu-v212-lesson .panel.prog .prog-copy h3{font-size:clamp(12px,3.35vw,17px)!important;line-height:1.15!important;margin:0 0 4px!important}
+#edu-v212-lesson .panel.prog .prog-copy .muted{font-size:clamp(10px,2.75vw,14px)!important;line-height:1.12!important}
+#edu-v212-lesson .panel.prog .goal{padding:5px 3px!important;min-height:0!important}
+#edu-v212-lesson h3.section{
+  min-height:0!important;height:clamp(34px,5.3dvh,43px)!important;
+  width:max-content!important;max-width:calc(100% - 12px)!important;
+  padding:2px 15px 2px 2px!important;
+  margin:6px 0 10px!important;
+  gap:7px!important;
+  font-size:clamp(16px,4.25vw,21px)!important;
+  line-height:1.05!important;
+}
+#edu-v212-lesson h3.section .stack-icon{
+  flex:0 0 clamp(29px,4.5dvh,36px)!important;
+  width:clamp(29px,4.5dvh,36px)!important;height:clamp(29px,4.5dvh,36px)!important;
+}
+#edu-v212-lesson h3.section .stack-icon svg{width:73%!important;height:73%!important}
+/* Remove only surplus vertical spacing, without shrinking the 3D cards or changing the video. */
+#edu-v212-lesson .actions{margin-top:11px!important}
+@media(max-height:760px){
+ #edu-v212-lesson .panel.prog{height:70px!important;padding:5px 9px!important;margin-bottom:5px!important}
+ #edu-v212-lesson .panel.prog .circle{width:55px!important;height:55px!important}
+ #edu-v212-lesson .panel.prog{grid-template-columns:55px minmax(0,1fr) 83px!important}
+ #edu-v212-lesson h3.section{height:33px!important;margin:4px 0 8px!important}
+ #edu-v212-lesson h3.section .stack-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
+ #edu-v212-lesson .actions{margin-top:9px!important}
+}
+@media(max-width:350px){
+ #edu-v212-lesson .panel.prog{grid-template-columns:53px minmax(0,1fr) 80px!important;gap:4px!important;padding:5px!important}
+ #edu-v212-lesson .panel.prog .circle{width:53px!important;height:53px!important}
+ #edu-v212-lesson h3.section{font-size:15.5px!important}
+}
+</style>
 </body>
 </html>
