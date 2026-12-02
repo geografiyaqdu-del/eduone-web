@@ -7777,5 +7777,25 @@ window.eduOneOpenGeo7Lesson=openLesson;
  #edu-v212-lesson h3.section{font-size:15.5px!important}
 }
 </style>
+
+<style id="edu-v229-thin-3d-card-edges">
+/* V229: only the bottom 3D treatment of the three lesson material cards. */
+#edu-v212-lesson .material .mat{
+  box-shadow:0 3px 0 #00894a,0 6px 10px rgba(0,87,49,.17),inset 0 2px 3px #fff!important;
+  border-bottom:1px solid #b5e8ce!important;
+  overflow:hidden!important;
+}
+#edu-v212-lesson .material .mat::before{
+  height:5px!important;bottom:0!important;
+  border-radius:0 0 21px 21px!important;
+  background:linear-gradient(180deg,#20d67a 0%,#00894a 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(222,255,237,.8)!important;
+}
+#edu-v212-lesson .material .mat::after{
+  height:4px!important;bottom:5px!important;
+  clip-path:polygon(0 85%,30% 35%,60% 78%,85% 45%,100% 68%,100% 100%,0 100%)!important;
+  background:linear-gradient(90deg,#50f3a4,#0fc36e,#00a85b)!important;
+}
+</style>
 </body>
 </html>
