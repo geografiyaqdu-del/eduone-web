@@ -7365,6 +7365,41 @@ html body .edu-home-v54 .edu-home-v54-section{margin-top:12px!important;}
   }
 }
 </style>
+<style id="edu-v223-three-small-design-fixes">
+/* V223. Match the 1/60 rounded-rectangle for both header actions. */
+#edu-v212-lesson .lhead .header-tools .tool-round{
+  border-radius:13px!important;
+  border:1px solid #d1eae0!important;
+  background:linear-gradient(180deg,#fff 0%,#eefbf6 100%)!important;
+  box-shadow:0 3px 0 #7abca7,0 5px 12px #06432a12!important;
+}
+/* Give the video a little more breathing space below the header.
+   Retain its existing height, aspect ratio, and uncropped thumbnail. */
+#edu-v212-lesson .lcontent{
+  padding-top:19px!important;
+}
+/* Slightly larger action labels and icons, without stretching the buttons. */
+#edu-v212-lesson .actions .act{
+  font-size:clamp(16px,4.15vw,23px)!important;
+  line-height:1.12!important;
+  white-space:nowrap!important;
+}
+#edu-v212-lesson .actions .action-symbol{
+  font-size:1.28em!important;
+  line-height:1!important;
+  display:inline-block!important;
+  vertical-align:-.08em!important;
+  margin-right:5px!important;
+}
+@media(max-width:350px){
+  #edu-v212-lesson .actions .act{font-size:clamp(14px,4.65vw,16px)!important;padding-inline:2px!important;}
+  #edu-v212-lesson .actions .action-symbol{margin-right:2px!important;font-size:1.23em!important;}
+}
+@media(max-height:630px){
+  #edu-v212-lesson .lcontent{padding-top:14px!important;}
+}
+</style>
+
 
 <script id="edu-v212-lesson-script">
 (function(){
