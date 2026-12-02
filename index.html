@@ -7224,20 +7224,68 @@ html body .edu-home-v54 .edu-home-v54-section{margin-top:12px!important;}
  #edu-v212-lesson .act{min-height:52px}
 }
 </style>
-<style id="edu-v220-layout-navigation">
-/* V220: keep the lesson title free to use the entire row; actions sit on their own compact row. */
-#edu-v212-lesson .titleline{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px 10px!important;align-items:center!important;margin:12px 0 10px!important}
-#edu-v212-lesson .titleline>.title{grid-column:1 / -1!important;width:100%!important;max-width:none!important;font-size:clamp(20px,5.2vw,27px)!important;line-height:1.16!important;overflow-wrap:normal!important}
-#edu-v212-lesson .titleline>.titletools{grid-column:2!important;grid-row:2!important;justify-self:end!important;margin-top:-1px!important}
-#edu-v212-lesson .titleline{position:relative!important}
-#edu-v212-lesson .titletools .tool-round{width:44px!important;height:44px!important}
-#edu-v212-lesson .player{aspect-ratio:1.76/1!important;background-size:100% 100%!important}
-#edu-v212-lesson .lcontent{justify-content:flex-start!important;gap:0!important}
-#edu-v212-lesson .panel.prog{margin-top:9px!important;margin-bottom:11px!important}
-#edu-v212-lesson h3.section{margin-top:12px!important;margin-bottom:9px!important}
-#edu-v212-lesson .mat{height:91px!important;min-height:91px!important;max-height:91px!important;padding-top:6px!important;padding-bottom:13px!important}
-#edu-v212-lesson .actions{margin-top:13px!important}
-@media(max-width:370px){#edu-v212-lesson .mat{height:83px!important;min-height:83px!important;max-height:83px!important}#edu-v212-lesson .player{aspect-ratio:1.82/1!important}}
+<style id="edu-v221-balanced-lesson-layout">
+/* V221: restore ONE ROW for title and both icons, with natural two-line wrapping.
+   Undo V220's title row span which displaced the icons and clipped bottom buttons. */
+#edu-v212-lesson .lcontent{
+  min-height:calc(100dvh - 58px)!important;
+  padding:10px 16px max(16px,env(safe-area-inset-bottom))!important;
+  display:flex!important;flex-direction:column!important;
+  justify-content:space-between!important;gap:0!important;
+}
+#edu-v212-lesson .titleline{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto!important;align-items:center!important;
+  column-gap:7px!important;margin:10px 0 8px!important;
+  padding:0!important;width:100%!important;
+}
+#edu-v212-lesson .titleline>.title{
+  grid-column:1!important;grid-row:1!important;
+  margin:0!important;min-width:0!important;max-width:none!important;width:auto!important;
+  font-size:clamp(17px,4.7vw,24px)!important;line-height:1.16!important;
+  font-weight:900!important;letter-spacing:-.025em!important;
+  overflow-wrap:break-word!important;text-wrap:pretty;
+}
+#edu-v212-lesson .titleline>.titletools{
+  grid-column:2!important;grid-row:1!important;
+  margin:0!important;align-self:center!important;justify-self:end!important;
+  display:flex!important;flex-flow:row nowrap!important;gap:8px!important;
+}
+#edu-v212-lesson .titletools .tool-round{
+  flex:0 0 auto!important;width:clamp(40px,10.5vw,50px)!important;
+  height:clamp(40px,10.5vw,50px)!important;
+}
+/* Video becomes taller while fitting the whole thumbnail with no cropped sides. */
+#edu-v212-lesson .player{
+  aspect-ratio:1.62/1!important;height:auto!important;min-height:0!important;
+  background-size:100% 100%!important;flex:0 0 auto!important;
+}
+/* Material cards are shorter, never narrower; keep icons and their decorative waves. */
+#edu-v212-lesson .material{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:0!important;}
+#edu-v212-lesson .material .mat{
+  height:74px!important;min-height:74px!important;max-height:74px!important;
+  padding:5px 5px 13px!important;gap:3px!important;
+  border-radius:16px!important;
+}
+#edu-v212-lesson .mat::after{height:12px!important}
+#edu-v212-lesson .panel.prog{margin:4px 0 7px!important;min-height:92px!important;}
+#edu-v212-lesson h3.section{margin:7px 0 7px!important;}
+#edu-v212-lesson .actions{margin:10px 0 0!important;}
+#edu-v212-lesson .actions .act{min-height:56px!important;padding:10px 5px!important;}
+@media(max-width:370px){
+  #edu-v212-lesson .lcontent{padding-inline:13px!important;}
+  #edu-v212-lesson .titleline>.title{font-size:17px!important;}
+  #edu-v212-lesson .titletools .tool-round{width:40px!important;height:40px!important;}
+  #edu-v212-lesson .material .mat{height:69px!important;min-height:69px!important;max-height:69px!important;padding:3px 4px 12px!important;}
+  #edu-v212-lesson .material{gap:7px!important;}
+  #edu-v212-lesson .player{aspect-ratio:1.64/1!important;}
+}
+@media(max-height:650px){
+  #edu-v212-lesson .lcontent{min-height:calc(100dvh - 58px)!important;}
+  #edu-v212-lesson .player{aspect-ratio:1.72/1!important;}
+  #edu-v212-lesson .actions .act{min-height:51px!important;}
+  #edu-v212-lesson .material .mat{height:65px!important;min-height:65px!important;max-height:65px!important;}
+}
 </style>
 <script id="edu-v212-lesson-script">
 (function(){
