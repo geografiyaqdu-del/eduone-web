@@ -8110,5 +8110,56 @@ window.eduOneOpenGeo7Lesson=openLesson;
 }
 </style>
 
+
+<style id="edu-v234-compact-cards-and-two-line-title">
+/* V234: compact material tiles with fully visible icon silhouettes. */
+#edu-v212-lesson .material .mat {
+ height:120px!important;min-height:120px!important;max-height:120px!important;
+ padding:6px 5px 10px!important;gap:0!important;
+ justify-content:space-between!important;overflow:hidden!important;
+}
+#edu-v212-lesson .material .mat .mat-icon {
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 77px!important;height:77px!important;min-height:77px!important;
+ max-height:77px!important;width:100%!important;overflow:visible!important;
+}
+#edu-v212-lesson .material .mat .mat-icon img,
+#edu-v212-lesson .material .mat[data-v212="Konspekt"] .mat-icon img,
+#edu-v212-lesson .material .mat[data-v212="Slayd"] .mat-icon img {
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:105px!important;max-height:77px!important;
+ object-fit:contain!important;object-position:center!important;
+ transform:none!important;filter:drop-shadow(0 3px 3px rgba(5,64,44,.19)) saturate(1.12) contrast(1.04)!important;
+}
+#edu-v212-lesson .material .mat .mat-label {
+ flex:0 0 auto!important;margin:0!important;padding:0 10px 0 0!important;
+ line-height:1.12!important;font-size:clamp(12px,3.65vw,16px)!important;
+}
+#edu-v212-lesson .material .mat em {bottom:10px!important;right:5px!important;font-size:17px!important;}
+/* Reserve two full text lines without cropping or translating the heading upward. */
+#edu-v212-lesson .lcontent>.titleline {
+ display:flex!important;align-items:flex-start!important;
+ flex:0 0 auto!important;height:auto!important;min-height:58px!important;
+ max-height:none!important;overflow:visible!important;
+ margin:8px 0 10px!important;padding:0!important;
+}
+#edu-v212-lesson .lcontent>.titleline>.title {
+ transform:none!important;display:-webkit-box!important;
+ -webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ line-clamp:2!important;overflow:hidden!important;
+ max-height:2.5em!important;line-height:1.24!important;
+ width:100%!important;min-width:0!important;margin:0!important;
+ font-size:clamp(18px,4.7vw,23px)!important;
+ overflow-wrap:anywhere!important;white-space:normal!important;
+}
+@media(max-width:370px){
+ #edu-v212-lesson .material .mat {height:110px!important;min-height:110px!important;max-height:110px!important;padding:4px 2px 9px!important;}
+ #edu-v212-lesson .material .mat .mat-icon {flex-basis:70px!important;height:70px!important;min-height:70px!important;max-height:70px!important;}
+ #edu-v212-lesson .material .mat .mat-icon img,
+ #edu-v212-lesson .material .mat[data-v212="Konspekt"] .mat-icon img,
+ #edu-v212-lesson .material .mat[data-v212="Slayd"] .mat-icon img {max-height:70px!important;max-width:95px!important;}
+ #edu-v212-lesson .material .mat .mat-label {font-size:12px!important;}
+}
+</style>
 </body>
 </html>
