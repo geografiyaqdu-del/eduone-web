@@ -8355,5 +8355,92 @@ window.eduOneOpenGeo7Lesson=openLesson;
   #edu-v212-lesson .lcontent > .titleline {transform:translateY(-2px)!important;}
 }
 </style>
+<style id="edu-v238-glossy-3d-materials">
+/* V238: visual refinement of ONLY the existing three lesson material cards.
+   Their width/height, grid tracks, margins and surrounding layout are unchanged. */
+#edu-v212-lesson .material .mat{
+  isolation:isolate!important;
+  border:1px solid #99dac0!important;
+  border-radius:18px!important;
+  background:
+    radial-gradient(ellipse 94% 78% at 22% 0%,rgba(255,255,255,1) 0%,rgba(255,255,255,.35) 68%,transparent 100%),
+    linear-gradient(155deg,#ffffff 0%,#fcfffd 55%,#e7fff1 100%)!important;
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,1),
+    inset 2px 0 1px rgba(255,255,255,.84),
+    inset -2px 0 2px rgba(0,126,73,.11),
+    0 3px 0 #15b66f,
+    0 5px 0 #087b4a,
+    0 10px 15px rgba(0,90,51,.24)!important;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+/* Gentle upper glass glint. This is not a wave or a second row. */
+#edu-v212-lesson .material .mat::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  z-index:0!important;
+  top:2px!important;
+  left:3px!important;
+  right:3px!important;
+  bottom:3px!important;
+  height:auto!important;
+  pointer-events:none!important;
+  border-radius:15px!important;
+  clip-path:none!important;
+  background:
+    radial-gradient(ellipse at 13% 0%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.25) 32%,transparent 64%),
+    linear-gradient(115deg,rgba(255,255,255,.28),transparent 52%)!important;
+}
+/* Smooth raised capsule below the icon, exactly inside the existing tile. */
+#edu-v212-lesson .material .mat::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  z-index:0!important;
+  left:5px!important;
+  right:5px!important;
+  bottom:3px!important;
+  top:auto!important;
+  height:24px!important;
+  pointer-events:none!important;
+  border-radius:15px!important;
+  clip-path:none!important;
+  background:linear-gradient(180deg,#fff 0%,#fafffc 48%,#d8f8e8 100%)!important;
+  border:1px solid rgba(255,255,255,.86)!important;
+  box-shadow:inset 0 1px 1px #fff,0 1px 3px rgba(4,95,58,.1)!important;
+}
+#edu-v212-lesson .material .mat .mat-icon{
+  position:relative!important;
+  z-index:1!important;
+  overflow:hidden!important;
+}
+#edu-v212-lesson .material .mat .mat-icon img,
+#edu-v212-lesson .material .mat[data-v212="Konspekt"] .mat-icon img,
+#edu-v212-lesson .material .mat[data-v212="Slayd"] .mat-icon img{
+  transform:scale(1.035)!important;
+  filter:drop-shadow(0 4px 2px rgba(0,60,34,.24)) saturate(1.16) contrast(1.09) brightness(1.035)!important;
+}
+#edu-v212-lesson .material .mat .mat-label{
+  position:relative!important;
+  z-index:2!important;
+  color:#063e2a!important;
+  text-shadow:0 1px 0 #fff,0 1px 1px rgba(6,56,36,.12)!important;
+}
+#edu-v212-lesson .material .mat em{
+  z-index:3!important;
+  color:#008b51!important;
+  text-shadow:0 1px 0 #fff!important;
+}
+#edu-v212-lesson .material .mat:active{
+  transform:translateY(2px)!important;
+  box-shadow:inset 0 2px 1px #fff,0 1px 0 #0c9056,0 4px 9px rgba(0,90,51,.18)!important;
+}
+@media(max-width:370px){
+  #edu-v212-lesson .material .mat::after{height:22px!important;bottom:3px!important}
+}
+</style>
+
 </body>
 </html>
