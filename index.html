@@ -8005,5 +8005,110 @@ window.eduOneOpenGeo7Lesson=openLesson;
  #edu-v212-lesson .material .mat em{right:3px!important;bottom:11px!important;font-size:17px!important}
 }
 </style>
+
+<style id="edu-v233-realistic-3d-material-cards">
+/* V233: final overrides only for the three lesson material cards. */
+#edu-v212-lesson .material .mat {
+  position:relative!important;
+  isolation:isolate!important;
+  height:clamp(112px,17.8dvh,144px)!important;
+  min-height:112px!important;
+  max-height:144px!important;
+  padding:7px 4px 13px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  border:1px solid #c7e4d7!important;
+  border-bottom:1px solid #b6d9c7!important;
+  border-radius:22px!important;
+  overflow:hidden!important;
+  background:linear-gradient(155deg,#ffffff 0%,#fcfffd 56%,#f1faf5 100%)!important;
+  box-shadow:0 3px 0 #0a9057,0 9px 17px rgba(8,73,48,.16),
+             inset 0 2px 1px rgba(255,255,255,1)!important;
+  transform:translateZ(0);
+}
+#edu-v212-lesson .material .mat::before,
+#edu-v212-lesson .material .mat::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  clip-path:none!important;
+}
+#edu-v212-lesson .material .mat .mat-icon {
+  flex:1 1 auto!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:visible!important;
+  background:transparent!important;
+}
+#edu-v212-lesson .material .mat .mat-icon img {
+  width:100%!important;
+  max-width:120px!important;
+  height:100%!important;
+  max-height:99px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:scale(1.12)!important;
+  filter:drop-shadow(0 6px 4px rgba(8,57,37,.24))
+         saturate(1.19) contrast(1.09) brightness(1.035)!important;
+  border:0!important;
+  background:transparent!important;
+}
+#edu-v212-lesson .material .mat[data-v212="Konspekt"] .mat-icon img,
+#edu-v212-lesson .material .mat[data-v212="Slayd"] .mat-icon img {
+  width:100%!important;
+  min-width:0!important;
+  max-width:120px!important;
+  height:100%!important;
+  max-height:99px!important;
+}
+#edu-v212-lesson .material .mat .mat-label {
+  flex:0 0 auto!important;
+  width:100%!important;
+  padding:0 12px 0 0!important;
+  margin:2px 0 0!important;
+  font-size:clamp(13px,3.65vw,17px)!important;
+  line-height:1.15!important;
+  font-weight:900!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  color:#083e2a!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.9)!important;
+}
+#edu-v212-lesson .material .mat em {
+  position:absolute!important;
+  right:6px!important;
+  bottom:13px!important;
+  font-size:20px!important;
+  color:#078252!important;
+}
+#edu-v212-lesson .material .mat:active {
+  transform:translateY(2px)!important;
+  box-shadow:0 1px 0 #0a9057,0 4px 8px rgba(8,73,48,.16)!important;
+}
+@media(max-width:370px) {
+  #edu-v212-lesson .material .mat {
+    height:112px!important;min-height:112px!important;
+    padding:5px 2px 12px!important;
+  }
+  #edu-v212-lesson .material .mat .mat-icon img {max-height:77px!important}
+  #edu-v212-lesson .material .mat[data-v212="Konspekt"] .mat-icon img,
+  #edu-v212-lesson .material .mat[data-v212="Slayd"] .mat-icon img {max-height:77px!important}
+  #edu-v212-lesson .material .mat .mat-label {font-size:12.4px!important}
+  #edu-v212-lesson .material .mat em {right:3px!important;bottom:11px!important;font-size:17px!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  #edu-v212-lesson .material .mat {transition:none!important}
+}
+</style>
+
 </body>
 </html>
