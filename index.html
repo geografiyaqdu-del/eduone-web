@@ -7559,8 +7559,8 @@ function fitLessonTitle(root){
  const progress=root.querySelector('.panel.prog');
  const available=progress ? Math.floor(progress.getBoundingClientRect().top-title.getBoundingClientRect().top-9) : 65;
  const maxHeight=Math.max(33,Math.min(twoLines,available));
- for(let i=0;i<25&&title.scrollHeight>maxHeight&&size>12;i++){
-   size=Math.max(12,size-0.5);
+ for(let i=0;i<25&&(title.scrollHeight>maxHeight||title.scrollHeight>title.clientHeight+2)&&size>11;i++){
+   size=Math.max(11,size-0.5);
    title.style.setProperty('font-size',size+'px','important');
  }
 }
@@ -8306,6 +8306,53 @@ window.eduOneOpenGeo7Lesson=openLesson;
 }
 @media (max-height:610px) {
   #edu-v212-lesson .lcontent > .titleline {top:-2px!important;}
+}
+</style>
+
+<style id="edu-v237-stable-two-line-lesson-title">
+/* V237: Reserve two whole lines for EVERY lesson heading (including one-line titles).
+   The text starts on the FIRST line; the SECOND remains blank for short headings.
+   Do not resize the video, progress, materials or bottom action buttons. */
+#edu-v212-lesson .lcontent > .titleline {
+  --edu-v237-two-lines:clamp(44px,11.7vw,58px);
+  display:flex!important;
+  flex:0 0 var(--edu-v237-two-lines)!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box!important;
+  height:var(--edu-v237-two-lines)!important;
+  min-height:var(--edu-v237-two-lines)!important;
+  max-height:var(--edu-v237-two-lines)!important;
+  margin:0!important;
+  padding:0!important;
+  position:relative!important;
+  top:0!important;
+  transform:translateY(-6px)!important;
+  overflow:visible!important;
+}
+#edu-v212-lesson .lcontent > .titleline > .title {
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  line-clamp:2!important;
+  align-self:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  white-space:normal!important;
+  line-height:1.24!important;
+  text-align:left!important;
+  transform:none!important;
+  overflow-wrap:break-word!important;
+}
+@media(max-height:700px) {
+  #edu-v212-lesson .lcontent > .titleline {transform:translateY(-4px)!important;}
+}
+@media(max-height:610px) {
+  #edu-v212-lesson .lcontent > .titleline {transform:translateY(-2px)!important;}
 }
 </style>
 </body>
