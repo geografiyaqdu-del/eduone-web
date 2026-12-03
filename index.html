@@ -8267,5 +8267,46 @@ window.eduOneOpenGeo7Lesson=openLesson;
   #edu-v212-lesson .material .mat{height:74px!important;min-height:74px!important;max-height:74px!important;}
 }
 </style>
+
+<style id="edu-v236-lesson-title-and-actions-polish">
+/* Raise the title text toward the video WITHOUT reserving more height.
+   The two-line title still occupies its natural layout height. */
+#edu-v212-lesson .lcontent > .titleline {
+  position:relative!important;
+  top:-8px!important;
+}
+/* Slightly larger type and icons; unchanged action button height and width. */
+#edu-v212-lesson .actions .act {
+  font-size:clamp(14.4px,4.45vw,19px)!important;
+  line-height:1.12!important;
+  gap:6px!important;
+  white-space:nowrap!important;
+}
+#edu-v212-lesson .actions .act .action-symbol {
+  width:clamp(26px,7.8vw,34px)!important;
+  height:clamp(26px,7.8vw,34px)!important;
+  flex:0 0 auto!important;
+}
+#edu-v212-lesson .actions .act > span:last-child {
+  white-space:nowrap!important;
+  min-width:0!important;
+}
+@media (max-width:370px) {
+  #edu-v212-lesson .actions .act {
+    font-size:clamp(13.5px,4.25vw,15.5px)!important;
+    gap:4px!important;
+  }
+  #edu-v212-lesson .actions .act .action-symbol {
+    width:clamp(25px,7.6vw,29px)!important;
+    height:clamp(25px,7.6vw,29px)!important;
+  }
+}
+@media (max-height:700px) {
+  #edu-v212-lesson .lcontent > .titleline {top:-4px!important;}
+}
+@media (max-height:610px) {
+  #edu-v212-lesson .lcontent > .titleline {top:-2px!important;}
+}
+</style>
 </body>
 </html>
