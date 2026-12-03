@@ -8461,5 +8461,393 @@ window.eduOneOpenGeo7Lesson=openLesson;
 }
 </style>
 
+
+<style id="edu-v240-consistent-dark-mode-all-pages">
+/* EduOne V240. Dark mode only; all original light-mode rules and app state remain intact.
+   Overrides legacy V78–V80 force-white declarations, with screen-level contrast tokens.
+   Do not change layout, controls, actions, or lesson catalogue behavior. */
+html[data-theme="dark"] {
+  color-scheme: dark!important;
+  --bg:#0c1726!important;
+  --card:#172839!important;
+  --ink:#ecf7f2!important;
+  --muted:#b9cbd0!important;
+  --line:#344a58!important;
+  --soft:#233d41!important;
+  --softv:#263e4e!important;
+  --brand:#39d498!important;
+  --violet:#69dcb7!important;
+  --ok:#4be5a3!important;
+  --okbg:#173c2e!important;
+  --bad:#ff818b!important;
+  --badbg:#41272f!important;
+  --warn:#f8c85d!important;
+  --warnbg:#423719!important;
+  --shadow:0 9px 25px rgba(0,0,0,.25)!important;
+}
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] body:has(.edu-catalog),
+html[data-theme="dark"] body:has(.edu-catalog) #app,
+html[data-theme="dark"] body:has(.edu-catalog) .edu-catalog,
+html[data-theme="dark"] #app,
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .scr,
+html[data-theme="dark"] .scr.edu-home-v54,
+html[data-theme="dark"] .scr.edu-my-subject,
+html[data-theme="dark"] .scr.edu-my-language,
+html[data-theme="dark"] .scr.edu-login-screen,
+html[data-theme="dark"] .scr.edu-retry-screen,
+html[data-theme="dark"] .scr.edu-retry-game,
+html[data-theme="dark"] .scr.edu-retry-shell {
+  background-color:#0c1726!important;
+  background-image:none!important;
+  color:#ecf7f2!important;
+}
+/* Branding must remain visible when the page canvas switches to dark. */
+html[data-theme="dark"] .eduone-wordmark .eduone-wordmark-edu,
+html[data-theme="dark"] .splash .eduone-wordmark .eduone-wordmark-edu,
+html[data-theme="dark"] .edu-login-screen .eduone-wordmark .eduone-wordmark-edu,
+html[data-theme="dark"] .edu-home-name.eduone-wordmark .eduone-wordmark-edu,
+html[data-theme="dark"] .edu-intro-edu {
+  color:#f1fff7!important;-webkit-text-fill-color:#f1fff7!important;
+  text-shadow:none!important;
+}
+html[data-theme="dark"] .eduone-wordmark .eduone-wordmark-one,
+html[data-theme="dark"] .edu-intro-one,
+html[data-theme="dark"] .edu-home-name span {
+  color:#62e9b1!important;-webkit-text-fill-color:#62e9b1!important;
+}
+/* Main typography - old !important navy/blue labels must not survive on a dark canvas. */
+html[data-theme="dark"] .scr .top h2,
+html[data-theme="dark"] .scr .top .ib,
+html[data-theme="dark"] .scr>.top h2,
+html[data-theme="dark"] .scr .sec h1,
+html[data-theme="dark"] .scr .sec h2,
+html[data-theme="dark"] .scr .sec h3,
+html[data-theme="dark"] .scr>.sec h2,
+html[data-theme="dark"] .scr>.sec h3,
+html[data-theme="dark"] .scr>h1,
+html[data-theme="dark"] .scr>h2,
+html[data-theme="dark"] .scr>h3,
+html[data-theme="dark"] .scr .edu-home-greeting h2,
+html[data-theme="dark"] .scr .edu-home-v54-section h3,
+html[data-theme="dark"] .edu-home-v54-section h3,
+html[data-theme="dark"] .edu-my-subject .edu-my-heading h3,
+html[data-theme="dark"] .scr.edu-my-subject .edu-my-heading h3,
+html[data-theme="dark"] .edu-my-language h2,
+html[data-theme="dark"] .edu-my-language h3,
+html[data-theme="dark"] .edu-v84-master-name,
+html[data-theme="dark"] .edu-v84-master-name b,
+html[data-theme="dark"] .edu-v80-progress-title b,
+html[data-theme="dark"] .edu-home-quick strong,
+html[data-theme="dark"] .edu-progress-title,
+html[data-theme="dark"] .edu-progress-detail-hero h2 {
+  color:#ecf7f2!important;
+  -webkit-text-fill-color:currentColor!important;
+  text-shadow:none!important;
+}
+html[data-theme="dark"] .scr .muted,
+html[data-theme="dark"] .scr .sm.muted,
+html[data-theme="dark"] .scr .edu-home-greeting .muted,
+html[data-theme="dark"] .edu-home-quick small,
+html[data-theme="dark"] .edu-v80-progress-title small,
+html[data-theme="dark"] .edu-v67-days,
+html[data-theme="dark"] .edu-act-col small {
+  color:#b9cbd0!important;
+  opacity:1!important;
+}
+/* Unframed surfaces and profile/statistic cards; leave photo and brand gradient boxes intact. */
+html[data-theme="dark"] .scr .card:not([style*="background"]),
+html[data-theme="dark"] .scr .stat,
+html[data-theme="dark"] .scr .mini,
+html[data-theme="dark"] .scr .li,
+html[data-theme="dark"] .scr .lang,
+html[data-theme="dark"] .scr .edu-home-quick,
+html[data-theme="dark"] .edu-v67-master-card,
+html[data-theme="dark"] .edu-v80-master-card,
+html[data-theme="dark"] .edu-home-v54-summary,
+html[data-theme="dark"] .edu-my-language-card,
+html[data-theme="dark"] .edu-progress-card:not(.edu-progress-errors),
+html[data-theme="dark"] .edu-my-subject .edu-my-tile,
+html[data-theme="dark"] .scr .edu-my-tile {
+  background:#172839!important;
+  background-image:linear-gradient(145deg,#1e3346,#142538)!important;
+  border-color:#344b58!important;
+  color:#ecf7f2!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.20)!important;
+}
+html[data-theme="dark"] .scr .card,
+html[data-theme="dark"] .scr .stat,
+html[data-theme="dark"] .scr .li,
+html[data-theme="dark"] .scr .mini,
+html[data-theme="dark"] .scr .lang,
+html[data-theme="dark"] .scr .edu-home-quick,
+html[data-theme="dark"] .edu-v67-master-card {
+  color:#ecf7f2!important;
+}
+html[data-theme="dark"] .scr .stat b,
+html[data-theme="dark"] .scr .stat strong,
+html[data-theme="dark"] .scr .card b,
+html[data-theme="dark"] .scr .card strong:not(.eduone-wordmark),
+html[data-theme="dark"] .edu-my-subject .edu-my-name,
+html[data-theme="dark"] .edu-my-subject .edu-my-tile .edu-my-name,
+html[data-theme="dark"] .edu-home-quick strong {
+  color:#f0faf5!important;
+}
+html[data-theme="dark"] .scr .stat span,
+html[data-theme="dark"] .scr .stat small,
+html[data-theme="dark"] .scr .card small:not(.edu-home-focus-status),
+html[data-theme="dark"] .scr .edu-home-quick small {
+  color:#bcd0d2!important;
+}
+/* Profile circular level: light text must not land on the old white circle. */
+html[data-theme="dark"] .scr .ring > div,
+html[data-theme="dark"] .scr .ring > div > div,
+html[data-theme="dark"] .scr .ring > div > div > div,
+html[data-theme="dark"] .edu-v80-progress-ring:before {
+  background:#162b36!important;
+  color:#e9fff4!important;
+}
+html[data-theme="dark"] .scr .ring b,
+html[data-theme="dark"] .scr .ring strong,
+html[data-theme="dark"] .edu-v80-progress-ring strong {color:#8cf3c5!important;-webkit-text-fill-color:#8cf3c5!important}
+html[data-theme="dark"] .edu-v80-home-progress .edu-v80-progress-ring{background:conic-gradient(#2fdb92 0 var(--edu-v80-pct),#324b51 var(--edu-v80-pct) 100%)!important}
+html[data-theme="dark"] .edu-v84-exam-bottom{border-color:#3b4e54!important}
+html[data-theme="dark"] .edu-v67-days{background:#493a22!important;color:#ffe2a4!important}
+html[data-theme="dark"] .edu-v66-home-progress .edu-v67-counts{color:#eafaf3!important}
+html[data-theme="dark"] .edu-home-stat-row>div{background:#203549!important}
+html[data-theme="dark"] .edu-home-stat-row b{color:#61e7b3!important}
+html[data-theme="dark"] .edu-home-stat-row small{color:#c5d6d7!important}
+/* Header controls and mastery/subject selectors. */
+html[data-theme="dark"] .edu-home-v54 .edu-home-mode,
+html[data-theme="dark"] .edu-home-v54 .edu-home-mode.on,
+html[data-theme="dark"] .edu-home-switcher .edu-home-mode,
+html[data-theme="dark"] .edu-home-switcher .edu-home-mode.on{
+  background:linear-gradient(135deg,#1b3241,#142737)!important;
+  color:#f0faf6!important;
+  border-color:#385c60!important;
+  box-shadow:0 6px 18px #0003!important;
+}
+html[data-theme="dark"] .edu-home-switcher .edu-home-mode.on{border:2px solid #40d79e!important}
+html[data-theme="dark"] .edu-home-mode-copy strong,
+html[data-theme="dark"] .edu-home-mode-copy small{color:#e9f8f1!important}
+html[data-theme="dark"] .edu-home-mode-symbol,
+html[data-theme="dark"] .edu-home-switcher .edu-home-mode.on .edu-home-mode-symbol{background:#274e47!important;color:#83e6b7!important}
+html[data-theme="dark"] .edu-v89-rank-slot .edu-v86-rank-trigger{background:#1e4535!important;color:#d9ffe9!important;border-color:#3c7e5e!important}
+html[data-theme="dark"] .edu-v89-rank-text strong{color:#d2ffe0!important}
+html[data-theme="dark"] .edu-v89-rank-text small{color:#b1d8c5!important}
+/* Brand gradients and white-on-green banners remain branded. */
+html[data-theme="dark"] .scr .hero,
+html[data-theme="dark"] .scr .edu-my-hero,
+html[data-theme="dark"] .edu-home-focus,
+html[data-theme="dark"] .edu-v66-home-actions button,
+html[data-theme="dark"] .edu-v80-home-actions button{color:#fff!important}
+html[data-theme="dark"] .scr .hero :is(h1,h2,h3,p),
+html[data-theme="dark"] .scr .edu-my-hero :is(h1,h2,h3,p),
+html[data-theme="dark"] .edu-home-focus :is(h1,h2,h3,p,small),
+html[data-theme="dark"] .edu-v66-home-actions button :is(strong,small){color:#fff!important}
+html[data-theme="dark"] .tabs{
+  background:#132434!important;
+  border-top:1px solid #345660!important;
+  box-shadow:0 -6px 20px #0003!important;
+}
+html[data-theme="dark"] .tabs button{color:#bed1d5!important}
+html[data-theme="dark"] .tabs button.on,
+html[data-theme="dark"] .tabs button.active,
+html[data-theme="dark"] .tabs button[aria-current="page"],
+html[data-theme="dark"] .tabs button.on svg{color:#57e1a7!important;stroke:#57e1a7!important}
+html[data-theme="dark"] .theme-icon,
+html[data-theme="dark"] .scr .top .theme-icon{
+  background:#244339!important;
+  border:1px solid #4f8e76!important;
+  color:#d2ffe8!important;
+}
+/* Subject / foreign language catalogue and selection cards. */
+html[data-theme="dark"] body:has(.edu-catalog) .edu-catalog .edu-card,
+html[data-theme="dark"] .edu-catalog .edu-card,
+html[data-theme="dark"] .edu-catalog .edu-choice-footer{
+  background:#192c3d!important;
+  background-image:linear-gradient(145deg,#223b4d,#152838)!important;
+  border-color:#3f5863!important;
+  color:#f0faf6!important;
+}
+html[data-theme="dark"] .edu-catalog .edu-card-name,
+html[data-theme="dark"] body:has(.edu-catalog) .edu-catalog .edu-card-name,
+html[data-theme="dark"] .edu-catalog .edu-section strong,
+html[data-theme="dark"] .edu-catalog .edu-choice-label,
+html[data-theme="dark"] .edu-catalog .edu-choice-label strong,
+html[data-theme="dark"] .edu-catalog .edu-section,
+html[data-theme="dark"] .edu-catalog h2 {color:#f1fcf6!important}
+html[data-theme="dark"] .edu-catalog .edu-section strong{
+  background:linear-gradient(110deg,#166549,#0c8d62)!important;
+  border-color:#4e9a77!important;
+}
+html[data-theme="dark"] .edu-catalog .edu-banner{background:linear-gradient(115deg,#07583e,#087f50)!important}
+html[data-theme="dark"] .edu-catalog .edu-state{background:#225a40!important;color:#d2ffe2!important}
+html[data-theme="dark"] .edu-catalog .edu-state.off{background:#31475a!important;color:#e1eaf1!important}
+html[data-theme="dark"] .edu-catalog .edu-filter button,
+html[data-theme="dark"] .edu-catalog .edu-change-btn,
+html[data-theme="dark"] .edu-my-subject .edu-change-btn,
+html[data-theme="dark"] .edu-chip,
+html[data-theme="dark"] .chip:not(.on){background:#263d4b!important;color:#e9f8f3!important;border-color:#4a6872!important}
+html[data-theme="dark"] .edu-catalog .edu-filter button.active,
+html[data-theme="dark"] .chip.on{background:#087f50!important;color:#fff!important}
+html[data-theme="dark"] .edu-catalog .edu-choice-label{color:#d5e8e6!important}
+html[data-theme="dark"] .edu-my-subject .edu-my-heading small{background:#223e47!important;color:#8cf0c3!important;border-color:#426a61!important}
+html[data-theme="dark"] .edu-my-language-card h3{color:#f0faf6!important}
+/* Cards, menus, form fields and notifications throughout the app. */
+html[data-theme="dark"] :is(.inp,.field input,.field select,.ad-form input,.ad-form select,.ad-form textarea,.ad-search,.ask input,.ad-tabs button,.ad-kpi,.ad-note,.ad-mini,.opt,.ans,.chip,.flag .r,.send,.edu-act-filters button:not(.selected)){
+  background-color:#1d3444!important;color:#ecf7f2!important;border-color:#42606b!important;
+}
+html[data-theme="dark"] :is(input,textarea,select){color-scheme:dark;color:#f0faf6}
+html[data-theme="dark"] :is(input,textarea)::placeholder{color:#aabdc8!important;opacity:1}
+html[data-theme="dark"] .lang.on,
+html[data-theme="dark"] .opt.on,
+html[data-theme="dark"] .ans.on{background:#22483b!important;color:#eafff3!important;border-color:#49c99a!important}
+html[data-theme="dark"] :is(.ad-hero,.ad-tabs button.active){color:#fff!important}
+html[data-theme="dark"] .ad-kpi b,
+html[data-theme="dark"] .ad-entry-main b,
+html[data-theme="dark"] .ad-form label,
+html[data-theme="dark"] .ad-entry-main{color:#ebf7f2!important}
+html[data-theme="dark"] :is(.ad-kpi small,.ad-entry-main small,.ad-empty){color:#c0d0d2!important}
+html[data-theme="dark"] .toast{background:#d9fff0!important;color:#092e23!important}
+/* Geography road map: dark surroundings, preserve bright banners and route artwork. */
+html[data-theme="dark"] .edu-v93,
+html[data-theme="dark"] .edu-v93 .geo-map{background:#0c1928!important;background-image:none!important;color:#e6f6ef!important}
+html[data-theme="dark"] .edu-v93 .geo-top{
+  background:#172b3b!important;background-image:none!important;border-color:#31535d!important;
+  box-shadow:0 4px 16px #0005!important;
+}
+html[data-theme="dark"] .edu-v93 .geo-top h2,
+html[data-theme="dark"] .edu-v93 .geo-heading h2{color:#f1fcf7!important}
+html[data-theme="dark"] .edu-v93 .geo-heading p{color:#b7d1cf!important}
+html[data-theme="dark"] .edu-v93 .geo-back,
+html[data-theme="dark"] .edu-v93 .geo-count{background:#234034!important;color:#b9ffdb!important;border-color:#4b8b73!important;box-shadow:0 3px 0 #0d3a2a!important}
+html[data-theme="dark"] .edu-v93 .geo-lesson-name{color:#d8f2e6!important;text-shadow:0 1px 2px #07180d!important}
+html[data-theme="dark"] .edu-v93 .geo-num{background:#1c3a36!important;color:#e5fff0!important}
+/* 60 lessons: keep exact poster, dimensions, 3D icon art and control placement. */
+html[data-theme="dark"] #edu-v212-lesson{background:#0c1726!important;color:#effbf5!important}
+html[data-theme="dark"] #edu-v212-lesson .lhead{background:#132a36!important;box-shadow:0 1px 0 #33535b!important}
+html[data-theme="dark"] #edu-v212-lesson .lhname,
+html[data-theme="dark"] #edu-v212-lesson .titleline .title{color:#effbf5!important}
+html[data-theme="dark"] #edu-v212-lesson .back,
+html[data-theme="dark"] #edu-v212-lesson .step,
+html[data-theme="dark"] #edu-v212-lesson .tool-round{
+  background:linear-gradient(145deg,#203f40,#142e38)!important;color:#bdf9d9!important;
+  border-color:#4e8b76!important;
+}
+html[data-theme="dark"] #edu-v212-lesson .panel.prog{
+  background:#1b3441!important;color:#effbf6!important;border-color:#3c5861!important;
+}
+html[data-theme="dark"] #edu-v212-lesson .prog :is(b,strong,small,span,p){color:#eaf9f3!important}
+html[data-theme="dark"] #edu-v212-lesson .circle span{background:#19343d!important;color:#acffd5!important}
+html[data-theme="dark"] #edu-v212-lesson .material .mat{
+  background:linear-gradient(150deg,#26483f,#19352e 65%,#103229)!important;
+  border-color:#3ea77a!important;
+  box-shadow:inset 0 1px 1px #ffffff3d,0 3px 0 #11b76c,0 5px 0 #08603e,0 9px 13px #0006!important;
+}
+html[data-theme="dark"] #edu-v212-lesson .material .mat::before{background:linear-gradient(120deg,#ffffff23,transparent 58%)!important}
+html[data-theme="dark"] #edu-v212-lesson .material .mat::after{background:linear-gradient(180deg,#294e42,#1a4235)!important;border-color:#4b9e7d!important}
+html[data-theme="dark"] #edu-v212-lesson .material .mat .mat-label{color:#eafff3!important;text-shadow:0 1px 1px #081e13!important}
+html[data-theme="dark"] #edu-v212-lesson .material .mat em{color:#9affcf!important}
+/* Test questions and review/result pages. Preserve correctness colors and 3D rings. */
+html[data-theme="dark"] .edu-retry-screen,
+html[data-theme="dark"] .edu-retry-game,
+html[data-theme="dark"] .edu-retry-shell,
+html[data-theme="dark"] body .scr.edu-progress-detail.edu-retry-screen.edu-v62-results,
+html[data-theme="dark"] body .scr.edu-retry-screen.edu-v62-results {
+  background:#0c1726!important;background-image:none!important;color:#eafaf3!important;
+}
+html[data-theme="dark"] .edu-retry-paper,
+html[data-theme="dark"] .edu-exam-paper,
+html[data-theme="dark"] .edu-exam-info,
+html[data-theme="dark"] .edu-v62-results .edu-v62-result-panel,
+html[data-theme="dark"] body .edu-v62-results .edu-v62-result-panel,
+html[data-theme="dark"] .edu-v62-review,
+html[data-theme="dark"] .edu-retry-empty,
+html[data-theme="dark"] .edu-retry-result,
+html[data-theme="dark"] .edu-v62-review-option:not(.is-correct):not(.is-wrong),
+html[data-theme="dark"] .edu-cert81 .edu-cert-question {
+  background:#172d3b!important;background-image:linear-gradient(145deg,#203b49,#132935)!important;
+  color:#f0faf5!important;border-color:#3a5963!important;
+  box-shadow:0 10px 25px #0003!important;
+}
+html[data-theme="dark"] .edu-retry-paper h2,
+html[data-theme="dark"] .edu-v62-results .edu-v62-result-panel>h2,
+html[data-theme="dark"] .edu-v62-result-panel h2,
+html[data-theme="dark"] .edu-v62-result-section-head h3,
+html[data-theme="dark"] .edu-v62-review h2,
+html[data-theme="dark"] .edu-exam-heading h3,
+html[data-theme="dark"] .edu-retry-result h2,
+html[data-theme="dark"] .edu-retry-empty h2{color:#f0faf6!important;text-shadow:none!important}
+html[data-theme="dark"] .edu-retry-toolbar{color:#d2ffeb!important}
+html[data-theme="dark"] .edu-retry-option:not(.selected):not(.correct):not(.incorrect),
+html[data-theme="dark"] .edu-exam-option:not(.selected),
+html[data-theme="dark"] .edu-v62-review-option:not(.is-correct):not(.is-wrong){background:#203745!important;color:#effaf5!important;border-color:#3b5867!important}
+html[data-theme="dark"] .edu-retry-option b,
+html[data-theme="dark"] .edu-exam-letter{background:#315148!important;color:#ddffeb!important;border-color:#507d70!important}
+html[data-theme="dark"] .edu-v62-result-meta,
+html[data-theme="dark"] .edu-v62-result-hint,
+html[data-theme="dark"] .edu-v62-review-note{color:#c5d8d5!important}
+html[data-theme="dark"] .edu-v62-result-meta b{color:#eafcf4!important}
+html[data-theme="dark"] .edu-exam-info small,
+html[data-theme="dark"] .edu-exam-index-head span{color:#c1d3d7!important}
+html[data-theme="dark"] .edu-v62-result-ring:before{background:#1a303a!important}
+html[data-theme="dark"] .edu-v62-ring-inner span{color:#e8fff4!important}
+html[data-theme="dark"] .edu-v62-ring-inner strong{color:var(--ring)!important}
+html[data-theme="dark"] .edu-v62-result-questions button.unanswered,
+html[data-theme="dark"] .edu-exam-dots button:not(.answered):not(.current){background:#284353!important;border-color:#547080!important;color:#e7f9f2!important}
+html[data-theme="dark"] .edu-v62-review-top,
+html[data-theme="dark"] .edu-retry-empty p,
+html[data-theme="dark"] .edu-retry-result p{color:#c9dbd8!important}
+/* Bottom sheets / rank and calendar: use matching surfaces in the active mode. */
+html[data-theme="dark"] #edu-v69-overlay .edu-v69-sheet,
+html[data-theme="dark"] .edu-v67-calendar,
+html[data-theme="dark"] .edu-v86-panel,
+html[data-theme="dark"] .crop-card,
+html[data-theme="dark"] .edu-cat-dialog{
+  background:#1a2e3e!important;background-image:linear-gradient(155deg,#223b48,#142a37)!important;
+  color:#edf9f4!important;border-color:#395764!important;
+}
+html[data-theme="dark"] #edu-v69-overlay .edu-v69-sheet h2,
+html[data-theme="dark"] #edu-v69-overlay .edu-v69-setting,
+html[data-theme="dark"] .edu-v67-calendar h3,
+html[data-theme="dark"] .edu-v86-head h2,
+html[data-theme="dark"] .edu-cat-dialog h3{color:#edf9f4!important}
+html[data-theme="dark"] #edu-v69-overlay .edu-v69-setting{border-bottom-color:#39515c!important}
+html[data-theme="dark"] #edu-v69-overlay .edu-v69-setting select,
+html[data-theme="dark"] .edu-v67-cal-grid button,
+html[data-theme="dark"] .edu-v67-cal-actions button:not(:last-child),
+html[data-theme="dark"] .edu-cat-shapes button,
+html[data-theme="dark"] .edu-cat-tools button{background:#274453!important;color:#eaf8f3!important;border-color:#487080!important}
+html[data-theme="dark"] .edu-v67-calendar p,
+html[data-theme="dark"] .edu-v86-head p,
+html[data-theme="dark"] .edu-v86-level-text small,
+html[data-theme="dark"] .edu-cat-dialog p{color:#c2d5d6!important}
+html[data-theme="dark"] .edu-v86-level{background:#244052!important;color:#f1faf6!important;border-color:#47616d!important}
+html[data-theme="dark"] .edu-v86-level.current{background:#1c493c!important;border-color:#57a37d!important}
+html[data-theme="dark"] .edu-v86-feature{background:linear-gradient(135deg,#584523,#3c402e)!important;border-color:#947845!important}
+html[data-theme="dark"] .edu-v86-feature h3,
+html[data-theme="dark"] .edu-v86-feature small{color:#fff0c2!important}
+/* Welcome / login: preserve approved illustration but eliminate invisible light text. */
+html[data-theme="dark"] .splash.edu-intro{background:linear-gradient(170deg,#142a39,#091724)!important;color:#eafcf5!important}
+html[data-theme="dark"] .edu-intro-tag,
+html[data-theme="dark"] .edu-intro-description,
+html[data-theme="dark"] .edu-login-subtitle,
+html[data-theme="dark"] .edu-login-footnote,
+html[data-theme="dark"] .edu-welcome-subtitle,
+html[data-theme="dark"] .edu-language-title,
+html[data-theme="dark"] .edu-language-subtitle{color:#e0eee9!important;-webkit-text-fill-color:#e0eee9!important}
+html[data-theme="dark"] .edu-login-card,
+html[data-theme="dark"] .edu-login-screen .edu-login-card{background:#1a3040!important;color:#f0faf5!important;border-color:#486671!important}
+html[data-theme="dark"] .edu-login-card h2,
+html[data-theme="dark"] .edu-login-screen .edu-login-card h2{color:#f1faf6!important}
+html[data-theme="dark"] .edu-auth-wait{background:#0c1726!important;color:#eafaf3!important}
+html[data-theme="dark"] .edu-auth-panel{background:#1c3343!important;color:#eafaf3!important;border-color:#42626e!important}
+html[data-theme="dark"] .edu-auth-panel h2,
+html[data-theme="dark"] .edu-auth-panel p{color:#edf9f4!important}
+</style>
+
 </body>
 </html>
