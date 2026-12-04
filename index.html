@@ -6320,11 +6320,57 @@ function edu248QuizSafe(source,text,lang,status){
  if(typeof text!=='string'||!text.trim()||!edu244Preserved(source,text)||
     JSON.stringify(source.match(edu248Coordinates)||[])!==JSON.stringify(text.match(edu248Coordinates)||[]))return false;
  if(!['automatic','approved'].includes(status)||(lang==='kaa'&&status!=='approved'))return false;
+ if(status==='automatic'&&edu249Fold(source)===edu249Fold(text)&&!edu249Neutral(source))return false;
  if(status==='automatic'&&lang==='ru'&&!/\p{Script=Cyrillic}/u.test(text))return false;
  return true;
 }
-function edu248Neutral(source){
- return !/\p{L}/u.test(source.replace(edu248Coordinates,'').replace(edu244TokenRE,''));
+/* Only exact, explicitly language-independent forms can stand in for translations. */
+const edu249Identifier=/^(?:[A-D]|[IVXLCDM]{1,6}|ATP|DNA|RNA|NASA|UNESCO|GPS|pH|Cu|Fe|NaCl|H2O|H₂O|CO2|CO₂|SO₂)$/u;
+const edu249Num=String.raw`[+\-−]?(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?`;
+const edu249Measure=new RegExp(String.raw`^${edu249Num}(?:\s*(?:%|‰|°(?:\s*[CF])?|(?:km|cm|mm|m|kg|g|t|ha|hPa|Pa|m/s)(?:[²³]|\^[23])?))?$`,'u');
+const edu249Coordinate=String.raw`[+−-]?\d{1,3}(?:[.,]\d+)?\s*°(?:\s*\d{1,2}\s*['′](?:\s*\d{1,2}(?:[.,]\d+)?\s*["″])?)?\s*[NSEWСЮВЗ]`;
+const edu249CoordinateOnly=new RegExp(String.raw`^${edu249Coordinate}(?:\s*[,;]\s*${edu249Coordinate})?$`,'u');
+const edu249Math=/^[0-9A-Za-zπθφλρσΔΩ()+−\-×÷*/=<>≤≥^√. ,₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹]+$/u;
+function edu249Neutral(source){
+ const s=source.trim();
+ if(!s||s.length>200)return false;
+ if(s==='EduOne'||s==='Geografiya Info'||edu249Identifier.test(s)||edu249Measure.test(s)||edu249CoordinateOnly.test(s))return true;
+ if(!edu249Math.test(s)||!/[=+−×÷*\/<>≤≥^√⁰¹²³⁴⁵⁶⁷⁸⁹-]/u.test(s)||!/[\dA-Za-zπθφλρσΔΩ]/u.test(s))return false;
+ // Reject ordinary words, adjacent unknown variables, and strings of punctuation.
+ const rest=s.replace(/(?<![A-Za-z])(?:sin|cos|tan|ln|log|sqrt)(?=\s*\()/gu,"f");
+ return !/[A-Za-z]{2,}/u.test(rest)&&!/^[A-Za-z]\s*[+-]\s*$/u.test(s);
+}
+const edu249Fold=s=>s.normalize("NFC").replace(/[ʻʼ‘’`]/g,"'").replace(/\s+/gu," ").trim().toLocaleLowerCase("uz");
+const edu249PollDelays=[3000,8000,16000,32000,60000];
+const edu249QuestionInFlight=new Map();
+const edu249QuestionPolls=new Map();
+const edu249Progress={
+ en:n=>'Translation in progress ('+n+'/5). Showing the original question and options.',
+ ru:n=>'Перевод готов не полностью ('+n+'/5). Показаны оригинал вопроса и все варианты.',
+ kaa:n=>'Awdarma ele tayar emes ('+n+'/5). Soraw hám variantlar túp nusqa tilinde.'
+};
+const edu249Recheck=()=>edu248QuizSchedule(document.body);
+window.addEventListener('online',edu249Recheck);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)edu249Recheck()});
+function edu249ReadQuestion(user,refs){
+ const key=JSON.stringify([user,refs.map(r=>[r.table,r.id,r.field])]);
+ if(edu249QuestionInFlight.has(key))return edu249QuestionInFlight.get(key);
+ const request=Promise.resolve().then(async ()=>{
+  if(!client||navigator.onLine===false||verified?.id!==user)return 'offline';
+  const {data,error}=await client.rpc('edu_v245_translations',{p_items:refs});
+  if(error)return 'unavailable';
+  if(!Array.isArray(data))return 'unavailable';
+  if(verified?.id!==user)return 'stale';
+  const allowed=new Map(refs.map(ref=>[JSON.stringify([ref.table,ref.id,ref.field]),ref]));
+  for(const row of data){
+   const ref=allowed.get(JSON.stringify([String(row?.table||'').replace(/^edu_/,''),String(row?.id),row?.field]));
+   if(ref&&['en','ru','kaa'].includes(row.locale)&&typeof row.source==='string'&&edu245Ok(row,row.source,row.locale))
+    edu245Store(edu245CacheKey(user,ref,row.locale),row);
+  }
+  return 'read';
+ }).catch(()=> 'unavailable').finally(()=>edu249QuestionInFlight.delete(key));
+ edu249QuestionInFlight.set(key,request);
+ return request;
 }
 function edu248QuizGroup(group){
  const lang=edu244Lang(S.lang),user=verified?.id,epoch=eduCloudI18nEpoch;
@@ -6337,9 +6383,12 @@ function edu248QuizGroup(group){
   if(state.nodes.length!==5||edu248QuizFields.some(f=>!state.nodes.some(v=>v.field===f)))return;
   edu248QuizGroups.set(group,state);
  }
- const view=()=>state.nodes.map(({el,raw,ref})=>{
+ const groupKey=JSON.stringify([user,lang,state.nodes.map(({raw,ref})=>[ref.id,ref.field,raw])]);
+ const fresh=()=>group.isConnected&&eduCloudI18nEpoch===epoch&&edu244Lang(S.lang)===lang&&verified?.id===user;
+ const eligible=()=>fresh()&&!document.hidden&&navigator.onLine!==false;
+ const view=()=>state.nodes.map(({el,raw,ref,field})=>{
   const source=raw;
-  if(lang==='uz'||edu248Neutral(source))return {text:source,ready:true};
+  if(lang==='uz'||(field!=='question'&&edu249Neutral(source)))return {text:source,ready:true};
   const manual=el.getAttribute('data-edu-approved-'+lang);
   if(manual&&edu248QuizSafe(source,manual,lang,'approved'))return {text:manual,ready:true};
   const cached=user&&ref.id&&edu245Entry(edu245CacheKey(user,ref,lang));
@@ -6347,33 +6396,60 @@ function edu248QuizGroup(group){
   return {text:source,ready:false};
  });
  const show=(slots,pending)=>{
-  const ready=slots.every(s=>s.ready);
+  const count=slots.filter(s=>s.ready).length,ready=count===slots.length;
   group.lang=ready?lang:'uz';
   group.dataset.edu248State=lang==='uz'?'source':ready?'translated':pending?'pending':'fallback';
+  group.dataset.edu249Ready=String(count);
   for(let i=0;i<slots.length;i++){
    const {el,raw}=state.nodes[i],text=ready?slots[i].text:raw;
    if(el.textContent!==text)el.textContent=text;
   }
   const note=group.querySelector('[data-edu248-fallback]');
   if(note){
-   const text=edu248FallbackCopy[lang]||'';
+   const text=(pending?edu249Progress[lang]?.(count):edu248FallbackCopy[lang])||'';
    if(note.textContent!==text)note.textContent=text;
-   note.lang=lang;note.hidden=ready||pending;
+   note.lang=lang;note.hidden=ready;
   }
  };
  const slots=view();
- const missing=state.nodes.filter(({ref},i)=>!slots[i].ready&&ref.id&&ref.table==='questions');
- const canRead=!!(user&&client&&navigator.onLine!==false&&missing.length);
- const request=JSON.stringify([user,lang,epoch]);
- if(canRead&&state.active===request)return;
- show(slots,canRead);
- if(!canRead)return;
- state.active=request;
- Promise.all(missing.map(x=>edu245Get(user,x.ref))).then(()=>{
-   if(state.active!==request)return;
-   state.active=null;
-   if(group.isConnected&&eduCloudI18nEpoch===epoch&&edu244Lang(S.lang)===lang&&verified?.id===user)show(view(),false);
- });
+ if(slots.every(s=>s.ready)){
+  state.active=null;show(slots,false);return;
+ }
+ const refs=state.nodes.filter(({ref},i)=>!slots[i].ready&&ref.id&&ref.table==='questions').map(({ref})=>ref);
+ if(!user||!client||!refs.length||!eligible()){state.active=null;show(slots,false);return}
+ if(state.active?.key===groupKey)return;
+ const active={key:groupKey};state.active=active;
+ let budget=edu249QuestionPolls.get(groupKey);
+ if(!budget||Date.now()>budget.expires){
+  if(edu249QuestionPolls.size>=160)edu249QuestionPolls.delete(edu249QuestionPolls.keys().next().value);
+  budget={checks:0,expires:Date.now()+6*60000,next:0};
+  edu249QuestionPolls.set(groupKey,budget);
+ }
+ const finish=(s,pending)=>{show(s,pending);state.active=null};
+ const check=async()=>{
+  if(!fresh()||state.active!==active)return;
+  if(!eligible()){finish(view(),false);return}
+  if(budget.next>Date.now()){
+   if(budget.checks>edu249PollDelays.length){finish(view(),false);return}
+   setTimeout(check,budget.next-Date.now());return;
+  }
+  const current=view();
+  if(current.every(s=>s.ready)){finish(current,false);return}
+  if(budget.checks>edu249PollDelays.length){finish(current,false);return}
+  const missing=state.nodes.filter(({ref},i)=>!current[i].ready&&ref.id&&ref.table==='questions').map(({ref})=>ref);
+  if(!missing.length){finish(current,false);return}
+  budget.next=Date.now()+edu249PollDelays[budget.checks++ ];
+  if(!Number.isFinite(budget.next))budget.next=budget.expires;
+  const status=await edu249ReadQuestion(user,missing);
+  if(!fresh()||state.active!==active)return;
+  const latest=view();
+  if(latest.every(s=>s.ready)||status!=='read'||budget.checks>edu249PollDelays.length){
+   finish(latest,false);return;
+  }
+  show(latest,true);
+  setTimeout(check,Math.max(0,budget.next-Date.now()));
+ };
+ show(slots,true);void check();
 }
 function edu248QuizSchedule(root){
  const groups=new Set(root.querySelectorAll('[data-edu248-question]'));
