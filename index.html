@@ -5296,7 +5296,7 @@ V['edu-progress-detail']=()=>{
   const review=eduRetry.reviewIndex;
   if(review!==null&&review>=0&&review<total){
    const q=eduRetry.items[review],a=eduRetry.answers[review];
-   return `<div class="scr fade edu-progress-detail edu-retry-screen edu-v62-results"><div class="edu-v62-review" data-edu248-question><div class="edu-v62-review-top"><button data-edu-retry-review-back aria-label="Natijalarga qaytish">← Natijalar</button><span>${review+1} / ${total}</span></div><h2>${review+1}. ${edu244Content(q.question,q,'question')}</h2><div class="edu-v62-review-options">${['A','B','C','D'].map(k=>`<div class="edu-v62-review-option ${k===q.correct?'is-correct':a===k?'is-wrong':''}"><b>${k}</b><span ${edu244Attr(q,'option_'+k.toLowerCase(),q.options[k])}>${esc(q.options[k]||'')}</span>${k===q.correct?'<span class="edu-v62-review-mark">✓</span>':a===k?'<span class="edu-v62-review-mark">✕</span>':''}</div>`).join('')}</div><p class="edu-v62-review-note">${!a?'Bu savol javobsiz qoldirilgan.':a===q.correct?'Siz to‘g‘ri javob bergansiz.':'Qizil — siz tanlagan javob. Yashil — to‘g‘ri javob.'}</p>${edu248QuizNote}<div class="edu-v62-review-actions"><button data-edu-retry-review-prev ${review===0?'disabled':''}>← Oldingi</button><button data-edu-retry-review-next ${review===total-1?'disabled':''}>Keyingi →</button></div></div></div>`;
+   return `<div class="scr fade edu-progress-detail edu-retry-screen edu-v62-results"><div class="edu-v62-review" data-edu248-question translate="no"><div class="edu-v62-review-top"><button data-edu-retry-review-back aria-label="Natijalarga qaytish">← Natijalar</button><span>${review+1} / ${total}</span></div><h2>${review+1}. ${edu244Content(q.question,q,'question')}</h2><div class="edu-v62-review-options">${['A','B','C','D'].map(k=>`<div class="edu-v62-review-option ${k===q.correct?'is-correct':a===k?'is-wrong':''}"><b>${k}</b><span ${edu244Attr(q,'option_'+k.toLowerCase(),q.options[k])}>${esc(q.options[k]||'')}</span>${k===q.correct?'<span class="edu-v62-review-mark">✓</span>':a===k?'<span class="edu-v62-review-mark">✕</span>':''}</div>`).join('')}</div><p class="edu-v62-review-note">${!a?'Bu savol javobsiz qoldirilgan.':a===q.correct?'Siz to‘g‘ri javob bergansiz.':'Qizil — siz tanlagan javob. Yashil — to‘g‘ri javob.'}</p>${edu248QuizNote}<div class="edu-v62-review-actions"><button data-edu-retry-review-prev ${review===0?'disabled':''}>← Oldingi</button><button data-edu-retry-review-next ${review===total-1?'disabled':''}>Keyingi →</button></div></div></div>`;
   }
   return `<div class="scr fade edu-progress-detail edu-retry-screen edu-v62-results edu-v135-results edu-v136-results"><section class="edu-v62-result-panel">
    <header class="edu-v135-title"><span class="edu-v135-wreath" aria-hidden="true"></span><div class="edu-v135-heading"><h2>${edu248ResultLabel(0)}</h2><span class="edu-v135-title-line" aria-hidden="true"><i></i><i></i><i></i></span></div><span class="edu-v135-wreath right" aria-hidden="true"></span></header>
@@ -5313,7 +5313,7 @@ V['edu-progress-detail']=()=>{
  <span class="edu-retry-clock" id="edu-retry-clock"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 5V3"/></svg> <span class="edu-v69-time">${eduRetryClockText()}</span></span>
  <div class="edu-retry-tools-right"><button class="edu-retry-tool" data-edu-retry-settings title="Sozlamalar" aria-label="Sozlamalar">⚙</button><button class="edu-retry-tool" data-edu-retry-finish title="Testni yakunlash" aria-label="Testni yakunlash"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="M4 2v20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 3h16v13H5z" fill="white" stroke="#1e293b" stroke-width="1"/><path d="M5 3h4v4H5zm8 0h4v4h-4zM9 7h4v4H9zm8 0h4v4h-4zM5 11h4v5H5zm8 0h4v5h-4z" fill="#111827"/></svg></button></div></div>
  <div class="edu-retry-dots edu-retry-dots-top">${eduRetry.items.map((_,j)=>`<button data-edu-retry-jump="${j}" class="${j===i?'current':''} ${eduRetry.answers[j]?(eduRetry.answers[j]===eduRetry.items[j].correct?'correct':'incorrect'):''}" aria-label="${j+1}-savol">${j+1}</button>`).join('')}</div>
- <div class="edu-retry-paper edu-v69-font-${eduSettingsRead().fontSize} edu-v69-style-${eduSettingsRead().fontStyle}" id="edu-retry-swipe" data-edu248-question><h2><span>${i+1}. </span><span class="edu-v74-translate" ${edu244Attr(q,'question',q.question)}>${esc(q.question)}</span></h2><div class="edu-retry-options">${eduSettingsOptionOrder().map(k=>`<label class="edu-retry-option ${eduRetry.answers[i]===k?'selected':''} ${eduRetry.answers[i]?(eduRetry.answers[i]===k?(k===q.correct?'correct':'incorrect'):(eduSettingsRead().showCorrect&&k===q.correct?'correct':'')):''}"><input type="radio" name="edu-retry-answer" value="${k}" data-edu-retry-answer="${k}" ${eduRetry.answers[i]===k?'checked':''} ${eduRetry.answers[i]?'disabled':''}><b>${k}</b><span class="edu-v74-translate" ${edu244Attr(q,'option_'+k.toLowerCase(),q.options[k])}>${esc(q.options[k])}</span></label>`).join('')}</div>${edu248QuizNote}</div>
+ <div class="edu-retry-paper edu-v69-font-${eduSettingsRead().fontSize} edu-v69-style-${eduSettingsRead().fontStyle}" id="edu-retry-swipe" data-edu248-question translate="no"><h2><span>${i+1}. </span><span class="edu-v74-translate" ${edu244Attr(q,'question',q.question)}>${esc(q.question)}</span></h2><div class="edu-retry-options">${eduSettingsOptionOrder().map(k=>`<label class="edu-retry-option ${eduRetry.answers[i]===k?'selected':''} ${eduRetry.answers[i]?(eduRetry.answers[i]===k?(k===q.correct?'correct':'incorrect'):(eduSettingsRead().showCorrect&&k===q.correct?'correct':'')):''}"><input type="radio" name="edu-retry-answer" value="${k}" data-edu-retry-answer="${k}" ${eduRetry.answers[i]===k?'checked':''} ${eduRetry.answers[i]?'disabled':''}><b>${k}</b><span class="edu-v74-translate" ${edu244Attr(q,'option_'+k.toLowerCase(),q.options[k])}>${esc(q.options[k])}</span></label>`).join('')}</div>${edu248QuizNote}</div>
  </div>`;
 };
 V.home=()=>{
@@ -5397,7 +5397,7 @@ V.test=()=>{const q=Q[T.i],mm=String(Math.floor(T.left/60)).padStart(2,'0'),ss=S
  return `<div class="scr nonav fade">${topbar('Test',`<button class="ib" id="finish" aria-label="Yakunlash" title="Yakunlash">${ic('check')}</button>`)}
  <div class="card grid3" style="padding:12px;text-align:center;gap:4px"><div><div class="sm muted">Fan</div><b>${esc(edu248SubjectName('Geografiya'))}</b></div><div><div class="sm muted">Sinf</div><b>7-sinf</b></div><div><div class="sm muted">Test turi</div><b>DTM uslubida</b></div></div>
  <div class="row"><b class="num">${T.i+1} / ${Q.length}</b><div style="flex:1">${bar((T.i+1)/Q.length*100,'var(--violet)')}</div><span class="row num b" style="gap:4px;color:${T.left<60?'var(--bad)':'var(--ink)'}" id="tm">${ic('clock',18)}${mm}:${ss}</span></div>
- <div class="card list" data-edu248-question><div class="row" style="align-items:flex-start"><span class="tile" style="background:var(--violet);width:34px;height:34px;font-weight:800">${T.i+1}</span><b class="edu-translatable-content" style="font-size:15px;line-height:1.45">${edu244Content(q.q,q,'question')}</b></div>
+ <div class="card list" data-edu248-question translate="no"><div class="row" style="align-items:flex-start"><span class="tile" style="background:var(--violet);width:34px;height:34px;font-weight:800">${T.i+1}</span><b class="edu-translatable-content" style="font-size:15px;line-height:1.45">${edu244Content(q.q,q,'question')}</b></div>
  ${q.a.map((t,k)=>`<button class="ans edu-translatable-content ${T.ans[T.i]===k?'on':''}" data-a="${k}"><span class="k">${'ABCD'[k]}</span>${edu244Content(t,q,'option_'+'abcd'[k])}</button>`).join('')}${edu248QuizNote}
  <div class="row sp"><button class="row link" id="mk" style="color:${T.mark[T.i]?'var(--warn)':'var(--muted)'}">${ic('mark',18)}${T.mark[T.i]?'Belgilangan':'Belgilash'}</button><button class="row link" style="color:var(--muted)" id="skip">O'tkazib yuborish ${ic('next',16)}</button></div>
  <div class="row"><button class="btn ghost" id="prev" ${T.i===0?'disabled':''}>Oldingi</button><button class="btn" id="nxt">${T.i===Q.length-1?'Yakunlash':'Keyingi'} ${ic('next',18)}</button></div></div>
@@ -6242,12 +6242,13 @@ function edu244Attr(row,field,source,table){
  const ref=edu245Ref(row,field,table);
  const pairs=['en','ru','kaa'].map(lang=>{
   const v=row?.translations?.[field]?.[lang];
+  if(edu248QuizFields.includes(field)&&v?.status!=='approved')return '';
   if(v?.source!==source||typeof v?.text!=='string'||!v.text.trim()||
      !['approved','automatic'].includes(v.status)||(lang==='kaa'&&v.status!=='approved')||
      !edu244Preserved(String(source),v.text))return '';
   return ' data-edu-approved-'+lang+'="'+esc(v.text)+'"';
  }).join('');
- return 'data-edu-content=""'+pairs+(edu248QuizFields.includes(field)?' data-edu248-field="'+field+'"':'')+(ref?' data-edu245-table="'+esc(ref.table)+'" data-edu245-id="'+esc(ref.id)+'" data-edu245-field="'+esc(ref.field)+'"':'');
+ return 'data-edu-content=""'+pairs+(edu248QuizFields.includes(field)?' data-edu248-field="'+field+'" data-edu250-source="'+esc(JSON.stringify(String(source??'')))+'"':'')+(ref?' data-edu245-table="'+esc(ref.table)+'" data-edu245-id="'+esc(ref.id)+'" data-edu245-field="'+esc(ref.field)+'"':'');
 }
 function edu244Content(source,row=null,field='text',table=null){
  const raw=String(source??'');
@@ -6341,115 +6342,209 @@ function edu249Neutral(source){
  return !/[A-Za-z]{2,}/u.test(rest)&&!/^[A-Za-z]\s*[+-]\s*$/u.test(s);
 }
 const edu249Fold=s=>s.normalize("NFC").replace(/[ʻʼ‘’`]/g,"'").replace(/\s+/gu," ").trim().toLocaleLowerCase("uz");
+/* Confirmed generic terms; never infer a species or unsupported option from context. */
+const edu250Gloss=[
+ [['chalov','cholov'],['feather grass',['feather grass','feathergrass','needle grass','needlegrass','stipa']],['ковыль',['ковыль','ковыльная трава','stipa']]],
+ [['betaga'],['fescue',['fescue','steppe fescue','festuca','festuca valesiaca']],['овсяница',['типчак','овсяница','овсяница валисская','festuca','festuca valesiaca']]],
+ [['shuvoq'],['wormwood',['wormwood','artemisia']],['полынь',['полынь','artemisia']]],
+ [['iloq'],['sedge',['sedge','carex']],['осока',['осока','carex']]],
+ [['kenglik zonalligi'],['latitudinal zonality',['latitudinal zonality']],['широтная зональность',['широтная зональность']]],
+ [['sektorlik','sektorallik','sektorlik qonuniyati'],['geographical sectorality',['geographical sectorality','geographic sectorality','sectorality']],['секторность',['секторность','географическая секторность']]],
+ [['zonallik'],['zonality',['zonality']],['зональность',['зональность']]],
+ [['yaxlitlik','bir butunlik'],['integrity',['integrity','wholeness']],['целостность',['целостность']]]
+];
+const edu250GlossNorm=s=>s.normalize('NFC').replace(/[ʻʼ‘’\x60]/g,"'").trim().replace(/\s+/gu,' ').toLowerCase();
+const edu250GlossParts=s=>s.trim().split(/\s*([,;])\s*/u);
+function edu250Geo(source,candidate,locale){
+ if(locale!=='en'&&locale!=='ru')return {kind:'none'};
+ const parts=edu250GlossParts(source);
+ const rows=parts.map((s,i)=>i%2===0?edu250Gloss.find(row=>row[0].includes(edu250GlossNorm(s))):undefined);
+ if(!rows.some(Boolean))return {kind:'none'};
+ if(parts.some((s,i)=>i%2===0&&!s))return {kind:'review'};
+ const t=locale==='en'?1:2;
+ const join=array=>array.reduce((str,s,i)=>str+(i%2?s+' ':s),'');
+ if(typeof candidate!=='string'&&parts.every((_,i)=>i%2||rows[i]))return {kind:'curated',text:join(parts.map((s,i)=>rows[i]?.[t][0]??s))};
+ if(typeof candidate!=='string')return {kind:'check'};
+ const translated=edu250GlossParts(candidate);
+ if(translated.length!==parts.length||parts.some((v,i)=>i%2&&v!==translated[i]))return {kind:'review'};
+ for(let i=0;i<parts.length;i+=2){
+   const row=rows[i];
+   if(!translated[i])return {kind:'review'};
+   if(!row){
+    if(edu250GlossNorm(parts[i])===edu250GlossNorm(translated[i])&&!edu249Neutral(parts[i]))return {kind:'review'};
+    continue;
+   }
+   const key=edu250GlossNorm(translated[i]);
+   if(!row[t][1].includes(key)&&!row[0].includes(key))return {kind:'review'};
+   if(row[0].includes(key))translated[i]=row[t][0];
+ }
+ return {kind:'verified',text:join(translated)};
+}
+const edu250Curated=(s,l)=>{const g=edu250Geo(s,null,l);return g.kind==='curated'?g.text:null};
+function edu250TermCheck(s,t,l){
+ const g=edu250Geo(s,t,l);
+ if(g.kind==='review')return false;
+ return g.kind!=='verified'||edu250GlossNorm(g.text)===edu250GlossNorm(t);
+}
+// Local linguistic guard: protects identifiable Uzbek echoes, not a claim of general MT accuracy.
+const edu250Words=s=>String(s).normalize('NFKC').toLowerCase().match(/[\p{L}]+(?:['’‘ʻʼ`][\p{L}]+)*/gu)||[];
+const edu250WordKey=w=>w.replace(/['’‘ʻʼ`]/gu,"'");
+const edu250UzWord=/^(?:matnni|o'qing|qaysi|nechta|belgilang|tanlang|toping|aniqlang|to'g'ri|noto'g'ri|bo'ladi|bo'lgan|bo'lib|bo'lmagan|joylashgan|keyin|so'ng|uchun|bilan|tufayli|orqali|qanday|quyidagi|yoki|hamda|emas|dengizi|daryosi|tabiatiga|materikka|qonuniyat|qonuniyati|xususiyatiga|o'zgarishi|o'rmonlar|ayovsiz|kesildi|o'rniga|boshqa|o'simlik(?:lar(?:i|ning)?)?|geotizim(?:lar(?:ning)?)?|chalov|betaga|shuvoq|iloq)$/u;
+function edu250ScriptOk(text,lang){
+ const words=edu250Words(text).map(edu250WordKey);
+ if(lang!=='en'&&lang!=='ru')return true;
+ if(words.some(w=>edu250UzWord.test(w)))return false;
+ const lexical=String(text).replace(edu244TokenRE,' ').replace(/(?:EduOne|Geografiya Info)/gu,' ');
+ const letterWords=edu250Words(lexical);
+ if(lang==='en')return letterWords.some(w=>/\p{Script=Latin}/u.test(w))&&!/\p{Script=Cyrillic}/u.test(lexical);
+ return letterWords.some(w=>/\p{Script=Cyrillic}/u.test(w))&&!letterWords.some(w=>/[a-z]{2,}/u.test(w)&&w.includes("'"));
+}
+function edu250Quality(source,text,lang,status){
+ if(typeof text!=='string'||!edu248QuizSafe(source,text,lang,status))return false;
+ if(lang!=='en'&&lang!=='ru')return true;
+ if(edu249Neutral(source)&&edu249Fold(source)===edu249Fold(text))return true;
+ const a=edu250Words(source.replace(edu244TokenRE,' ')).map(edu250WordKey), b=edu250Words(text.replace(edu244TokenRE,' ')).map(edu250WordKey);
+ if(!a.length||!b.length||a.join(' ')===b.join(' '))return false;
+ const src=new Set(a), overlap=b.filter(w=>src.has(w)).length;
+ if(a.length>=4&&b.length>=4&&overlap>=Math.ceil(b.length*.72))return false;
+ return edu250ScriptOk(text,lang)&&edu250TermCheck(source,text,lang);
+}
 const edu249PollDelays=[3000,8000,16000,32000,60000];
-const edu249QuestionInFlight=new Map();
-const edu249QuestionPolls=new Map();
+const edu250Groups=new Map(),edu250Flight=new Map();
+const edu250FieldKey=(id,f)=>JSON.stringify([id,f]);
+const edu250Now=()=>Date.now();
+const edu250CacheMs=6*60*1000;
 const edu249Progress={
  en:n=>'Translation in progress ('+n+'/5). Showing the original question and options.',
  ru:n=>'Перевод готов не полностью ('+n+'/5). Показаны оригинал вопроса и все варианты.',
  kaa:n=>'Awdarma ele tayar emes ('+n+'/5). Soraw hám variantlar túp nusqa tilinde.'
 };
-const edu249Recheck=()=>edu248QuizSchedule(document.body);
-window.addEventListener('online',edu249Recheck);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)edu249Recheck()});
-function edu249ReadQuestion(user,refs){
- const key=JSON.stringify([user,refs.map(r=>[r.table,r.id,r.field])]);
- if(edu249QuestionInFlight.has(key))return edu249QuestionInFlight.get(key);
- const request=Promise.resolve().then(async ()=>{
+function edu250Resume(){
+ if(document.hidden||navigator.onLine===false)return;
+ for(const group of document.querySelectorAll('[data-edu248-question]')){
+  const state=edu248QuizGroups.get(group);if(state?.batch&&state.batch.attempts>=edu249PollDelays.length+1&&edu250Now()-state.batch.last>60000){
+   state.batch.attempts=0;state.batch.next=0;
+  }
+  edu248QuizGroup(group);
+ }
+}
+window.addEventListener('online',edu250Resume);
+document.addEventListener('visibilitychange',edu250Resume);
+function edu250Batch(user,lang,slots){
+ const key=JSON.stringify([user,lang,slots.map(s=>[s.ref.id,s.field,s.raw])]);
+ let batch=edu250Groups.get(key);
+ if(!batch||edu250Now()-batch.created>edu250CacheMs){
+  if(edu250Groups.size>=100)edu250Groups.delete(edu250Groups.keys().next().value);
+  batch={key,rows:new Map(),attempts:0,next:0,last:0,created:edu250Now()};
+  edu250Groups.set(key,batch);
+ }
+ return batch;
+}
+function edu250Read(user,lang,batch,slots){
+ if(edu250Flight.has(batch.key))return edu250Flight.get(batch.key);
+ const request=(async()=>{
   if(!client||navigator.onLine===false||verified?.id!==user)return 'offline';
+  const refs=slots.filter(s=>!s.neutral).map(s=>s.ref);
   const {data,error}=await client.rpc('edu_v245_translations',{p_items:refs});
-  if(error)return 'unavailable';
-  if(!Array.isArray(data))return 'unavailable';
+  if(error||!Array.isArray(data))return 'unavailable';
   if(verified?.id!==user)return 'stale';
-  const allowed=new Map(refs.map(ref=>[JSON.stringify([ref.table,ref.id,ref.field]),ref]));
+  const requested=new Map(slots.map(s=>[edu250FieldKey(s.ref.id,s.field),s]));
+  // The current RPC can return all locales together. Store a separate validated snapshot
+  // per locale, so previously fetched results remain available offline without extra RPCs.
+  const candidates=new Map();
   for(const row of data){
-   const ref=allowed.get(JSON.stringify([String(row?.table||'').replace(/^edu_/,''),String(row?.id),row?.field]));
-   if(ref&&['en','ru','kaa'].includes(row.locale)&&typeof row.source==='string'&&edu245Ok(row,row.source,row.locale))
-    edu245Store(edu245CacheKey(user,ref,row.locale),row);
+   const s=requested.get(edu250FieldKey(String(row?.id??''),row?.field));
+   if(!s||!['edu_questions','questions'].includes(row.table)||!['en','ru','kaa'].includes(row.locale)||row.source!==s.raw)continue;
+   if(!candidates.has(row.locale))candidates.set(row.locale,new Map());
+   const geo=edu250Geo(s.raw,row.text,row.locale);
+   const text=row.status==='automatic'&&geo.kind==='verified'?geo.text:row.text;
+   if(!edu250Quality(s.raw,text,row.locale,row.status))continue;
+   const localeRows=candidates.get(row.locale), found=localeRows.get(s.field)||[];
+   found.push({text,status:row.status});localeRows.set(s.field,found);
+  }
+  if(!candidates.has(lang))candidates.set(lang,new Map());
+  for(const [locale,localeRows] of candidates){
+   const next=new Map();
+   for(const [field,rows] of localeRows){
+    const approved=rows.filter(r=>r.status==='approved'), pool=approved.length?approved:rows;
+    if(new Set(pool.map(r=>r.text)).size===1)next.set(field,pool[0].text);
+   }
+   (lang===locale?batch:edu250Batch(user,locale,slots)).rows=next;
   }
   return 'read';
- }).catch(()=> 'unavailable').finally(()=>edu249QuestionInFlight.delete(key));
- edu249QuestionInFlight.set(key,request);
+ })().catch(()=> 'unavailable').finally(()=>edu250Flight.delete(batch.key));
+ edu250Flight.set(batch.key,request);
  return request;
 }
 function edu248QuizGroup(group){
  const lang=edu244Lang(S.lang),user=verified?.id,epoch=eduCloudI18nEpoch;
  let state=edu248QuizGroups.get(group);
  if(!state){
-  const nodes=Array.from(group.querySelectorAll('[data-edu-content][data-edu248-field]'))
-    .filter(el=>el.closest('[data-edu248-question]')===group);
-  state={nodes:nodes.map(el=>({el,raw:el.textContent,field:el.dataset.edu248Field,
-    ref:{table:el.dataset.edu245Table,id:el.dataset.edu245Id,field:el.dataset.edu245Field}})),active:null};
-  if(state.nodes.length!==5||edu248QuizFields.some(f=>!state.nodes.some(v=>v.field===f)))return;
+  const nodes=Array.from(group.querySelectorAll('[data-edu248-field]')).filter(el=>el.closest('[data-edu248-question]')===group);
+  const slots=nodes.map(el=>{
+   let raw='';try{raw=JSON.parse(el.getAttribute('data-edu250-source')||'null');}catch(_){}
+   return {el,raw,field:el.dataset.edu248Field,ref:{table:el.dataset.edu245Table,id:el.dataset.edu245Id,field:el.dataset.edu245Field}};
+  });
+  state={slots,active:null,batch:null};
   edu248QuizGroups.set(group,state);
  }
- const groupKey=JSON.stringify([user,lang,state.nodes.map(({raw,ref})=>[ref.id,ref.field,raw])]);
- const fresh=()=>group.isConnected&&eduCloudI18nEpoch===epoch&&edu244Lang(S.lang)===lang&&verified?.id===user;
- const eligible=()=>fresh()&&!document.hidden&&navigator.onLine!==false;
- const view=()=>state.nodes.map(({el,raw,ref,field})=>{
-  const source=raw;
-  if(lang==='uz'||(field!=='question'&&edu249Neutral(source)))return {text:source,ready:true};
-  const manual=el.getAttribute('data-edu-approved-'+lang);
-  if(manual&&edu248QuizSafe(source,manual,lang,'approved'))return {text:manual,ready:true};
-  const cached=user&&ref.id&&edu245Entry(edu245CacheKey(user,ref,lang));
-  if(cached?.source===source&&edu248QuizSafe(source,cached.text,lang,cached.status))return {text:cached.text,ready:true};
-  return {text:source,ready:false};
- });
- const show=(slots,pending)=>{
-  const count=slots.filter(s=>s.ready).length,ready=count===slots.length;
-  group.lang=ready?lang:'uz';
-  group.dataset.edu248State=lang==='uz'?'source':ready?'translated':pending?'pending':'fallback';
+ function display(texts,stateLabel,count){
+  group.lang=stateLabel==='translated'?lang:'uz';
+  group.dataset.edu248State=stateLabel;
   group.dataset.edu249Ready=String(count);
-  for(let i=0;i<slots.length;i++){
-   const {el,raw}=state.nodes[i],text=ready?slots[i].text:raw;
+  state.slots.forEach(({el,raw},i)=>{
+   const text=texts?.[i]??(typeof raw==='string'?raw:'');
    if(el.textContent!==text)el.textContent=text;
-  }
+  });
   const note=group.querySelector('[data-edu248-fallback]');
   if(note){
-   const text=(pending?edu249Progress[lang]?.(count):edu248FallbackCopy[lang])||'';
-   if(note.textContent!==text)note.textContent=text;
-   note.lang=lang;note.hidden=ready;
+   const label=(stateLabel==='pending'?edu249Progress[lang]?.(count):edu248FallbackCopy[lang])||'';
+   if(note.textContent!==label)note.textContent=label;
+   note.lang=lang;
+   note.hidden=stateLabel==='source'||stateLabel==='translated'||!label;
   }
+ }
+ if(lang==='uz'){state.active=null;state.batch=null;display(null,'source',5);return}
+ const valid=state.slots.length===5&&edu248QuizFields.every(f=>state.slots.filter(s=>s.field===f).length===1)
+  &&state.slots.every(s=>typeof s.raw==='string'&&s.raw.trim());
+ if(!valid){state.active=null;display(null,'fallback',0);return}
+ const id=state.slots[0].ref.id;
+ const allowRead=!!user&&!!client&&!!id&&state.slots.every(s=>s.ref.id===id&&s.ref.table==='questions'&&s.ref.field===s.field);
+ const batch=allowRead?edu250Batch(user,lang,state.slots):null;
+ state.batch=batch;
+ const slots=state.slots.map(s=>({...s,neutral:s.field!=='question'&&edu249Neutral(s.raw)}));
+ const view=()=>slots.map(s=>{
+  if(s.neutral)return s.raw;
+  const approved=s.el.getAttribute('data-edu-approved-'+lang);
+  if(approved&&edu250Quality(s.raw,approved,lang,'approved'))return approved;
+  const curated=edu250Curated(s.raw,lang);
+  return batch?.rows.get(s.field)??curated??null;
+ });
+ const show=(pending)=>{
+  const texts=view(),count=texts.filter(v=>v!==null).length;
+  if(count===5)display(texts,'translated',count);
+  else display(null,pending?'pending':'fallback',count);
+  return count===5;
  };
- const slots=view();
- if(slots.every(s=>s.ready)){
-  state.active=null;show(slots,false);return;
- }
- const refs=state.nodes.filter(({ref},i)=>!slots[i].ready&&ref.id&&ref.table==='questions').map(({ref})=>ref);
- if(!user||!client||!refs.length||!eligible()){state.active=null;show(slots,false);return}
- if(state.active?.key===groupKey)return;
- const active={key:groupKey};state.active=active;
- let budget=edu249QuestionPolls.get(groupKey);
- if(!budget||Date.now()>budget.expires){
-  if(edu249QuestionPolls.size>=160)edu249QuestionPolls.delete(edu249QuestionPolls.keys().next().value);
-  budget={checks:0,expires:Date.now()+6*60000,next:0};
-  edu249QuestionPolls.set(groupKey,budget);
- }
- const finish=(s,pending)=>{show(s,pending);state.active=null};
+ if(show(false)||!batch||!slots.some(s=>!s.neutral)){state.active=null;return}
+ const fresh=()=>group.isConnected&&eduCloudI18nEpoch===epoch&&edu244Lang(S.lang)===lang&&verified?.id===user;
+ const eligible=()=>fresh()&&!document.hidden&&navigator.onLine!==false;
+ if(!eligible()){state.active=null;return}
+ if(state.active?.key===batch.key)return;
+ const active={key:batch.key};state.active=active;
+ const finish=()=>{state.active=null;show(false)};
  const check=async()=>{
   if(!fresh()||state.active!==active)return;
-  if(!eligible()){finish(view(),false);return}
-  if(budget.next>Date.now()){
-   if(budget.checks>edu249PollDelays.length){finish(view(),false);return}
-   setTimeout(check,budget.next-Date.now());return;
-  }
-  const current=view();
-  if(current.every(s=>s.ready)){finish(current,false);return}
-  if(budget.checks>edu249PollDelays.length){finish(current,false);return}
-  const missing=state.nodes.filter(({ref},i)=>!current[i].ready&&ref.id&&ref.table==='questions').map(({ref})=>ref);
-  if(!missing.length){finish(current,false);return}
-  budget.next=Date.now()+edu249PollDelays[budget.checks++ ];
-  if(!Number.isFinite(budget.next))budget.next=budget.expires;
-  const status=await edu249ReadQuestion(user,missing);
+  if(!eligible()||show(true)||batch.attempts>edu249PollDelays.length){finish();return}
+  if(batch.next>edu250Now()){setTimeout(check,batch.next-edu250Now());return}
+  batch.last=edu250Now();
+  batch.next=batch.last+(edu249PollDelays[batch.attempts++]??60000);
+  await edu250Read(user,lang,batch,slots);
   if(!fresh()||state.active!==active)return;
-  const latest=view();
-  if(latest.every(s=>s.ready)||status!=='read'||budget.checks>edu249PollDelays.length){
-   finish(latest,false);return;
-  }
-  show(latest,true);
-  setTimeout(check,Math.max(0,budget.next-Date.now()));
+  if(!eligible()||show(true)||batch.attempts>edu249PollDelays.length){finish();return}
+  setTimeout(check,Math.max(0,batch.next-edu250Now()));
  };
- show(slots,true);void check();
+ void check();
 }
 function edu248QuizSchedule(root){
  const groups=new Set(root.querySelectorAll('[data-edu248-question]'));
@@ -6480,7 +6575,7 @@ function eduCloudI18nSchedule(root){
  const items=Array.from(root.querySelectorAll('[data-edu-content]'));
  if(root.matches?.('[data-edu-content]'))items.unshift(root);
  for(const el of items){
-  if(el.closest('[data-i18n-private],[contenteditable],form')||el.matches('[data-edu248-field]')&&el.closest('[data-edu248-question]'))continue;
+  if(el.closest('[data-i18n-private],[contenteditable],form,[data-edu248-question]')||el.matches('[data-edu248-field]'))continue;
   let raw=edu245Sources.get(el);
   if(raw===undefined){raw=el.textContent;edu245Sources.set(el,raw)}
   const source=raw.trim();
@@ -6692,7 +6787,7 @@ function eduQuizView(x){
  return `<section class="edu-exam">
  <div class="edu-v69-quiz-tools"><button type="button" data-edu-v69-quiz-settings aria-label="Test sozlamalari">⚙ Sozlamalar</button></div><div class="edu-exam-info"><div><small>${tr('Fan','Предмет','Subject')}</small><b>${tr('Geografiya','География','Geography')}</b></div><div><small>${tr('Test turi','Тип теста','Test type')}</small><b>${safeTitle}</b></div><div><small>${tr('Savollar','Вопросы','Questions')}</small><b>${count}</b></div></div>
  <div class="edu-exam-progress"><b>${i+1} / ${count}</b><div class="edu-exam-track"><span style="width:${pct}%"></span></div><b>${pct}%</b></div>
- <div class="edu-exam-paper edu-v69-font-${eduSettingsRead().fontSize} edu-v69-style-${eduSettingsRead().fontStyle}" data-edu248-question><div class="edu-exam-heading"><span class="edu-exam-number">${i+1}</span><h3 data-edu-question-content ${edu244Attr(q,'question',q.question)}>${esc(q.question)}</h3></div>
+ <div class="edu-exam-paper edu-v69-font-${eduSettingsRead().fontSize} edu-v69-style-${eduSettingsRead().fontStyle}" data-edu248-question translate="no"><div class="edu-exam-heading"><span class="edu-exam-number">${i+1}</span><h3 data-edu-question-content ${edu244Attr(q,'question',q.question)}>${esc(q.question)}</h3></div>
  <div class="edu-exam-options">${eduQuizOptionOrder(q).map(k=>`<label class="edu-exam-option ${eduQuizState.answers[q.id]===k?'selected':''}"><input type="radio" name="edu-q-${i}" data-edu-answer="${esc(q.id)}" value="${k}" ${eduQuizState.answers[q.id]===k?'checked':''}><span class="edu-exam-letter">${k}</span><span data-edu-question-content ${edu244Attr(q,'option_'+k.toLowerCase(),q['option_'+k.toLowerCase()])}>${esc(q['option_'+k.toLowerCase()]||'')}</span></label>`).join('')}</div>${edu248QuizNote}
  <div class="edu-exam-actions"><button type="button" class="edu-exam-prev" data-edu-jump="${i-1}" ${i===0?'disabled':''}>${tr('← Oldingi','← Назад','← Previous')}</button><button type="button" class="edu-exam-next" data-edu-jump="${i+1}" ${i===count-1?'disabled':''}>${tr('Keyingi →','Далее →','Next →')}</button></div></div>
  <div class="edu-exam-paper edu-exam-index"><div class="edu-exam-index-head"><b>${tr('Savollar ro‘yxati','Список вопросов','Question list')}</b><span>${answered}/${count} ${tr('javob','ответов','answered')}</span></div><div class="edu-exam-dots">${eduQuizState.questions.map((v,j)=>`<button type="button" data-edu-jump="${j}" class="${j===i?'current':''} ${eduQuizState.answers[v.id]?'answered':''}">${j+1}</button>`).join('')}</div><button class="btn edu-exam-finish" id="edu-quiz-finish" ${eduQuizState.busy?'disabled':''}>${eduQuizState.busy?tr('Tekshirilmoqda...','Проверка...','Checking...'):tr('Testni yakunlash','Завершить тест','Finish test')}</button></div>
@@ -7183,7 +7278,7 @@ function examView(x){
  const knownCorrect=q.correct_answer||q.correct_option||q.correct||null;
  const reveal=!!settings.showCorrect&&!!knownCorrect&&!!chosen;
  const right=reveal?String(knownCorrect).toUpperCase():'';
- return `<div class="scr nonav fade edu-cert81"><div class="edu-cert-toolbar"><div class="edu-cert-left"><button class="edu-cert-tool ${certSaved.has(String(q.id))?'saved':''}" data-cert-bookmark title="${trans('Savolni saqlash','Сохранить вопрос','Save question','Sorawdı saqlaw')}" aria-label="Savolni saqlash">${certSaved.has(String(q.id))?'<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffcc58" stroke="#ffcc58" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>':'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'}</button></div><div class="edu-cert-clock" id="edu-cert-clock">⏱ ${timeText()}</div><div class="edu-cert-right"><button class="edu-cert-tool" data-edu-v69-quiz-settings aria-label="Sozlamalar">⚙</button><button class="edu-cert-tool" id="edu-quiz-finish" aria-label="Testni yakunlash">⚑</button></div></div><div class="edu-cert-numbers">${qs.map((v,j)=>`<button type="button" data-edu-jump="${j}" class="${j===i?'active':''} ${eduQuizState.answers[v.id]?'answered':''}">${j+1}</button>`).join('')}</div><div class="edu-cert-question edu-v69-font-${settings.fontSize} edu-v69-style-${settings.fontStyle}" data-edu248-question><h3 class="edu-translatable-content" data-edu-question-content>${i+1}. ${edu244Content(q.question,q,'question')}</h3>${eduQuizOptionOrder(q).map(k=>`<label class="edu-cert-choice ${chosen===k?'chosen':''} ${reveal&&right===k?'correct':''} ${reveal&&chosen===k&&chosen!==right?'wrong':''}"><input type="radio" data-edu-answer="${esc(q.id)}" name="edu-cert-${i}" value="${k}" ${chosen===k?'checked':''}><span class="edu-cert-letter">${k}</span><span class="edu-translatable-content" data-edu-question-content ${edu244Attr(q,'option_'+k.toLowerCase(),q['option_'+k.toLowerCase()])}>${esc(q['option_'+k.toLowerCase()]||'')}</span></label>`).join('')}${edu248QuizNote}</div><div class="edu-cert-help">${trans('Savollarni almashtirish uchun yuqoridagi raqamlarni bosing yoki yon tomonga suring.','Для перехода используйте номера вопросов или свайп.','Tap a question number or swipe to navigate.','Soraw nomerin basıń yamasa jılıstırıń.')}</div></div>`;
+ return `<div class="scr nonav fade edu-cert81"><div class="edu-cert-toolbar"><div class="edu-cert-left"><button class="edu-cert-tool ${certSaved.has(String(q.id))?'saved':''}" data-cert-bookmark title="${trans('Savolni saqlash','Сохранить вопрос','Save question','Sorawdı saqlaw')}" aria-label="Savolni saqlash">${certSaved.has(String(q.id))?'<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffcc58" stroke="#ffcc58" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>':'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'}</button></div><div class="edu-cert-clock" id="edu-cert-clock">⏱ ${timeText()}</div><div class="edu-cert-right"><button class="edu-cert-tool" data-edu-v69-quiz-settings aria-label="Sozlamalar">⚙</button><button class="edu-cert-tool" id="edu-quiz-finish" aria-label="Testni yakunlash">⚑</button></div></div><div class="edu-cert-numbers">${qs.map((v,j)=>`<button type="button" data-edu-jump="${j}" class="${j===i?'active':''} ${eduQuizState.answers[v.id]?'answered':''}">${j+1}</button>`).join('')}</div><div class="edu-cert-question edu-v69-font-${settings.fontSize} edu-v69-style-${settings.fontStyle}" data-edu248-question translate="no"><h3 class="edu-translatable-content" data-edu-question-content>${i+1}. ${edu244Content(q.question,q,'question')}</h3>${eduQuizOptionOrder(q).map(k=>`<label class="edu-cert-choice ${chosen===k?'chosen':''} ${reveal&&right===k?'correct':''} ${reveal&&chosen===k&&chosen!==right?'wrong':''}"><input type="radio" data-edu-answer="${esc(q.id)}" name="edu-cert-${i}" value="${k}" ${chosen===k?'checked':''}><span class="edu-cert-letter">${k}</span><span class="edu-translatable-content" data-edu-question-content ${edu244Attr(q,'option_'+k.toLowerCase(),q['option_'+k.toLowerCase()])}>${esc(q['option_'+k.toLowerCase()]||'')}</span></label>`).join('')}${edu248QuizNote}</div><div class="edu-cert-help">${trans('Savollarni almashtirish uchun yuqoridagi raqamlarni bosing yoki yon tomonga suring.','Для перехода используйте номера вопросов или свайп.','Tap a question number or swipe to navigate.','Soraw nomerin basıń yamasa jılıstırıń.')}</div></div>`;
 }
 // Override only the Supabase quiz view, leaving existing quiz loading, grading, and progress persistence intact.
 eduQuizView=examView;
@@ -10016,6 +10111,13 @@ html body .edu-home-v54 .edu-home-mode-copy strong[data-i18n-ignore] {
   html body .edu-home-v54 .edu-home-switcher .edu-home-mode-symbol {
     flex-basis:36px!important;width:36px!important;height:36px!important;
   }
+}
+</style>
+<style id="edu-v250-question-card-sizing">
+/* V250: the active mistake-review question card follows content height.
+   Very long content can still shrink to the available space and scroll internally. */
+html body .edu-retry-screen:not(.edu-v62-results) > .edu-retry-paper {
+  flex: 0 1 auto !important;
 }
 </style>
 </body>
