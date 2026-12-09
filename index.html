@@ -4991,10 +4991,11 @@ function eduProgressUnique(rows){
  });
  return [...latest.values()];
 }
-function eduProgressSave(entry){
+function eduProgressSave(entry,keepHistory=false){
  try{
-  const all=eduProgressUnique([...eduProgressRead(),entry]);
-  localStorage.setItem(eduProgressKey(),JSON.stringify(all.slice(-100)));
+  const previous=eduProgressRead();
+  const all=keepHistory?[...previous.filter(r=>r?.subjectId!==entry.subjectId||r?.quizId!==entry.quizId),entry]:eduProgressUnique([...previous,entry]);
+  localStorage.setItem(eduProgressKey(),JSON.stringify(keepHistory?all:all.slice(-100)));
  }catch(e){console.warn('Progress save unavailable',e)}
 }
 function eduProgressStats(subjectId){
@@ -5063,11 +5064,7 @@ function eduHomeProgressCards(isFan,fan,lang){
  const sid=id.startsWith('db:')?id.slice(3):id;
  const stats=eduProgressStats((isFan?'fan:':'til:')+sid);
  const wrong=Math.max(0,stats.total-stats.correct);
- const errorCount=stats.wrong.length;
- const errRu=errorCount%10===1&&errorCount%100!==11?'вопрос с ошибкой':
-  ([2,3,4].includes(errorCount%10)&&![12,13,14].includes(errorCount%100)?'вопроса с ошибками':'вопросов с ошибками');
- const errorCaption=eduV80Copy(`${errorCount} ta xato savol`,`${errorCount} ${errRu}`,
-  `${errorCount} incorrect question${errorCount===1?'':'s'}`,`${errorCount} qáte soraw`);
+ const errorCaption=edu253RetryCaption();
  const pct=Math.min(100,Math.max(0,Number(stats.pct)||0));
  const masteryLabel=eduV80Copy('Oʻzlashtirish','Прогресс','Progress','Ózlestiriw');
  const totalLabel=eduV80Copy(`Jami: ${stats.total} savol`,`Всего: ${stats.total} вопросов`,`Total: ${stats.total} questions`,`Jámi: ${stats.total} soraw`);
@@ -5079,7 +5076,7 @@ function eduHomeProgressCards(isFan,fan,lang){
   </div>
   <div class="edu-v66-home-actions edu-v80-home-actions">
    <button type="button" class="edu-v66-octagon" data-edu-octagon><span class="edu-v66-action-icon">⚔️</span><span class="edu-v80-action-copy"><strong>Oktagon</strong><small>${eduV80Copy('1 ga 1 jang','Дуэль 1 на 1','1-on-1 duel','1 ge 1 ayqas')}</small></span><span class="edu-v80-action-arrow" aria-hidden="true">›</span></button>
-   <button type="button" class="edu-v66-errors" data-edu-progress="errors"><span class="edu-v66-action-icon">🎯</span><span class="edu-v80-action-copy"><strong>${eduV80Copy('Xatolarni tuzatish','Работа над ошибками','Correct mistakes','Qátelerdi dúzetiw')}</strong><small data-i18n-ignore>${errorCaption}</small></span><span class="edu-v80-action-arrow" aria-hidden="true">›</span></button>
+   <button type="button" class="edu-v66-errors" data-edu-progress="errors"><span class="edu-v66-action-icon">🎯</span><span class="edu-v80-action-copy"><strong>${eduV80Copy('Xatolarni tuzatish','Работа над ошибками','Correct mistakes','Qátelerdi dúzetiw')}</strong><small data-i18n-ignore data-edu253-retry-caption>${errorCaption}</small></span><span class="edu-v80-action-arrow" aria-hidden="true">›</span></button>
   </div>
  </section>`;
 }
@@ -5141,43 +5138,115 @@ function eduRetrySubject(){
  const raw=choice?.id||'',sid=raw.startsWith('db:')?raw.slice(3):raw;
  return (isFan?'fan:':'til:')+sid;
 }
+/* V253: historical scores stay intact; only confirmed published quizzes feed the retry drill. */
+const edu253RetiredQuizIds=new Set(['83314ca4-4a29-4658-a2ac-ab4e6ae2a1eb','a3da9aa4-c6b5-458b-b34e-95587c75d6f3']);
+const edu253QuizId=v=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v)?v.toLowerCase():'';
+let edu253RetryCheck=null,edu253LastView='';
+function edu253RetryScope(){
+ const user=verified?.id||'',subject=eduRetrySubject();
+ const rows=eduProgressUnique(eduProgressRead()).filter(r=>r.subjectId===subject&&Array.isArray(r.wrong)&&r.wrong.length&&edu253QuizId(r.quizId)&&!edu253RetiredQuizIds.has(edu253QuizId(r.quizId)));
+ const ids=[...new Set(rows.map(r=>edu253QuizId(r.quizId)))].sort();
+ return {rows,ids,user,key:JSON.stringify([user,subject,ids])};
+}
+function edu253ActiveRetryRows(){
+ const s=edu253RetryScope(),c=edu253RetryCheck;
+ return s.user&&c?.key===s.key?s.rows.filter(r=>c.live.has(edu253QuizId(r.quizId))):[];
+}
+function edu253RetryCaption(){
+ const errorCount=edu253ActiveRetryRows().reduce((n,row)=>n+row.wrong.length,0);
+ const errRu=errorCount%10===1&&errorCount%100!==11?'вопрос с ошибкой':
+  ([2,3,4].includes(errorCount%10)&&![12,13,14].includes(errorCount%100)?'вопроса с ошибками':'вопросов с ошибками');
+ return eduV80Copy(`${errorCount} ta xato savol`,`${errorCount} ${errRu}`,
+  `${errorCount} incorrect question${errorCount===1?'':'s'}`,`${errorCount} qáte soraw`);
+}
+function edu253PaintRetryCount(){
+ const caption=app.querySelector("[data-edu253-retry-caption]");
+ if(caption)caption.textContent=edu253RetryCaption();
+}
+function edu253RetryVisible(){return cur==='edu-progress-detail'&&eduProgressScreen==='errors'}
+function edu253RefreshRetry(force=false){
+ const s=edu253RetryScope(),connection=client;
+ if(!force&&edu253RetryCheck?.key===s.key)return edu253RetryCheck.pending;
+ if(edu253RetryCheck?.key===s.key&&edu253RetryCheck.pending)return edu253RetryCheck.pending;
+ const c={key:s.key,live:new Set(),legacy:new Set(),failed:false,pending:null};
+ edu253RetryCheck=c;
+ if(!s.ids.length)return null;
+ if(!s.user||!connection){c.failed=true;return null;}
+ // Read only IDs that appear in this user's local history; do not use the capped home catalog as authority.
+ const legacy=async()=>{
+  const chunks=Array.from({length:Math.ceil(s.ids.length/80)},(_,i)=>s.ids.slice(i*80,i*80+80));
+  const results=await Promise.all(chunks.map(async ids=>{
+   const r=await connection.from('edu_quizzes').select('id').eq('is_published',true).in('id',ids).limit(ids.length);
+   if(r.error||!Array.isArray(r.data))throw Error('legacy_catalog');
+   return r.data.map(x=>edu253QuizId(x.id)).filter(id=>ids.includes(id));
+  }));
+  c.legacy=new Set(results.flat());
+  return [...c.legacy];
+ };
+ const pilot=async()=>{
+  const r=await connection.rpc('edu_pilot_catalog');
+  if(r.error||!Array.isArray(r.data))throw Error('pilot_catalog');
+  return r.data.filter(x=>x.is_published===true).map(x=>edu253QuizId(x.id)).filter(id=>s.ids.includes(id));
+ };
+ c.pending=Promise.allSettled([legacy(),pilot()]).then(results=>{
+  if(edu253RetryCheck!==c||connection!==client||s.key!==edu253RetryScope().key)return;
+  results.forEach(r=>{if(r.status==='fulfilled')r.value.forEach(id=>c.live.add(id));else c.failed=true;});
+ }).finally(()=>{
+  c.pending=null;
+  if(edu253RetryCheck!==c||connection!==client||s.key!==edu253RetryScope().key)return;
+  if(edu253RetryVisible()){
+   const next=eduRetryQuestions();
+   const same=JSON.stringify(next)===JSON.stringify(eduRetry.items);
+   if(!same)eduRetryBegin();
+   render();
+   if(!eduRetry.items.length&&!eduRetry.done)void eduRetryRecoverLegacy();
+  }else if(cur==='home')edu253PaintRetryCount();
+ });
+ return c.pending;
+}
 function eduRetryQuestions(){
  const seen=new Set();
- return eduProgressStats(eduRetrySubject()).wrong.slice().reverse().filter(q=>{
+ return edu253ActiveRetryRows().flatMap(row=>row.wrong.map(q=>({...q,retryQuizId:edu253QuizId(row.quizId)}))).reverse().filter(q=>{
   if(!q.question||!q.options||!['A','B','C','D'].every(k=>String(q.options[k]||'').trim())||!['A','B','C','D'].includes(q.correct))return false;
   const key=q.question.trim()+'|'+q.correct;
   if(seen.has(key))return false;seen.add(key);return true;
  });
 }
 async function eduRetryRecoverLegacy(){
- if(eduRetry.loading||!client||!verified)return;
- const legacy=eduProgressStats(eduRetrySubject()).wrong.filter(q=>q.question&&(!q.options||!Object.values(q.options).every(Boolean)));
- if(!legacy.length)return;
+ const c=edu253RetryCheck,connection=client;
+ if(eduRetry.loading||c?.pending||!connection||!verified)return;
+ const needs=q=>q.question&&(!q.options||!['A','B','C','D'].every(k=>String(q.options[k]||'').trim()));
+ const targets=edu253ActiveRetryRows().filter(r=>c.legacy.has(edu253QuizId(r.quizId))&&r.wrong.some(needs));
+ if(!targets.length)return;
+ const key=c.key;
+ const current=()=>edu253RetryCheck===c&&client===connection&&edu253RetryScope().key===key&&edu253RetryVisible();
  eduRetry.loading=true;render();
  try{
-  const quizIds=eduCatalog.quizzes.filter(q=>('fan:'+q.subject_id)===eduRetrySubject()).map(q=>q.id);
+  const recovered=new Map();
   const norm=t=>String(t||'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
-  const wanted=new Set(legacy.map(q=>norm(q.question)));
-  const matches=new Map();
-  for(const quizId of quizIds){
-   if(matches.size===wanted.size)break;
-   const {data,error}=await client.rpc('eduone_get_quiz_questions',{p_quiz_id:quizId});
-   if(error)continue;
-   for(const q of data||[]){const key=norm(q.question);if(wanted.has(key)&&!matches.has(key))matches.set(key,q);}
+  for(const row of targets){
+   const quizId=edu253QuizId(row.quizId);
+   const {data,error}=await connection.rpc('eduone_get_quiz_questions',{p_quiz_id:quizId});
+   if(!current())return;
+   if(!error&&Array.isArray(data))recovered.set(quizId,data);
   }
-  if(matches.size){
-   const rows=eduProgressRead();
-   for(const row of rows){if(row.subjectId!==eduRetrySubject())continue;
-    for(const q of row.wrong||[]){const original=matches.get(norm(q.question));if(!original)continue;
-     q.id=original.id??q.id??null;
-     q.options={A:original.option_a||'',B:original.option_b||'',C:original.option_c||'',D:original.option_d||''};
-    }
+  const rows=eduProgressRead();let changed=false;
+  for(const row of rows){
+   if(row.subjectId!==eduRetrySubject()||!Array.isArray(row.wrong))continue;
+   const source=recovered.get(edu253QuizId(row.quizId));
+   if(!source)continue;
+   for(const q of row.wrong){
+    if(!needs(q))continue;
+    const matches=source.filter(x=>q.id?String(x.id)===String(q.id):norm(x.question)===norm(q.question));
+    if(matches.length!==1)continue;
+    const x=matches[0],options={A:x.option_a,B:x.option_b,C:x.option_c,D:x.option_d};
+    if(!Object.values(options).every(v=>typeof v==='string'&&v.trim()))continue;
+    q.id=x.id??q.id??null;q.options=options;changed=true;
    }
-   localStorage.setItem(eduProgressKey(),JSON.stringify(rows));
   }
-  eduRetry.notice=matches.size?`${matches.size} ta eski savolning variantlari tiklandi.`:'Eski savollarning variantlari bazadan topilmadi. Yangi testlarda variantlar avtomatik saqlanadi.';
- }catch(e){eduRetry.notice='Eski savollarni tiklash amalga oshmadi: '+e.message;}
- finally{eduRetry.loading=false;eduRetryBegin();render();}
+  if(changed&&current())localStorage.setItem(eduProgressKey(),JSON.stringify(rows));
+ }catch(e){console.warn('Retry options unavailable',e?.code||'unknown')}
+ finally{eduRetry.loading=false;if(current()){eduRetryBegin();render();}}
 }
 function eduRetryBegin(){
  eduRetryCancelAdvance();
@@ -5263,8 +5332,9 @@ function eduRetryClockText(){const sec=eduRetryLeft();return String(Math.floor(s
 function eduRetryRemoveCorrect(){
  const solved=new Set(eduRetry.items.filter((q,i)=>eduRetry.answers[i]===q.correct).map(q=>q.question.trim()+'|'+q.correct));
  if(!solved.size)return;
- const rows=eduProgressUnique(eduProgressRead());rows.forEach(row=>{
-  if(row.subjectId!==eduRetrySubject()||!Array.isArray(row.wrong))return;
+ const active=new Set(edu253ActiveRetryRows().map(r=>edu253QuizId(r.quizId)));
+ const rows=eduProgressRead();rows.forEach(row=>{
+  if(row.subjectId!==eduRetrySubject()||!active.has(edu253QuizId(row.quizId))||!Array.isArray(row.wrong))return;
   const before=row.wrong.length;
   row.wrong=row.wrong.filter(q=>!solved.has((q.question||'').trim()+'|'+q.correct));
   const newlyCorrect=before-row.wrong.length;
@@ -5287,10 +5357,11 @@ V['edu-progress-detail']=()=>{
  if(!errors)return `<div class="scr fade edu-progress-detail">${topbar('O‘zlashtirish')}
   <div class="edu-progress-detail-hero"><span>📊</span><h2>O‘quv natijalaringiz</h2><p>Yakunlangan testlar bo‘yicha statistika</p></div>
   <div class="card"><h2 style="font-size:34px;color:#2563eb">${st.pct}%</h2><p>To‘g‘ri javoblar: <b>${st.correct}</b></p><p>Jami ishlangan savollar: <b>${st.total}</b></p><p class="sm muted">Foiz yakunlangan testlardagi barcha javoblar asosida hisoblanadi.</p></div></div>`;
- const available=eduRetryQuestions();
- if(eduRetry.loading)return `<div class="scr fade edu-progress-detail edu-retry-screen"><div class="edu-retry-empty"><h2>Savollar tayyorlanmoqda...</h2><p>Oldingi testlarning javob variantlari tekshirilmoqda.</p></div></div>`;
+ const available=edu253ActiveRetryRows().some(r=>r.wrong.length);
+ const checking=edu253RetryCheck?.key===edu253RetryScope().key&&edu253RetryCheck;
+ if(eduRetry.loading||checking?.pending)return `<div class="scr fade edu-progress-detail edu-retry-screen"><div class="edu-retry-empty"><h2>Savollar tayyorlanmoqda...</h2><p>Oldingi testlarning javob variantlari tekshirilmoqda.</p></div></div>`;
  if(!eduRetry.items.length&&!eduRetry.done)return `<div class="scr fade edu-progress-detail edu-retry-screen">
- <div class="edu-retry-empty"><span>📝</span><h2>Hozircha variantli xato savollar yo‘q</h2><p>${st.wrong.length?'Oldingi testlarda savollarning A, B, C, D variantlari saqlanmagan. Yangi test ishlaganingizdan keyin xatolar shu yerda variantli ko‘rinadi.':'Test ishlaganingizda xato savollar shu yerga yig‘iladi.'}</p><button class="btn" data-edu-retry-back>Bosh sahifaga qaytish</button></div></div>`;
+ <div class="edu-retry-empty"><span>📝</span><h2>Hozircha variantli xato savollar yo‘q</h2><p>${checking?.failed?'Faol testlarni tekshirib bo‘lmadi. Internetni tekshirib, bo‘limni qayta oching.':available?'Oldingi testlarda savollarning A, B, C, D variantlari saqlanmagan. Yangi test ishlaganingizdan keyin xatolar shu yerda variantli ko‘rinadi.':'Test ishlaganingizda xato savollar shu yerga yig‘iladi.'}</p><button class="btn" data-edu-retry-back>Bosh sahifaga qaytish</button></div></div>`;
  if(eduRetry.done){
   const total=eduRetry.items.length,correct=eduRetry.items.filter((q,i)=>eduRetry.answers[i]===q.correct).length;
   const wrong=eduRetry.items.filter((q,i)=>eduRetry.answers[i]&&eduRetry.answers[i]!==q.correct).length;
@@ -5712,6 +5783,8 @@ function render(){
  if(verified&&S.user&&!['email','reg','connecting','edu-pick'].includes(cur)&&!eduHasChoice())cur='edu-pick';
  if(cur==='admin'&&!adminState.allowed)cur='profil';
  if(cur==='test'&&!T)startTest();
+ if(cur==='home')void edu253RefreshRetry(edu253LastView!=='home');
+ edu253LastView=cur;
  app.innerHTML=V[cur]();
  if(cur==='fanlar'){setTimeout(()=>{const b=document.getElementById('edu-select-subject-now');if(b)b.onclick=eduOpenPicker},0)}
  if(cur==='profil'){setTimeout(eduActUpdateChart,0);setTimeout(eduActSync,0);setTimeout(()=>{const b=document.getElementById('edu-change-profile');if(b)b.onclick=eduOpenPicker},0)}
@@ -5728,9 +5801,11 @@ function bind(){
   if(cur==='home'){
     app.querySelectorAll('[data-edu-progress]').forEach(b=>b.onclick=()=>{
       eduProgressScreen=b.dataset.eduProgress==='errors'?'errors':'mastery';
-      if(eduProgressScreen==='errors'){eduRetryBegin();}
+      if(eduProgressScreen==='errors'){
+       void edu253RefreshRetry(true);
+       eduRetryBegin();
+      }
       go('edu-progress-detail');
-      if(eduProgressScreen==='errors'&&!eduRetry.items.length)eduRetryRecoverLegacy();
     });
     app.querySelectorAll('[data-edu-home-mode]').forEach(b=>b.onclick=()=>{
       const next=b.dataset.eduHomeMode;
@@ -6845,7 +6920,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-edu-retry-back],[data-edu-retry-again],[data-edu-retry-prev],[data-edu-retry-next],[data-edu-retry-jump],[data-edu-retry-finish],[data-edu-retry-save],[data-edu-retry-settings]');
  if(!b)return;
  if(b.hasAttribute('data-edu-retry-save')){eduRetryToggleSaved();return;} if(b.hasAttribute('data-edu-retry-settings')){eduSettingsOpen();return;} if(b.hasAttribute('data-edu-retry-back')){go('home');return;}
- if(b.hasAttribute('data-edu-retry-again')){eduRetryBegin();render();return;}
+ if(b.hasAttribute('data-edu-retry-again')){void edu253RefreshRetry(true);eduRetryBegin();render();return;}
  if(b.hasAttribute('data-edu-retry-finish')){if(confirm('Testni yakunlaysizmi?'))eduRetryFinish();return;}
  if(eduRetry.done)return;
  if(b.hasAttribute('data-edu-retry-prev'))return eduRetryGoTo(eduRetry.index-1);
@@ -6872,7 +6947,7 @@ document.addEventListener('touchend',e=>{
 setInterval(()=>{
  if(cur!=='edu-progress-detail'||eduProgressScreen!=='errors'||eduRetry.done||!eduRetry.items.length)return;
  const clock=document.getElementById('edu-retry-clock');if(clock){const label=clock.querySelector('.edu-v69-time');if(label)label.textContent=eduRetryClockText();else clock.textContent=eduRetryClockText();}
- if(eduRetryLeft()===0)eduRetryFinish();
+ if(eduRetryLeft()===0&&!edu253RetryCheck?.pending)eduRetryFinish();
 },1000);
 let eduV66FinishTimer=null;
 document.addEventListener('change',e=>{if(e.target.matches('[data-edu-answer]')){
@@ -6922,7 +6997,14 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#edu-quiz-retry')){eduQuizState.finished=null;eduQuizState.questions=[];eduQuizState.answers={};eduQuizLoad();}
 });
 V['edu-test-categories']=eduTestCategoriesView;V['edu-test-list']=eduTestListView;V['edu-subject']=eduSubjectDetail;V['edu-lesson']=eduItemDetail;V['edu-book']=eduItemDetail;V['edu-quiz']=eduItemDetail;
-window.addEventListener('focus',()=>{if(verified)eduRefreshCatalog(true)});
+window.addEventListener('focus',()=>{
+ if(verified)eduRefreshCatalog(true);
+ if(cur==='home'||(edu253RetryVisible()&&!eduRetry.done)){
+  const pending=edu253RefreshRetry(true);
+  if(cur==='home')edu253PaintRetryCount();
+  else if(pending)render();
+ }
+});
 // V41: periodic full-page refresh removed to prevent visual flicker.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&verified)eduRefreshCatalog(true)});
 
@@ -10281,7 +10363,7 @@ html body .edu-retry-screen:not(.edu-v62-results) > .edu-retry-paper {
  function mountTest(){
   const fr=document.getElementById('edu-pilot-frame'),u=user();
   if(!fr||!uuid(pilotId)||!signed()||!geo())return;
-  const b={frame:fr,ticket:crypto.randomUUID(),quiz:pilotId,user:u,flight:null,read:null,grades:new Set()};
+  const b={frame:fr,ticket:crypto.randomUUID(),quiz:pilotId,user:u,subject:eduRetrySubject(),flight:null,read:null,grades:new Set()};
   bridge=b;fr.srcdoc=child.replace('__PILOT_TICKET__',b.ticket).replace('__PILOT_ID__',b.quiz).replace('__PILOT_USER__',u).replace('__PILOT_LANG__',supported.includes(S.lang)?S.lang:'uz');
  }
  const fieldsAreValid=a=>Array.isArray(a)&&a.length===5&&a.every(s=>typeof s==='string'&&s.trim()&&Array.from(s).length<=900);
@@ -10307,7 +10389,22 @@ html body .edu-retry-screen:not(.edu-v62-results) > .edu-retry-paper {
    const q=await getQuiz(b),a=m.answers;
    if(!a||Array.isArray(a)||typeof a!=='object'||b.grades.has(m.id)||Object.keys(a).length>q.questions.length||!Object.entries(a).every(([id,k])=>q.questions.some(x=>x.id===id)&&['A','B','C','D'].includes(k))){result(false);return;}
    b.grades.add(m.id);
-   const r=await call('grade',{p_quiz_id:b.quiz,p_answers:a});result(true,{release:b.quiz,...r});
+   const r=await call('grade',{p_quiz_id:b.quiz,p_answers:a});
+   if(bridge===b&&b.frame.isConnected&&user()===b.user&&cur==='edu-pilot-test'){
+    const details=r?.details,rows=q.questions,letters=['A','B','C','D'];
+    if(r?.total_questions===rows.length&&Array.isArray(details)&&details.length===rows.length
+       &&new Set(details.map(d=>d.number)).size===rows.length
+       &&details.every(d=>d&&Number.isInteger(d.number)&&d.number>=1&&d.number<=rows.length&&letters.includes(d.correct)&&typeof d.is_correct==='boolean'
+                        &&(d.selected??null)===(a[rows[d.number-1].id]??null)&&d.is_correct===(d.selected===d.correct))
+       &&r.correct_count===details.filter(d=>d.is_correct).length){
+     const wrong=details.filter(d=>!d.is_correct).map(d=>{
+      const row=rows[d.number-1],[question,A,B,C,D]=row.source;
+      return {id:row.id,question,selected:d.selected||'',correct:d.correct,options:{A,B,C,D}};
+     });
+     eduProgressSave({subjectId:b.subject,quizId:b.quiz,total:rows.length,correct:r.correct_count,wrong},true);
+    }
+   }
+   result(true,{release:b.quiz,...r});
   }catch{result(false);}
  });
  document.addEventListener('click',e=>{
