@@ -13,7 +13,7 @@
 <meta charset="UTF-8">
 <script src="EduOne_Supabase_Config.js?v=252.1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EduOne V252</title>
+<title>EduOne V254</title>
 <meta name="eduone-release-version" content="V252">
 <meta name="eduone-release-base" content="V250">
 <meta name="eduone-banner-art" content="V100-reference-based-scenes-inline-webp">
@@ -5138,22 +5138,30 @@ function eduRetrySubject(){
  const raw=choice?.id||'',sid=raw.startsWith('db:')?raw.slice(3):raw;
  return (isFan?'fan:':'til:')+sid;
 }
+const edu254ActualMistake=q=>/^[ABCD]$/.test(String(q?.selected||'').trim().toUpperCase())
+ && /^[ABCD]$/.test(String(q?.correct||'').trim().toUpperCase())
+ && String(q.selected).trim().toUpperCase()!==String(q.correct).trim().toUpperCase();
 /* V253: historical scores stay intact; only confirmed published quizzes feed the retry drill. */
 const edu253RetiredQuizIds=new Set(['83314ca4-4a29-4658-a2ac-ab4e6ae2a1eb','a3da9aa4-c6b5-458b-b34e-95587c75d6f3']);
 const edu253QuizId=v=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v)?v.toLowerCase():'';
 let edu253RetryCheck=null,edu253LastView='';
-function edu253RetryScope(){
+function edu253RetryScope(history=eduProgressRead()){
  const user=verified?.id||'',subject=eduRetrySubject();
- const rows=eduProgressUnique(eduProgressRead()).filter(r=>r.subjectId===subject&&Array.isArray(r.wrong)&&r.wrong.length&&edu253QuizId(r.quizId)&&!edu253RetiredQuizIds.has(edu253QuizId(r.quizId)));
+ const indices=new Map(history.map((r,i)=>[r,i]));
+ const rows=eduProgressUnique(history).filter(r=>r.subjectId===subject&&Array.isArray(r.wrong)&&r.wrong.some(edu254ActualMistake)&&edu253QuizId(r.quizId)&&!edu253RetiredQuizIds.has(edu253QuizId(r.quizId))).map(r=>({...r,historyIndex:indices.get(r),wrong:r.wrong.filter(edu254ActualMistake)}));
  const ids=[...new Set(rows.map(r=>edu253QuizId(r.quizId)))].sort();
  return {rows,ids,user,key:JSON.stringify([user,subject,ids])};
 }
-function edu253ActiveRetryRows(){
- const s=edu253RetryScope(),c=edu253RetryCheck;
- return s.user&&c?.key===s.key?s.rows.filter(r=>c.live.has(edu253QuizId(r.quizId))):[];
+function edu253ActiveRetryRows(history){
+ const s=edu253RetryScope(history),c=edu253RetryCheck;
+ return s.user&&c?.key===s.key?s.rows.filter(r=>{
+  const id=edu253QuizId(r.quizId);
+  const version=c.pilotVersions.get(id);
+  return c.live.has(id)&&(!version||(r.content_revision?version.hash===r.content_revision:!version.edited));
+ }):[];
 }
 function edu253RetryCaption(){
- const errorCount=edu253ActiveRetryRows().reduce((n,row)=>n+row.wrong.length,0);
+ const errorCount=eduRetryQuestions().length;
  const errRu=errorCount%10===1&&errorCount%100!==11?'вопрос с ошибкой':
   ([2,3,4].includes(errorCount%10)&&![12,13,14].includes(errorCount%100)?'вопроса с ошибками':'вопросов с ошибками');
  return eduV80Copy(`${errorCount} ta xato savol`,`${errorCount} ${errRu}`,
@@ -5168,7 +5176,7 @@ function edu253RefreshRetry(force=false){
  const s=edu253RetryScope(),connection=client;
  if(!force&&edu253RetryCheck?.key===s.key)return edu253RetryCheck.pending;
  if(edu253RetryCheck?.key===s.key&&edu253RetryCheck.pending)return edu253RetryCheck.pending;
- const c={key:s.key,live:new Set(),legacy:new Set(),failed:false,pending:null};
+ const c={key:s.key,live:new Set(),legacy:new Set(),pilotVersions:new Map(),failed:false,pending:null};
  edu253RetryCheck=c;
  if(!s.ids.length)return null;
  if(!s.user||!connection){c.failed=true;return null;}
@@ -5184,9 +5192,11 @@ function edu253RefreshRetry(force=false){
   return [...c.legacy];
  };
  const pilot=async()=>{
-  const r=await connection.rpc('edu_pilot_catalog');
+  const r=await connection.rpc('edu_v254_catalog');
   if(r.error||!Array.isArray(r.data))throw Error('pilot_catalog');
-  return r.data.filter(x=>x.is_published===true).map(x=>edu253QuizId(x.id)).filter(id=>s.ids.includes(id));
+    const published=r.data.filter(x=>x.is_published===true&&s.ids.includes(edu253QuizId(x.id)));
+  c.pilotVersions=new Map(published.map(x=>[edu253QuizId(x.id),{hash:x.content_revision,edited:x.content_edited===true}]));
+  return [...c.pilotVersions.keys()];
  };
  c.pending=Promise.allSettled([legacy(),pilot()]).then(results=>{
   if(edu253RetryCheck!==c||connection!==client||s.key!==edu253RetryScope().key)return;
@@ -5204,11 +5214,17 @@ function edu253RefreshRetry(force=false){
  });
  return c.pending;
 }
+function eduRetryIdentity(quizId,q,revision){
+ const rawId=typeof q.id==='string'||Number.isSafeInteger(q.id)?String(q.id).trim():'';
+ const questionKey=rawId?['id',edu253QuizId(rawId)||rawId]:
+  ['legacy',String(q.question??'').trim(),...['A','B','C','D'].map(k=>String(q.options?.[k]??'').trim()),String(q.correct??'').trim().toUpperCase()];
+ return JSON.stringify([edu253QuizId(quizId),revision??null,questionKey]);
+}
 function eduRetryQuestions(){
  const seen=new Set();
- return edu253ActiveRetryRows().flatMap(row=>row.wrong.map(q=>({...q,retryQuizId:edu253QuizId(row.quizId)}))).reverse().filter(q=>{
+ return edu253ActiveRetryRows().flatMap(row=>row.wrong.map(q=>({...q,retryQuizId:edu253QuizId(row.quizId),retryRevision:row.content_revision??null}))).reverse().filter(q=>{
   if(!q.question||!q.options||!['A','B','C','D'].every(k=>String(q.options[k]||'').trim())||!['A','B','C','D'].includes(q.correct))return false;
-  const key=q.question.trim()+'|'+q.correct;
+  const key=eduRetryIdentity(q.retryQuizId,q,q.retryRevision);
   if(seen.has(key))return false;seen.add(key);return true;
  });
 }
@@ -5231,12 +5247,12 @@ async function eduRetryRecoverLegacy(){
    if(!error&&Array.isArray(data))recovered.set(quizId,data);
   }
   const rows=eduProgressRead();let changed=false;
-  for(const row of rows){
-   if(row.subjectId!==eduRetrySubject()||!Array.isArray(row.wrong))continue;
-   const source=recovered.get(edu253QuizId(row.quizId));
+  for(const active of edu253ActiveRetryRows(rows)){
+   const source=recovered.get(edu253QuizId(active.quizId));
    if(!source)continue;
+   const row=rows[active.historyIndex];
    for(const q of row.wrong){
-    if(!needs(q))continue;
+    if(!edu254ActualMistake(q)||!needs(q))continue;
     const matches=source.filter(x=>q.id?String(x.id)===String(q.id):norm(x.question)===norm(q.question));
     if(matches.length!==1)continue;
     const x=matches[0],options={A:x.option_a,B:x.option_b,C:x.option_c,D:x.option_d};
@@ -5330,20 +5346,18 @@ function eduRetryChooseAnswer(value){
 function eduRetryLeft(){return Math.max(0,eduRetry.duration-Math.floor((Date.now()-eduRetry.started)/1000))}
 function eduRetryClockText(){const sec=eduRetryLeft();return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 function eduRetryRemoveCorrect(){
- const solved=new Set(eduRetry.items.filter((q,i)=>eduRetry.answers[i]===q.correct).map(q=>q.question.trim()+'|'+q.correct));
+ const solved=new Set(eduRetry.items.filter((q,i)=>eduRetry.answers[i]===q.correct).map(q=>eduRetryIdentity(q.retryQuizId,q,q.retryRevision)));
  if(!solved.size)return;
- const active=new Set(edu253ActiveRetryRows().map(r=>edu253QuizId(r.quizId)));
- const rows=eduProgressRead();rows.forEach(row=>{
-  if(row.subjectId!==eduRetrySubject()||!active.has(edu253QuizId(row.quizId))||!Array.isArray(row.wrong))return;
-  const before=row.wrong.length;
-  row.wrong=row.wrong.filter(q=>!solved.has((q.question||'').trim()+'|'+q.correct));
-  const newlyCorrect=before-row.wrong.length;
-  if(newlyCorrect>0){
-   const total=Math.max(0,Number(row.total)||0);
-   row.correct=Math.min(total,Math.max(0,Number(row.correct)||0)+newlyCorrect);
-  }
- });
- try{localStorage.setItem(eduProgressKey(),JSON.stringify(rows))}catch(e){console.warn('Retry save failed',e)}
+ const rows=eduProgressRead();
+ let changed=false;
+ for(const active of edu253ActiveRetryRows(rows)){
+  const row=rows[active.historyIndex];
+  const wrong=row.wrong.filter(q=>!edu254ActualMistake(q)||!solved.has(eduRetryIdentity(row.quizId,q,row.content_revision)));
+  if(wrong.length===row.wrong.length)continue;
+  // A retry removes the addressed mistake, not historical marks or other attempts.
+  row.wrong=wrong;changed=true;
+ }
+ if(changed)try{localStorage.setItem(eduProgressKey(),JSON.stringify(rows))}catch(e){console.warn('Retry save failed',e)}
 }
 function eduRetryFinish(){
  eduRetryCancelAdvance();
@@ -5406,6 +5420,7 @@ V.home=()=>{
   books:eduCatalog.books.filter(x=>x.subject_id===subjectId).length,
   quizzes:eduCatalog.quizzes.filter(x=>x.subject_id===subjectId).length
  }:{lessons:0,books:0,quizzes:0};
+ if(isFan&&fan&&edu254IsGeoChoice(fc))counts.quizzes+=edu254LearnerRows().length;
  const actions=[
   ['play','Video darslar','#2563eb','lessons',counts.lessons],
   ['test','Testlar','#14a475','quizzes',counts.quizzes],
@@ -5783,6 +5798,7 @@ function render(){
  if(verified&&S.user&&!['email','reg','connecting','edu-pick'].includes(cur)&&!eduHasChoice())cur='edu-pick';
  if(cur==='admin'&&!adminState.allowed)cur='profil';
  if(cur==='test'&&!T)startTest();
+ if((cur==='home'&&edu254IsGeoChoice(eduReadChoice()))||(['edu-test-categories','edu-test-list'].includes(cur)&&edu254GeoSelected()))edu254LoadCatalog(edu253LastView!==cur);
  if(cur==='home')void edu253RefreshRetry(edu253LastView!=='home');
  edu253LastView=cur;
  app.innerHTML=V[cur]();
@@ -6820,6 +6836,74 @@ const eduTestCategories=[
  {id:'mavzu',title:'📚 Mavzulashgan testlar',desc:'Sinflar va mavzular bo‘yicha'}
 ];
 let eduSelectedTestCategory='milliy';
+const edu254CategoryMap=Object.freeze({national:'milliy',attestation:'attest',uzbmb:'dtm',topic:'mavzu'});
+const edu254Labels=Object.freeze({national:'Milliy sertifikat',attestation:'Attestatsiya',uzbmb:'DTM / UZBMB',topic:'Mavzulashtirilgan testlar'});
+const edu254CatalogState={user:'',data:[],loaded:false,busy:false,failed:false,seq:0,activeClient:null};
+function edu254IsGeoChoice(c){
+ if(c?.type!=='fan')return false;
+ return c.id==='geo'||/^(geografiya|география|geography)$/iu.test((eduChoiceLabel(c)||'').trim());
+}
+function edu254GeoSelected(){
+ const chosen=eduCatalog.selected,choice=eduReadChoice();
+ if(!chosen)return edu254IsGeoChoice(choice);
+ if(chosen==='geo')return true;
+ const subject=eduVisibleSubjects().find(r=>r.id===chosen||eduSubjectId(r)===chosen);
+ if(subject)return /^(geografiya|география|geography)$/iu.test(String(subject.n||'').trim());
+ return !!(edu254IsGeoChoice(choice)&&(chosen===choice.id||chosen===choice.id.replace(/^db:/,'')));
+}
+function edu254CatalogData(){
+ const c=edu254CatalogState;
+ return c.user===verified?.id&&c.activeClient===client?c.data:[];
+}
+function edu254LearnerRows(){
+ if(eduRuntimeConfig.enablePilot!==true)return [];
+ return edu254CatalogData().filter(r=>r.is_published===true&&Object.hasOwn(edu254CategoryMap,r.category)&&!edu253RetiredQuizIds.has(String(r.id).toLowerCase()));
+}
+function edu254CatalogPaint(){
+ if(cur==='admin'){
+  edu254PaintAdminList();
+  const count=document.querySelector('[data-edu254-admin-kpi]');
+  if(count)count.textContent=String(adminRowsFor('quizzes').length+edu254CatalogData().length);
+ }else if(['home','edu-test-categories','edu-test-list'].includes(cur))render();
+}
+function edu254LoadCatalog(force=false){
+ const c=edu254CatalogState,u=verified?.id,connection=client;
+ if(!u||!connection||eduRuntimeConfig.enablePilot!==true)return;
+ if(c.user!==u||c.activeClient!==connection){
+  c.user=u;c.activeClient=connection;c.data=[];c.loaded=false;c.busy=false;c.failed=false;c.seq++;
+ }
+ if(c.busy){if(force)c.refreshAgain=true;return;}
+ if(c.loaded&&!force)return;
+ const n=++c.seq;c.busy=true;
+ Promise.resolve(connection.rpc('edu_v254_catalog')).then(({data,error})=>{
+  if(n!==c.seq||verified?.id!==u||client!==connection)return;
+  if(error||!Array.isArray(data))throw error||new Error();
+  const unique=new Map();
+  data.forEach(q=>{
+   if(edu253QuizId(q?.id)&&typeof q.title==='string'&&(q.category==='uncategorized'||Object.hasOwn(edu254CategoryMap,q.category)))unique.set(q.id,q);
+  });
+  c.data=[...unique.values()];c.failed=false;
+ }).catch(()=>{if(n===c.seq&&verified?.id===u&&client===connection){c.data=[];c.failed=true;}})
+ .finally(()=>{
+  if(n!==c.seq||verified?.id!==u||client!==connection)return;
+  c.busy=false;c.loaded=true;
+  if(c.refreshAgain){c.refreshAgain=false;edu254LoadCatalog(true);}
+  edu254CatalogPaint();
+ });
+}
+function edu254CategoryOptions(selected,placeholder=true){
+ const label=selected==='uncategorized'?'Tur biriktirilmagan':'Test turini tanlang';
+ return (placeholder?'<option value=""'+(!Object.hasOwn(edu254Labels,selected)?' selected':'')+'>'+label+'</option>':'')+
+ Object.entries(edu254Labels).map(([key,title])=>'<option value="'+key+'"'+(key===selected?' selected':'')+'>'+title+'</option>').join('');
+}
+function edu254InferImportType(value){
+ const t=String(value||'').trim().toLowerCase(), matches=[];
+ if(/milliy sertifikat|national certificate|национальн\S* сертификат/i.test(t))matches.push('national');
+ if(/attestatsiya|attestation|аттестаци/i.test(t))matches.push('attestation');
+ if(/\bdtm\b|\buzbmb\b|\buzbmb\b|kirish imtihon/i.test(t))matches.push('uzbmb');
+ if(/mavzulashtir|mavzulashgan|mavzu bo.yicha|topic-based|тематическ/i.test(t))matches.push('topic');
+ return Object.hasOwn(edu254Labels,t)?t:matches.length===1?matches[0]:'';
+}
 function eduQuizCategory(q){
  const t=((q.title||'')+' '+(q.description||'')).toLowerCase();
  if(/attestatsiya|attestatsion/.test(t))return 'attest';
@@ -6830,13 +6914,19 @@ function eduQuizCategory(q){
 function eduTestCategoriesView(){
  const s=eduVisibleSubjects().find(x=>x.id===eduCatalog.selected);
  const quizzes=eduCatalog.quizzes.filter(q=>q.subject_id===eduSubjectId(s));
- return `<div class="scr fade">${topbar('Testlar katalogi')}<div class="hero"><h2 data-i18n-ignore>${esc(edu248SubjectTestTitle(s?.n))}</h2><p>Test turini tanlang</p></div><div class="list">${eduTestCategories.map(c=>{const n=quizzes.filter(q=>eduQuizCategory(q)===c.id).length;return `<button class="li" data-edu-category="${c.id}"><div class="grow"><b>${c.title}</b><div class="sm muted">${esc(c.desc)} · ${n} ta test</div></div>${ic('next',18)}</button>`}).join('')}</div></div>`;
+ const auto=edu254GeoSelected()?edu254LearnerRows():[];
+ return `<div class="scr fade">${topbar('Testlar katalogi')}<div class="hero"><h2 data-i18n-ignore>${esc(edu248SubjectTestTitle(s?.n))}</h2><p>Test turini tanlang</p></div><div class="list">${eduTestCategories.map(c=>{const n=quizzes.filter(q=>eduQuizCategory(q)===c.id).length+auto.filter(q=>edu254CategoryMap[q.category]===c.id).length;return `<button class="li" data-edu-category="${c.id}"><div class="grow"><b>${c.title}</b><div class="sm muted">${esc(c.desc)} · ${n} ta test</div></div>${ic('next',18)}</button>`}).join('')}</div></div>`;
 }
 function eduTestListView(){
  const s=eduVisibleSubjects().find(x=>x.id===eduCatalog.selected);
  const cat=eduTestCategories.find(c=>c.id===eduSelectedTestCategory);
  const quizzes=eduCatalog.quizzes.filter(q=>q.subject_id===eduSubjectId(s)&&eduQuizCategory(q)===eduSelectedTestCategory);
- return `<div class="scr fade">${topbar(cat?.title||eduProfileLabel("Testlar"))}<div class="hero"><h2>${cat?.title||eduProfileLabel("Testlar")}</h2><p>Variantni tanlang</p></div><div class="list">${quizzes.length?quizzes.map(q=>`<button class="li" data-edu-open="quiz" data-edu-id="${esc(q.id)}"><span class="tile" style="background:#6556E8">${ic('check')}</span><div class="grow"><b>${edu244Content(q.title,q,'title','quizzes')}</b><span class="sm muted">${edu244Content(q.description,q,'description','quizzes')}</span></div>${ic('next',18)}</button>`).join(''):'<div class="card muted">Bu bo‘limda hozircha nashr qilingan test yo‘q. Testlarni Admin panel orqali qo‘shishingiz mumkin.</div>'}</div></div>`;
+ const auto=edu254GeoSelected()?edu254LearnerRows().filter(q=>edu254CategoryMap[q.category]===eduSelectedTestCategory):[];
+ const merged=[...quizzes.map(q=>({...q,edu254Auto:false})),...auto.map(q=>({...q,edu254Auto:true}))];
+ const pending=edu254GeoSelected()&&eduRuntimeConfig.enablePilot===true&&(!edu254CatalogState.loaded||edu254CatalogState.busy);
+ const failure=edu254GeoSelected()&&eduRuntimeConfig.enablePilot===true&&edu254CatalogState.failed;
+ const blank=pending?'Testlar yuklanmoqda…':failure?'Testlarni yuklab bo‘lmadi. Sahifani qayta oching.':'Bu bo‘limda hozircha nashr qilingan test yo‘q.';
+ return `<div class="scr fade">${topbar(cat?.title||eduProfileLabel("Testlar"))}<div class="hero"><h2>${cat?.title||eduProfileLabel("Testlar")}</h2><p>Variantni tanlang</p></div><div class="list">${merged.length?merged.map(q=>`<button class="li" ${q.edu254Auto?'data-edu254-test="'+esc(q.id)+'"':'data-edu-open="quiz" data-edu-id="'+esc(q.id)+'"'}><span class="tile" style="background:#6556E8">${ic('check')}</span><div class="grow"><b>${q.edu254Auto?esc(q.title):edu244Content(q.title,q,'title','quizzes')}</b><span class="sm muted">${q.edu254Auto?(Number.isInteger(q.question_count)?esc(q.question_count+' ta savol'):''):edu244Content(q.description,q,'description','quizzes')}</span></div>${ic('next',18)}</button>`).join(''):'<div class="card muted">'+esc(blank)+'</div>'}</div></div>`;
 }
 function eduItemDetail(){
  const type=cur==='edu-lesson'?'lessons':cur==='edu-book'?'books':'quizzes';const x=eduCatalog[type].find(r=>r.id===eduCatalog.item);
@@ -7002,6 +7092,7 @@ window.addEventListener('focus',()=>{
  if(cur==='home'||(edu253RetryVisible()&&!eduRetry.done)){
   const pending=edu253RefreshRetry(true);
   if(cur==='home')edu253PaintRetryCount();
+  if((cur==='home'&&edu254IsGeoChoice(eduReadChoice()))||edu254GeoSelected())edu254LoadCatalog(true);
   else if(pending)render();
  }
 });
@@ -7009,7 +7100,7 @@ window.addEventListener('focus',()=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&verified)eduRefreshCatalog(true)});
 
 /* EduOne Admin panel: privileges are checked in Supabase, never in client metadata. */
-const adminState={allowed:false,tab:'dashboard',rows:{},loading:false,editing:null,search:'',showTrash:false,importData:null,importBusy:false,importUser:null,importToken:0,importReport:null,importTitle:'',autoSets:null,autoSetsFetched:0,autoSetsFlight:null,stats:null,statsError:''};
+const adminState={allowed:false,tab:'dashboard',rows:{},loading:false,editing:null,search:'',showTrash:false,importData:null,importBusy:false,importUser:null,importToken:0,importReport:null,importTitle:'',importCategory:'',stats:null,statsError:''};
 const adminSubjectRows=()=>adminState.rows.subjects||[];
 const adminRowsFor=tab=>adminState.rows[tab]||[];
 const adminRealTable=tab=>tab;
@@ -7139,15 +7230,16 @@ document.addEventListener('click',e=>{
 function adminView(){
  edu252ImportSync();
  const tab=adminState.tab,def=adminDefs[tab],allRows=adminRowsFor(tab),isCatalog=['subjects','languages'].includes(tab),rows=isCatalog?allRows.filter(r=>adminState.showTrash?!!r.deleted_at:!r.deleted_at):allRows;
+ const unifiedQuizzes=tab==='quizzes'&&eduRuntimeConfig.enablePilot===true;
  return `<div class="scr fade"><div class="top" style="justify-content:center"><h2>Admin panel</h2></div>
 
  ${tab==='dashboard'?edu245AdminCard():''}
- ${tab==='statistics'?adminStatisticsView():tab==='dashboard'?`<div class="ad-kpis">${Object.entries(adminDefs).map(([k,d])=>k==='questions'?`<button type="button" class="ad-kpi" data-ad-tab="statistics" style="text-align:left"><small>📈 Statistika markazi</small><b>Ochish</b><small>Foydalanuvchilar va hududlar</small></button>`:`<button type="button" class="ad-kpi" data-ad-tab="${k}" style="text-align:left"><small>${d.icon} ${d.title}</small><b>${adminRowsFor(k).length}</b><small>Ma’lumotlar bazasi</small></button>`).join('')}</div>`:
- `<div class="card"><div class="row sp"><div><b style="font-size:19px">${def.icon} ${def.title}</b><div class="sm muted">${rows.length} ta yozuv</div></div><button class="ad-mini" data-ad-refresh>↻</button></div>${['subjects','languages'].includes(tab)?'':`<input class="ad-search" id="ad-search" placeholder="🔎 Qidirish..." value="${adminSafe(adminState.search)}" style="margin:12px 0">`}<button class="btn" data-ad-new>+ Yangi qo‘shish</button>${tab==='quizzes'?`<button type="button" class="ad-mini" style="margin-top:8px" data-ad-tab="questions">Savol qo‘shish</button>`:tab==='questions'?`<button type="button" class="ad-mini" style="margin-top:8px" data-ad-tab="quizzes">‹ Test to‘plamlari</button>`:''}${isCatalog?`<button type="button" class="ad-mini edu-trash-switch" data-ad-trash-toggle>${adminState.showTrash?'↩ Faol ro‘yxat':'🗑 Korzinka ('+allRows.filter(r=>r.deleted_at).length+')'}</button>`:''}</div>
+ ${tab==='statistics'?adminStatisticsView():tab==='dashboard'?`<div class="ad-kpis">${Object.entries(adminDefs).map(([k,d])=>k==='questions'?`<button type="button" class="ad-kpi" data-ad-tab="statistics" style="text-align:left"><small>📈 Statistika markazi</small><b>Ochish</b><small>Foydalanuvchilar va hududlar</small></button>`:`<button type="button" class="ad-kpi" data-ad-tab="${k}" style="text-align:left"><small>${d.icon} ${d.title}</small><b>${k==='quizzes'?'<span data-edu254-admin-kpi>'+String(adminRowsFor(k).length+edu254CatalogData().length)+'</span>':adminRowsFor(k).length}</b><small>Ma’lumotlar bazasi</small></button>`).join('')}</div>`:
+ `<div class="card"><div class="row sp"><div><b style="font-size:19px">${def.icon} ${def.title}</b><div class="sm muted" ${tab==='quizzes'?'id="ad-edu254-count" aria-live="polite"':''}>${tab==='quizzes'&&eduRuntimeConfig.enablePilot===true?rows.length+edu254CatalogData().length:rows.length} ta yozuv</div></div><button class="ad-mini" data-ad-refresh>↻</button></div>${['subjects','languages'].includes(tab)?'':`<input class="ad-search" id="ad-search" placeholder="🔎 Qidirish..." value="${adminSafe(adminState.search)}" style="margin:12px 0">`}<button class="btn" data-ad-new>+ Yangi qo‘shish</button>${tab==='quizzes'?`<button type="button" class="ad-mini" style="margin-top:8px" data-ad-tab="questions">Savol qo‘shish</button>`:tab==='questions'?`<button type="button" class="ad-mini" style="margin-top:8px" data-ad-tab="quizzes">‹ Test to‘plamlari</button>`:''}${isCatalog?`<button type="button" class="ad-mini edu-trash-switch" data-ad-trash-toggle>${adminState.showTrash?'↩ Faol ro‘yxat':'🗑 Korzinka ('+allRows.filter(r=>r.deleted_at).length+')'}</button>`:''}</div>
  ${adminState.editing?.table===tab?`<form id="ad-form" class="card ad-form"><div class="row sp"><b>${adminState.editing.id?'Tahrirlash':'Yangi yozuv'}</b><button type="button" class="ad-mini" data-ad-cancel>✕</button></div>${adminFields(tab,adminState.editing.row)}${['subjects','languages'].includes(tab)?`<label>Fan yoki til rasmi (PNG, JPG, WebP; 5 MB gacha)<input id="ad-image" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="ad-image-confirmation" class="sm muted" aria-live="polite"></div><div id="ad-image-current" class="ad-image-preview" ${adminState.editing.row?.image_path?'':'hidden'}>${adminState.editing.row?.image_path?eduImageMarkup(adminState.editing.row.image_path,'','admin-preview'):''}</div><button type="button" class="ad-mini ad-danger" id="ad-image-remove" ${adminState.editing.row?.image_path?'':'hidden'}>🗑 Rasmni olib tashlash</button>`:''}${tab==='books'?`<label>PDF yuklash (ixtiyoriy)<input id="ad-pdf" type="file" accept="application/pdf"></label>`:''}<button class="btn" type="submit">💾 Saqlash</button></form>`:''}
  ${tab==='questions'?`<div class="card ad-form"><b>📥 JSON testlarni ommaviy yuklash</b><p class="sm muted">O‘zbekcha geografiya JSON faylini tanlang. Savollar saqlanadi, ruscha va inglizcha tarjimalar fonda tayyorlanadi.</p><label>JSON fayl<input type="file" id="ad-import-file" accept=".json,application/json"></label><div id="ad-import-preview">${adminImportPreview()}</div><div id="ad-import-report" role="status" aria-live="polite">${adminImportReportView()}</div></div>`:''}
- ${tab==='quizzes'&&eduRuntimeConfig.enablePilot===true?'<div class="card" id="ad-v252-collections" data-edu-fixed></div>':''}
- <div class="card" id="ad-list">${( ['subjects','languages'].includes(tab) ? rows : rows.filter(r=>JSON.stringify(r).toLowerCase().includes(adminState.search.toLowerCase())) ).map(r=>`<div class="ad-entry"><div class="ad-entry-main"><b>${['subjects','languages'].includes(tab)&&r.image_path?eduImageMarkup(r.image_path,'','admin-list-image'):tab==='languages'?`<span aria-hidden="true" style="font-size:24px;margin-right:8px;vertical-align:middle">${adminSafe(adminLanguageFlag(r))}</span>`:''}${adminSafe(isCatalog&&r.title?edu248SubjectName(r.title):(r.title||r.question||r.user_id||eduTranslateText('Yozuv',S.lang)))}</b><small>${adminSafe(r.description||r.body||r.explanation||'')}${r.subject_id?' · '+adminSafe(edu248SubjectName(adminName('subjects',r.subject_id))):''}</small><small>${r.is_published===false?'⚪ Qoralama':r.is_published===true?'🟢 Nashrda':''} ${r.status?' · '+adminSafe(r.status):''} ${r.created_at?' · '+adminDate(r.created_at):''}</small></div><div class="ad-actions"><button class="ad-mini" data-ad-edit="${adminSafe(r.id)}">✎</button>${isCatalog?(r.deleted_at?`<button class="ad-mini" data-ad-restore="${adminSafe(r.id)}">↩ Tiklash</button>`:`<button class="ad-mini ad-danger" data-ad-trash="${adminSafe(r.id)}">🗑</button>`):`<button class="ad-mini ad-danger" data-ad-delete="${adminSafe(r.id)}">🗑</button>`}</div></div>`).join('')||'<div class="ad-empty">Hozircha yozuv yo‘q. Yangi qo‘shing.</div>'}</div>`}
+ ${tab==='quizzes'&&eduRuntimeConfig.enablePilot===true?'<div id="ad-edu254-editor"></div>':''}
+ <div class="card" id="ad-list">${tab==='quizzes'&&eduRuntimeConfig.enablePilot===true?'<div id="ad-edu254-rows"></div>':''}${( ['subjects','languages'].includes(tab) ? rows : rows.filter(r=>JSON.stringify(r).toLowerCase().includes(adminState.search.toLowerCase())) ).map(r=>`<div class="ad-entry"><div class="ad-entry-main"><b>${['subjects','languages'].includes(tab)&&r.image_path?eduImageMarkup(r.image_path,'','admin-list-image'):tab==='languages'?`<span aria-hidden="true" style="font-size:24px;margin-right:8px;vertical-align:middle">${adminSafe(adminLanguageFlag(r))}</span>`:''}${adminSafe(isCatalog&&r.title?edu248SubjectName(r.title):(r.title||r.question||r.user_id||eduTranslateText('Yozuv',S.lang)))}</b><small>${adminSafe(r.description||r.body||r.explanation||'')}${r.subject_id?' · '+adminSafe(edu248SubjectName(adminName('subjects',r.subject_id))):''}</small><small>${r.is_published===false?'⚪ Qoralama':r.is_published===true?'🟢 Nashrda':''} ${r.status?' · '+adminSafe(r.status):''} ${r.created_at?' · '+adminDate(r.created_at):''}</small></div><div class="ad-actions"><button class="ad-mini" data-ad-edit="${adminSafe(r.id)}">✎</button>${isCatalog?(r.deleted_at?`<button class="ad-mini" data-ad-restore="${adminSafe(r.id)}">↩ Tiklash</button>`:`<button class="ad-mini ad-danger" data-ad-trash="${adminSafe(r.id)}">🗑</button>`):`<button class="ad-mini ad-danger" data-ad-delete="${adminSafe(r.id)}">🗑</button>`}</div></div>`).join('')||(unifiedQuizzes?'':'<div class="ad-empty">Hozircha yozuv yo‘q. Yangi qo‘shing.</div>')}</div>`}
  </div>`;
 }
 V.admin=()=>adminView();
@@ -7165,36 +7257,140 @@ async function adminLoad(){
 /* V252: Use only the transactional, admin-gated import RPC for JSON. */
 const edu252Letters=['A','B','C','D'];
 const edu252Uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
-function edu252PaintCollections(){
- const box=document.getElementById('ad-v252-collections'),rows=adminState.autoSets;if(!box||!adminState.allowed||cur!=='admin'||adminState.tab!=='quizzes')return;
- if(rows==null){box.textContent=adminState.autoSetsFetched?'JSON to‘plamlarini yuklab bo‘lmadi.':'JSON to‘plamlari yuklanmoqda…';return;}
- const filter=adminState.search.trim().toLowerCase(),matches=rows.filter(q=>q.title.toLowerCase().includes(filter));
- box.innerHTML='<b>JSON orqali yuklangan Geografiya testlari</b>'+(matches.length?matches.slice(0,100).map(q=>'<div class="ad-entry"><div class="ad-entry-main"><b>'+adminSafe(q.title)+'</b><small>🟢 Nashrda</small></div></div>').join('')+'<small>'+Math.min(matches.length,100)+' / '+matches.length+' to‘plam'+(matches.length>100?' · Nom bo‘yicha qidiring.':'')+'</small>':'<p class="sm muted">JSON test topilmadi.</p>');
+const edu254Editor={epoch:0,row:null,draft:null,title:'',category:'',busy:false};
+function edu254EditorReset(){
+ Object.assign(edu254Editor,{epoch:edu254Editor.epoch+1,row:null,draft:null,title:'',category:'',busy:false});
 }
-function edu252LoadCollections(force=false){
- if(!adminState.allowed||!client||!verified?.id||!document.getElementById('ad-v252-collections'))return;
- edu252PaintCollections();
- if(adminState.autoSetsFlight||(!force&&Date.now()-adminState.autoSetsFetched<30000))return;
- const u=verified.id,t=Symbol();adminState.autoSetsFlight=t;
- Promise.resolve(client.rpc('edu_pilot_catalog')).then(({data,error})=>{
-  if(verified?.id!==u||adminState.autoSetsFlight!==t||!adminState.allowed)return;
-  if(error||!Array.isArray(data))throw Error();
-  adminState.autoSets=data.filter(q=>edu252Uuid(q?.id)&&q.is_published===true&&typeof q.title==='string');
- }).catch(()=>{}).finally(()=>{
-  if(verified?.id!==u||adminState.autoSetsFlight!==t)return;
-  adminState.autoSetsFlight=null;adminState.autoSetsFetched=Date.now();edu252PaintCollections();
- });
+function edu254AdminVisible(u=verified?.id){return !!u&&verified?.id===u&&adminState.allowed&&cur==='admin'&&adminState.tab==='quizzes';}
+function edu254PaintAdminList(){
+ if(!edu254AdminVisible()||eduRuntimeConfig.enablePilot!==true)return;
+ const box=document.getElementById('ad-edu254-rows'),count=document.getElementById('ad-edu254-count');
+ if(!box||!count)return;
+ const c=edu254CatalogState,rows=edu254CatalogData(),q=adminState.search.trim().toLowerCase();
+ const legacy=adminRowsFor('quizzes');
+ count.textContent=String(legacy.length+rows.length)+' ta yozuv';
+ const matches=rows.filter(r=>r.title.toLowerCase().includes(q)),legacyMatches=legacy.some(r=>JSON.stringify(r).toLowerCase().includes(q));
+ const empty=!c.failed&&c.loaded&&!c.busy&&!adminState.loading&&Array.isArray(adminState.rows.quizzes)&&!legacyMatches
+  ?(rows.length+legacy.length===0?'Hozircha yozuv yo‘q. Yangi qo‘shing.':'Qidiruv bo‘yicha yozuv topilmadi.'):'';
+ box.innerHTML=matches.map(r=>'<div class="ad-entry"><div class="ad-entry-main"><b>'+adminSafe(r.title)+'</b><small>'+adminSafe(edu254Labels[r.category]||'Tur biriktirilmagan')+' · '+String(Number(r.question_count)||0)+' ta savol</small><small>'+(r.is_published?'🟢 Nashrda':'⚪ Nashrda emas')+'</small></div><button type="button" class="ad-mini" data-edu254-open="'+adminSafe(r.id)+'">Ochish</button></div>').join('')
+ ||(c.failed?'<p class="sm muted">JSON testlarni yuklab bo‘lmadi. ↻ tugmasini bosing.</p>':!c.loaded||c.busy?'<p class="sm muted">Testlar yuklanmoqda…</p>':empty?'<div class="ad-empty">'+adminSafe(empty)+'</div>':'');
 }
+function edu254PaintEditor(){
+ const box=document.getElementById('ad-edu254-editor');
+ if(!box||!edu254AdminVisible())return;
+ const e=edu254Editor,r=e.row,d=e.draft;
+ if(!r||!d){box.innerHTML='';return;}
+ const qMarkup=d.questions.map((q,i)=>{
+  const field=(title,k,value)=>'<label>'+title+'<textarea rows="2" maxlength="900" required data-edu254-index="'+i+'" data-edu254-field="'+k+'">'+adminSafe(value)+'</textarea></label>';
+  const questionHead=String(q.question||'').replace(/\s+/g,' ').slice(0,130);
+  return '<details style="margin:10px 0;padding:10px;border:1px solid currentColor;border-radius:9px;overflow-wrap:anywhere"><summary><strong>'+adminSafe(String(q.number)+'. '+questionHead)+'</strong></summary>'
+  +field('Savol','question',q.question)+edu252Letters.map(k=>field(k+' varianti',k,q.options[k])).join('')
+  +'<label>To‘g‘ri javob<select data-edu254-index="'+i+'" data-edu254-field="correct_answer">'+edu252Letters.map(k=>'<option'+(q.correct_answer===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+  +'<label>Ball<input type="number" min="0" max="1000" step="0.0001" required data-edu254-index="'+i+'" data-edu254-field="points" value="'+adminSafe(String(q.points))+'"></label>'
+  +'<label>Izoh (ixtiyoriy)<textarea rows="2" maxlength="900" data-edu254-index="'+i+'" data-edu254-field="explanation">'+adminSafe(q.explanation??'')+'</textarea></label></details>';
+ }).join('');
+ box.innerHTML='<section class="card ad-form" data-edu-fixed aria-label="Testni boshqarish"><div class="row sp"><b>Testni boshqarish</b><button type="button" class="ad-mini" data-edu254-close>Yopish</button></div>'
+ +'<p class="sm muted">'+d.questions.length+' ta savol · '+(r.is_published?'🟢 Nashrda':'⚪ Nashrda emas')+'</p>'
+ +'<label>To‘plam nomi<input id="ad-edu254-title" maxlength="180" value="'+adminSafe(e.title)+'"></label><label>Test turi<select id="ad-edu254-category">'+edu254CategoryOptions(e.category)+'</select></label>'
+ +'<p class="sm muted">Savol ustiga bosib variantlarini ko‘ring yoki tahrirlang. O‘zgargan matnlar uchun tarjima fonda tayyorlanadi.</p>'+qMarkup
+ +'<div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="ad-mini" data-edu254-update>Saqlash</button>'
+ +'<button type="button" class="ad-mini" data-edu254-publish>'+(r.is_published?'Nashrdan olish':'Nashr qilish')+'</button>'
+ +'<button type="button" class="ad-mini ad-danger" data-edu254-delete>O‘chirish</button></div><p class="sm" id="ad-edu254-msg" role="status" aria-live="polite"></p></section>';
+ if(e.busy)edu254EditorBusy(true);
+}
+function edu254EditorMessage(msg){
+ const el=document.getElementById('ad-edu254-msg');if(el)el.textContent=msg;else toast(msg);
+}
+function edu254EditorBusy(busy){
+ edu254Editor.busy=busy;
+ document.getElementById('ad-edu254-editor')?.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=busy);
+ document.querySelectorAll('[data-edu254-open]').forEach(x=>x.disabled=busy);
+}
+const edu254AdminError=e=>e?.code==='42501'?'Bu amal uchun administrator huquqi kerak.':e?.code==='PT409'?'To‘plam holati o‘zgargan yoki u band. Yopib, yangidan oching.':e?.code==='22023'?'Ma’lumot qabul qilinmadi. Test nomi, turi va variantlarini tekshiring.':'Amal tasdiqlanmadi. Ro‘yxatni yangilab, holatni tekshiring.';
+async function edu254OpenEditor(id){
+ const u=verified?.id,connection=client;
+ if(!edu254AdminVisible(u)||!connection||edu254Editor.busy||!edu254CatalogData().some(q=>q.id===id))return;
+ edu254EditorReset();
+ const n=edu254Editor.epoch;edu254EditorBusy(true);
+ const current=()=>edu254Editor.epoch===n&&edu254AdminVisible(u)&&client===connection;
+ try{
+  const {data,error}=await connection.rpc('edu_v254_admin_get',{p_quiz_id:id});
+  if(!current())return;
+  if(error)throw error;
+  if(data?.id!==id||typeof data.title!=='string'||data.revision==null||!Array.isArray(data.asset?.questions)
+   ||!data.asset.questions.length||data.asset.questions.length>150||data.asset.questions.some(q=>!q||typeof q.question!=='string'||!q.options||edu252Letters.some(k=>typeof q.options[k]!=='string')))throw Error();
+  Object.assign(edu254Editor,{row:data,draft:JSON.parse(JSON.stringify(data.asset)),title:data.title,category:data.category});
+  edu254PaintEditor();document.getElementById('ad-edu254-editor')?.scrollIntoView({block:'start',behavior:'instant'});
+ }catch(e){if(current())edu254EditorMessage(edu254AdminError(e));}
+ finally{if(current())edu254EditorBusy(false);}
+}
+async function edu254Manage(action){
+ const e=edu254Editor,r=e.row,u=verified?.id,connection=client;
+ if(!r||!connection||!edu254AdminVisible(u)||e.busy)return;
+ const args={p_quiz_id:r.id,p_revision:r.revision};
+ if(action==='update'){
+  const title=e.title.trim(),category=e.category;
+  if(!title||!Object.hasOwn(edu254Labels,category)){edu254EditorMessage('Test nomi va turini tanlang.');return;}
+  let payload;
+  try{payload=adminValidateImport(e.draft);}catch(err){edu254EditorMessage(err.message);return;}
+  Object.assign(args,{p_title:title,p_category:category,p_payload:payload});
+ }else if(action==='publish'){
+  if(!r.is_published&&!Object.hasOwn(edu254Labels,r.category)){edu254EditorMessage('Avval test turini tanlab saqlang.');return;}
+  if(!confirm(r.is_published?'«'+r.title+'» nashrdan olinsinmi? Natijalar va xatcho‘plar saqlanadi.':'«'+r.title+'» nashr qilinsinmi?'))return;
+  args.p_published=!r.is_published;
+ }else if(action==='delete'){
+  if(!confirm('«'+r.title+'» va uning '+e.draft.questions.length+' ta savoli butunlay o‘chirilsinmi? Buni ortga qaytarib bo‘lmaydi. Boshqa testlar, tarix va xatcho‘plar saqlanadi.'))return;
+ }else return;
+ const n=e.epoch;
+ const current=()=>e.epoch===n&&edu254AdminVisible(u)&&client===connection;
+ edu254EditorBusy(true);edu254EditorMessage('Saqlanmoqda…');
+ try{
+  const {data,error}=await connection.rpc('edu_v254_admin_'+action,args);
+  if(error)throw error;
+  if(!data)throw Error();
+  if(!current())return;
+  edu254LoadCatalog(true);
+  if(action==='delete'){
+   edu254EditorReset();edu254PaintEditor();toast('To‘plam o‘chirildi.');
+  }else{
+   edu254EditorBusy(false);
+   await edu254OpenEditor(r.id);
+   if(edu254AdminVisible(u)&&edu254Editor.row?.id===r.id)edu254EditorMessage(action==='update'?'O‘zgarishlar saqlandi.':args.p_published?'Test nashr qilindi.':'Test nashrdan olindi.');
+  }
+ }catch(err){if(current()){edu254EditorBusy(false);edu254EditorMessage(edu254AdminError(err));}}
+}
+document.addEventListener('input',e=>{
+ if(!edu254AdminVisible()||!edu254Editor.draft||edu254Editor.busy)return;
+ const el=e.target;
+ if(el.id==='ad-edu254-title')edu254Editor.title=el.value;
+ else if(el.id==='ad-edu254-category')edu254Editor.category=el.value;
+ else if(el.dataset.edu254Field){
+  const q=edu254Editor.draft.questions[Number(el.dataset.edu254Index)],field=el.dataset.edu254Field;
+  if(!q)return;
+  if(edu252Letters.includes(field))q.options[field]=el.value;
+  else if(field==='points')q.points=el.value===''?null:Number(el.value);
+  else if(['question','correct_answer','explanation'].includes(field))q[field]=el.value;
+ }
+});
+document.addEventListener('click',e=>{
+ if(!edu254AdminVisible())return;
+ const b=e.target.closest('[data-edu254-open],[data-edu254-close],[data-edu254-update],[data-edu254-publish],[data-edu254-delete]');
+ if(!b)return;
+ if(b.hasAttribute('data-edu254-open'))void edu254OpenEditor(b.dataset.edu254Open);
+ else if(b.hasAttribute('data-edu254-close')&&!edu254Editor.busy){edu254EditorReset();edu254PaintEditor();}
+ else for(const a of ['update','publish','delete'])if(b.hasAttribute('data-edu254-'+a))void edu254Manage(a);
+});
 function edu252ImportSync(){
  const u=verified?.id||null;
  if(adminState.importUser!==u||!adminState.allowed){
-  adminState.importUser=u;adminState.importToken++;adminState.importData=null;adminState.importBusy=false;adminState.importReport=null;adminState.importTitle='';adminState.autoSets=null;adminState.autoSetsFetched=0;adminState.autoSetsFlight=null;
+  adminState.importUser=u;adminState.importToken++;adminState.importData=null;adminState.importBusy=false;adminState.importReport=null;adminState.importTitle='';adminState.importCategory='';edu254EditorReset();
  }
 }
 function adminImportPreview(){
  const d=adminState.importData;if(!d)return '';
  return `<div class="ad-note"><b>${adminSafe(d.subject)} · ${adminSafe(d.category)} · ${adminSafe(d.variant)}</b><br>${d.questions.length} savol · UZ</div>
  <label>Yangi to‘plam nomi<input id="ad-import-title" maxlength="180" value="${adminSafe(adminState.importTitle)}"></label>
+ <label>Test turi<select id="ad-import-category">${edu254CategoryOptions(adminState.importCategory)}</select></label>
  <p class="sm muted">To‘plam saqlangach o‘zbekcha ochiladi. Tayyor RU/EN tarjimalari avtomatik qo‘shiladi.</p>
  <button type="button" class="btn" id="ad-import-save" ${adminState.importBusy?'disabled':''}>💾 ${d.questions.length} savolni saqlash</button>`;
 }
@@ -7232,18 +7428,20 @@ function edu252BindImport(){
   edu252ImportSync();
   if(!edu252AdminImportVisible()||adminState.importBusy)return;
   const t=++adminState.importToken,u=verified.id,f=input.files?.[0];
-  adminState.importData=null;adminState.importTitle='';adminState.importReport=null;
+  adminState.importData=null;adminState.importTitle='';adminState.importCategory='';adminState.importReport=null;
   try{
    if(!f){edu252PaintImport();return;}
    if(!/\.json$/i.test(f.name)||f.size>450000)throw Error('Hajmi 450 KB gacha bo‘lgan .json faylini tanlang.');
    let d;try{d=JSON.parse(await f.text());}catch{throw Error('JSON fayli o‘qilmadi.');}
    if(t!==adminState.importToken||!edu252AdminImportVisible(u))return;
    adminState.importData=adminValidateImport(d);
+   adminState.importCategory=edu254InferImportType(d.category);
    adminState.importTitle=(String(d.category||'Geografiya')+' · '+String(d.variant||'Yangi test')).slice(0,180).trim();
   }catch(e){if(t!==adminState.importToken||!edu252AdminImportVisible(u))return;adminState.importReport={message:e.message};}
   edu252PaintImport();
  };
  const title=document.getElementById('ad-import-title');if(title)title.oninput=()=>{adminState.importTitle=title.value;};
+ const category=document.getElementById('ad-import-category');if(category)category.onchange=()=>{adminState.importCategory=category.value;};
  const save=document.getElementById('ad-import-save');if(save)save.onclick=adminImportSave;
  const refresh=document.getElementById('ad-import-refresh');if(refresh)refresh.onclick=edu252RefreshImportStatus;
 }
@@ -7276,21 +7474,22 @@ async function adminImportSave(){
  const d=adminState.importData,u=verified?.id,t=adminState.importToken;
  if(!edu252AdminImportVisible(u)||adminState.importBusy||!d||!client)return;
  if(eduRuntimeConfig.enablePilot!==true){adminState.importReport={message:'Tarjima importi bu muhitda yoqilmagan. Savollar bazaga yozilmadi.'};edu252PaintImport();return;}
- const title=adminState.importTitle.trim();if(!title){toast('To‘plam nomini kiriting');return;}
+ const title=adminState.importTitle.trim(),category=adminState.importCategory;if(!title){toast('To‘plam nomini kiriting');return;}
+ if(!Object.hasOwn(edu254Labels,category)){toast('Test turini tanlang');return;}
  if(!confirm(d.questions.length+' ta savol saqlansinmi? To‘plam darhol o‘zbekcha ochiladi; tarjimalar fonda tayyorlanadi.'))return;
  adminState.importBusy=true;
  const button=document.getElementById('ad-import-save');if(button)button.disabled=true;
  const input=document.getElementById('ad-import-file');if(input)input.disabled=true;
  try{
-  const {data,error}=await client.rpc('edu_v252_import',{p_title:title,p_payload:d});
+  const {data,error}=await client.rpc('edu_v254_import',{p_title:title,p_payload:d,p_category:category});
   if(t!==adminState.importToken||verified?.id!==u||!adminState.allowed)return;
   if(error)throw error;
-  if(!edu252Uuid(data?.quiz_id)||data.is_published!==true||data.questions!==d.questions.length)throw Error();
-  adminState.importData=null;adminState.importTitle='';adminState.autoSetsFetched=0;adminState.autoSetsFlight=null;
-  adminState.importReport={quiz:data.quiz_id,questions:data.questions,message:data.inserted?'Savollar saqlandi. RU/EN tarjimasi fonda tayyorlanadi.':'Bu fayl avval saqlangan. Yangi tarjima navbati yaratilmagan.'};
+  if(!edu252Uuid(data?.quiz_id)||typeof data.is_published!=='boolean'||data.questions!==d.questions.length)throw Error();
+  adminState.importData=null;adminState.importTitle='';adminState.importCategory='';edu254LoadCatalog(true);
+  adminState.importReport={quiz:data.quiz_id,questions:data.questions,message:data.inserted?'Savollar saqlandi. RU/EN tarjimasi fonda tayyorlanadi.':data.is_published?'Bu fayl avval saqlangan. Yangi tarjima navbati yaratilmagan.':'Bu fayl avval saqlangan va nashrda emas. Uni Test to‘plamlarida boshqaring.'};
   if(input)input.value='';
  }catch(e){
-  if(t===adminState.importToken&&verified?.id===u&&adminState.allowed)adminState.importReport={message:({42501:'Import uchun administrator ruxsati yo‘q.',22023:'JSON ma’lumotlarini server qabul qilmadi.',PGRST202:'V252 import xizmati hali o‘rnatilmagan.','42P01':'V252 import xizmati hali o‘rnatilmagan.'})[e?.code]||'Import tasdiqlanmadi. Shu faylni qayta yuborish savollarni takrorlamaydi.'};
+  if(t===adminState.importToken&&verified?.id===u&&adminState.allowed)adminState.importReport={message:({42501:'Import uchun administrator ruxsati yo‘q.',22023:'JSON ma’lumotlarini server qabul qilmadi.',PGRST202:'Test import xizmati hali o‘rnatilmagan.','42P01':'Test import xizmati hali o‘rnatilmagan.'})[e?.code]||'Import tasdiqlanmadi. Shu faylni qayta yuborish savollarni takrorlamaydi.'};
  }finally{
   if(t===adminState.importToken&&verified?.id===u){adminState.importBusy=false;if(input)input.disabled=false;edu252PaintImport();}
  }
@@ -7345,10 +7544,11 @@ function eduCatalogEditor(file){
 function adminBind(){
  const imageInput=document.getElementById('ad-image');if(imageInput)imageInput.onchange=()=>{if(imageInput.files?.[0])eduCatalogEditor(imageInput.files[0]);};
  const removeImage=document.getElementById('ad-image-remove');if(removeImage)removeImage.onclick=()=>{if(!confirm('Rasmni olib tashlaysizmi? O‘zgarish «Saqlash» bosilganda amalga oshadi.'))return;eduCatalogApproved=null;eduCatalogPending=false;eduCatalogRemove=true;if(imageInput)imageInput.value='';const preview=document.getElementById('ad-image-current');if(preview){preview.innerHTML='';preview.hidden=true;}const info=document.getElementById('ad-image-confirmation');if(info)info.textContent='Rasm olib tashlash uchun tayyor';removeImage.hidden=true;};
- edu252ImportSync();edu252BindImport();edu252LoadCollections();
+ edu252ImportSync();edu252BindImport();edu254PaintAdminList();edu254PaintEditor();
+ if(['dashboard','quizzes'].includes(adminState.tab))edu254LoadCatalog();
 
- app.querySelectorAll('[data-ad-tab]').forEach(b=>b.onclick=()=>{eduSaveScroll();stack.push({page:'admin',tab:adminState.tab,key:eduNavKey()});eduHistoryPush();adminState.tab=b.dataset.adTab;adminState.search='';adminState.showTrash=false;adminState.editing=null;eduCatalogClear();render();if(adminState.tab==='statistics')adminLoadStatistics()});
- app.querySelectorAll('[data-ad-refresh]').forEach(b=>b.onclick=()=>adminState.tab==='statistics'?adminLoadStatistics():(edu252LoadCollections(true),adminLoad()));
+ app.querySelectorAll('[data-ad-tab]').forEach(b=>b.onclick=()=>{eduSaveScroll();stack.push({page:'admin',tab:adminState.tab,key:eduNavKey()});eduHistoryPush();adminState.tab=b.dataset.adTab;adminState.search='';adminState.showTrash=false;adminState.editing=null;edu254EditorReset();eduCatalogClear();render();if(adminState.tab==='statistics')adminLoadStatistics()});
+ app.querySelectorAll('[data-ad-refresh]').forEach(b=>b.onclick=()=>adminState.tab==='statistics'?adminLoadStatistics():(edu254LoadCatalog(true),adminLoad()));
  const search=$('#ad-search');if(search)search.oninput=e=>{adminState.search=e.target.value;const cursor=search.selectionStart;render();$('#ad-search')?.focus();$('#ad-search')?.setSelectionRange(cursor,cursor)};
  const trashToggle=app.querySelector('[data-ad-trash-toggle]');if(trashToggle)trashToggle.onclick=()=>{adminState.showTrash=!adminState.showTrash;adminState.editing=null;render()};
  app.querySelectorAll('[data-ad-trash]').forEach(b=>b.onclick=async()=>{
@@ -10316,64 +10516,44 @@ html body .edu-retry-screen:not(.edu-v62-results) > .edu-retry-paper {
  'use strict';
  const enabled=eduRuntimeConfig.enablePilot===true;
  if(!enabled)return;
- const child="\u003c!doctype html>\n\u003c!-- Isolated certificate screen extracted from index(20261203-083251).html.\n     The original document, production configuration, sign-in and admin code are not included. -->\n\u003chtml lang=\"uz\">\u003chead>\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\">\n\u003ctitle>EduOne | Sandbox\u003c/title>\n\u003cstyle>\n.edu-cert81{min-height:calc(100dvh - 130px);padding:12px 14px 30px!important;background:linear-gradient(150deg,#2869ed 0%,#4057e8 55%,#6b42dc 100%)!important;color:#fff!important;border-radius:0!important}\n.edu-cert81 .edu-cert-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:18px}\n.edu-cert81 .edu-cert-left,.edu-cert81 .edu-cert-right{display:flex;gap:9px;align-items:center}.edu-cert81 .edu-cert-right{justify-content:flex-end}\n.edu-cert81 .edu-cert-tool{width:43px;height:43px;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff60;border-radius:14px;color:#fff;font-size:23px;cursor:pointer}\n.edu-cert81 .edu-cert-tool.saved{color:#ffd05c;background:#ffffff30}.edu-cert81 .edu-cert-clock{background:#ffffff2b;padding:10px 17px;border-radius:14px;font-weight:800;font-size:19px;letter-spacing:.5px;font-variant-numeric:tabular-nums}\n.edu-cert81 .edu-cert-numbers{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:2px 0 16px;margin-bottom:12px}.edu-cert81 .edu-cert-numbers::-webkit-scrollbar{display:none}\n.edu-cert81 .edu-cert-numbers button{flex:0 0 43px;height:43px;border:1px solid #ffffff8a;border-radius:12px;background:#ffffff20;color:#fff;font-weight:800;font-size:16px}.edu-cert81 .edu-cert-numbers button.active{background:#fff;color:#315dd7}.edu-cert81 .edu-cert-numbers button.answered:not(.active){background:#c8f3d8;color:#167a4e;border-color:#b9f2d0}\n.edu-cert81 .edu-cert-question{background:#fff;color:#172341;border-radius:25px;padding:20px 16px;box-shadow:0 14px 36px #101e6429}.edu-cert81 .edu-cert-question h3{font-size:clamp(19px,4.5vw,25px);line-height:1.43;margin:0 0 18px;font-weight:800;overflow-wrap:anywhere}\n.edu-cert81 .edu-cert-choice{display:flex;align-items:center;gap:12px;min-height:62px;border:2px solid #e2e8f2;border-radius:17px;padding:11px 12px;margin:10px 0;cursor:pointer;font-size:17px;line-height:1.45;background:#fff;overflow-wrap:anywhere}\n.edu-cert81 .edu-cert-choice input{position:absolute;opacity:0;width:1px;height:1px}.edu-cert81 .edu-cert-letter{display:grid;place-items:center;flex:0 0 40px;height:40px;background:#eef2fa;color:#315cbb;border-radius:12px;font-weight:800}.edu-cert81 .edu-cert-choice.chosen{background:#eaf1ff;border-color:#356de5}.edu-cert81 .edu-cert-choice.chosen .edu-cert-letter{background:#316de8;color:white}\n.edu-cert81 .edu-cert-choice.correct{background:#e8faef;border-color:#20b56c}.edu-cert81 .edu-cert-choice.correct .edu-cert-letter{background:#18a75b;color:#fff}.edu-cert81 .edu-cert-choice.wrong{background:#fff0f1;border-color:#ee5265}.edu-cert81 .edu-cert-choice.wrong .edu-cert-letter{background:#ee5265;color:#fff}\n.edu-cert81 .edu-cert-help{font-size:12px;opacity:.78;text-align:center;margin-top:14px}.edu-cert81 .edu-cert-result{background:#fff;color:#182442;border-radius:24px;padding:24px 18px;text-align:center}.edu-cert81 .edu-cert-ring{width:140px;height:140px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#21aa6a var(--pct),#e7ebf4 0)}.edu-cert81 .edu-cert-ring>span{width:113px;height:113px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:34px;font-weight:900;color:#315ddc}\n.edu-cert81 .edu-cert-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}.edu-cert81 .edu-cert-stat{background:#f4f6fc;border-radius:15px;padding:13px 5px;font-size:13px}.edu-cert81 .edu-cert-stat b{display:block;font-size:23px}.edu-cert81 .edu-cert-review{text-align:left;border-top:1px solid #e5eaf3;padding:12px 3px}.edu-cert81 .edu-cert-primary{border:0;border-radius:16px;background:linear-gradient(105deg,#2669ed,#6c42ed);color:#fff;padding:15px 20px;font-weight:800;width:100%;margin-top:12px}.edu-cert81 .edu-cert-secondary{border:1px solid #dbe2f0;border-radius:16px;background:#fff;color:#29457c;padding:14px 20px;font-weight:700;width:100%;margin-top:10px}\nbody:has(.edu-cert81) .bottom-nav,body:has(.edu-cert81) .nav-bottom{display:none!important}\n@media(max-width:380px){.edu-cert81{padding:8px 10px 22px!important}.edu-cert81 .edu-cert-choice{font-size:15px}.edu-cert81 .edu-cert-question h3{font-size:19px}}\n\n*{box-sizing:border-box}body{margin:0;color:#172341;background:#4057e8;font-family:system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}button{font:inherit}button:not(:disabled){cursor:pointer}button:focus-visible,label:focus-within{outline:3px solid #ffcf5d;outline-offset:2px}\n.pilot-shell{width:min(100%,640px);margin:auto} .pilot-head{padding:12px 14px;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.pilot-brand{font-size:1.16rem;font-weight:850;color:#152447}.pilot-brand small{font-size:.72rem;margin-inline-start:.4em;color:#35547c}.pilot-lang{display:flex;gap:4px}.pilot-lang button{border:1px solid #d6dded;border-radius:9px;background:white;padding:8px 9px;color:#253b6c;font-size:.875rem;font-weight:700}.pilot-lang button[aria-pressed=true]{background:#3058cf;color:#fff;border-color:#3058cf}\n.edu-cert81 { min-height:calc(100dvh - 57px); }.edu-cert81 .edu-cert-toolbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.edu-cert81 .edu-cert-tool{padding:0}.edu-cert81 .edu-cert-tool:disabled{opacity:.55}.edu-cert81 .edu-cert-numbers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;overflow:visible}.edu-cert81 .edu-cert-numbers button{height:39px;width:100%;min-width:0;padding:0}.edu-cert81 .edu-cert-question,.edu-cert81 .edu-cert-result,.edu-cert81 .edu-cert-choice{min-width:0;max-width:100%}.edu-cert81 .edu-cert-choice [data-edu-question-content]{min-width:0;overflow-wrap:anywhere}.edu-cert81 .edu-cert-choice input{margin:0}.edu-cert81 .edu-cert-question h3{color:#172341}.edu-cert81 .edu-cert-choice{color:#172341}\n.pilot-qno{color:#385bc8}.pilot-fallback{border-left:3px solid #b87516;padding:.55rem .7rem;margin-top:1rem;background:#fff8e7;font-size:.9rem;color:#664413;overflow-wrap:anywhere}\n.pilot-points{font-weight:800;color:#273c9e;margin:.6em 0}.pilot-detail{font-size:.9rem}.pilot-status:empty{display:none}.pilot-status{padding:8px 14px;background:#ffecda;color:#743f1f;margin:0;font-size:.9rem}\n@media(max-width:410px){.edu-cert81 .edu-cert-numbers{grid-template-columns:repeat(5,minmax(0,1fr))}.edu-cert81 .edu-cert-choice{gap:9px}.edu-cert81 .edu-cert-clock{padding:8px 13px}.edu-cert81 .edu-cert-letter{flex-basis:34px;height:34px}}\n\u003c/style>\n\u003c/head>\u003cbody>\u003cdiv class=\"pilot-shell\">\n\u003cheader class=\"pilot-head\">\u003cspan class=\"pilot-brand\">EduOne\u003csmall>RU / EN\u003c/small>\u003c/span>\u003cnav class=\"pilot-lang\" aria-label=\"Til / \u042f\u0437\u044b\u043a / Language\">\n\u003cbutton type=\"button\" data-pilot-lang=\"uz\" lang=\"uz\" aria-label=\"O\u2018zbekcha\" aria-pressed=\"true\">UZ\u003c/button>\n\u003cbutton type=\"button\" data-pilot-lang=\"ru\" lang=\"ru\" aria-label=\"\u0420\u0443\u0441\u0441\u043a\u0438\u0439\" aria-pressed=\"false\">RU\u003c/button>\n\u003cbutton type=\"button\" data-pilot-lang=\"en\" lang=\"en\" aria-label=\"English\" aria-pressed=\"false\">EN\u003c/button>\n\u003c/nav>\u003c/header>\u003cp class=\"pilot-status\" id=\"pilot-status\" role=\"status\">\u003c/p>\u003cmain id=\"pilot-app\">\u003c/main>\u003c/div>\n\u003cscript>\n'use strict';\nconst ticket='__PILOT_TICKET__';\nconst release='__PILOT_ID__', prefix='eduone:pilot:'+release+':__PILOT_USER__:';\nconst langs=['uz','ru','en'], letters=['A','B','C','D'];\nconst esc=s=>String(s??'').replace(/[&\u003c>\"']/g,c=>({'&':'&amp;','\u003c':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst load=(k,f)=>{try{return JSON.parse(localStorage.getItem(prefix+k)??'null')??f;}catch{return f;}};\nconst save=(k,value)=>{try{localStorage.setItem(prefix+k,JSON.stringify(value));}catch{}};\nconst storedLang='__PILOT_LANG__';\nconst S={lang:langs.includes(storedLang)?storedLang:'uz'};\nconst eduQuizState={id:release,questions:[],answers:{},busy:false,finished:null,error:'',current:0};\nconst eduSettingsRead=()=>({fontSize:'normal',fontStyle:'normal',showCorrect:false});\nconst eduQuizOptionOrder=()=>letters;\nlet certStarted=0,elapsed=0,certSaved=new Set((x=>Array.isArray(x)?x:[])(load('saved',[]))),fixture=[],status='',swipe;\nconst validTexts=a=>Array.isArray(a)&&a.length===5&&a.every(v=>typeof v==='string'&&v.trim()&&Array.from(v).length\u003c=900);\nconst pointsText=v=>new Intl.NumberFormat(S.lang,{maximumFractionDigits:2}).format(v);\nconst byLocale=(q,l)=>l!=='uz'&&validTexts(q.approved?.[l])?{locale:l,parts:q.approved[l]}:{locale:'uz',parts:q.source};\nfunction pilotFallback(q){return q.locale===S.lang?'':`\u003cp class=\"pilot-fallback\" lang=\"${S.lang}\" role=\"status\">${trans(\"Bu savol tarjimasi hali tasdiqlanmagan. Savol va barcha variantlar o\u2018zbekcha ko\u2018rsatilmoqda.\",\"\u041f\u0435\u0440\u0435\u0432\u043e\u0434 \u0435\u0449\u0451 \u043d\u0435 \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d. \u0412\u043e\u043f\u0440\u043e\u0441 \u0438 \u0432\u0441\u0435 \u0432\u0430\u0440\u0438\u0430\u043d\u0442\u044b \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u044b \u043d\u0430 \u0443\u0437\u0431\u0435\u043a\u0441\u043a\u043e\u043c.\",\"This translation has not been approved. The question and all choices are shown in Uzbek.\")}\u003c/p>`;}\nfunction mapRows(){\n eduQuizState.questions=fixture.map(q=>{const {locale,parts}=byLocale(q,S.lang);return {id:q.id,locale,question:parts[0],option_a:parts[1],option_b:parts[2],option_c:parts[3],option_d:parts[4]};});\n}\nfunction render(){\n document.documentElement.lang=S.lang;\n for(const b of document.querySelectorAll('[data-pilot-lang]'))b.setAttribute('aria-pressed',String(b.dataset.pilotLang===S.lang));\n if(eduQuizState.error)eduQuizState.error=trans(\"Sinov savollarini yuklab bo\u2018lmadi. Internetni tekshirib, qayta urining.\",\"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0432\u043e\u043f\u0440\u043e\u0441\u044b \u043f\u0438\u043b\u043e\u0442\u043d\u043e\u0433\u043e \u0442\u0435\u0441\u0442\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442 \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435.\",\"Could not load the pilot questions. Check your connection and try again.\");\n document.getElementById('pilot-status').textContent=status==='grade_error'?trans('Natija olinmadi. Javoblar saqlangan; qayta urining.','\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442. \u041e\u0442\u0432\u0435\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b; \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435.','Could not score the test. Your answers are saved; try again.'):'';\n document.getElementById('pilot-app').innerHTML=examView({id:release,title:trans('Geografiya: tajriba testi','\u0413\u0435\u043e\u0433\u0440\u0430\u0444\u0438\u044f: \u043f\u0440\u043e\u0431\u043d\u044b\u0439 \u0442\u0435\u0441\u0442','Geography: practice test')});\n}\nfunction validateBody(data){\n const qs=data?.questions;\n if(data?.release!==release||!Array.isArray(qs)||(!qs.length||qs.length>150)||!qs.every((q,i)=>q?.number===i+1&&/^[a-f0-9-]{36}$/.test(q.id)&&validTexts(q.source)&&Number.isFinite(q.points)&&q.points>=0)||new Set(qs.map(q=>q.id)).size!==qs.length)throw Error('invalid_fixture');\n return qs;\n}\nasync function request(opts={}){\n const id=crypto.randomUUID();\n return new Promise((resolve,reject)=>{\n  const listener=e=>{\n   if(e.source!==parent||e.data?.kind!=='edu-pilot-result'||e.data.ticket!==ticket||e.data.id!==id)return;\n   clearTimeout(timer);window.removeEventListener('message',listener);\n   if(e.data.ok)resolve(e.data.value);else reject(Error('pilot_request_failed'));\n  };\n  const timer=setTimeout(()=>{window.removeEventListener('message',listener);reject(Error('pilot_timeout'));},16000);\n  window.addEventListener('message',listener);\n  parent.postMessage({kind:'edu-pilot-rpc',ticket,id,method:opts.method==='POST'?'grade':'read',answers:opts.body?JSON.parse(opts.body).answers:undefined},'*');\n });\n}\nfunction retain(){\n save('attempt',{answers:eduQuizState.answers,current:eduQuizState.current,startedAt:certStarted});\n}\nasync function start(){\n if(eduQuizState.busy)return;\n status='';eduQuizState.finished=null;eduQuizState.error='';eduQuizState.busy=true;render();\n try{\n   fixture=validateBody(await request());\n   const attempt=load('attempt',{});\n   eduQuizState.answers=Object.fromEntries(fixture.filter(q=>letters.includes(attempt.answers?.[q.id])).map(q=>[q.id,attempt.answers[q.id]]));\n   eduQuizState.current=Number.isInteger(attempt.current)?Math.max(0,Math.min(fixture.length-1,attempt.current)):0;\n   const now=Date.now();certStarted=Number.isSafeInteger(attempt.startedAt)&&attempt.startedAt>0&&attempt.startedAt\u003c=now?attempt.startedAt:now;\n   elapsed=0;mapRows();retain();\n }catch{fixture=[];eduQuizState.questions=[];eduQuizState.error='load_error';}\n finally{eduQuizState.busy=false;render();}\n}\nfunction jump(n){if(!fixture.length||eduQuizState.busy||eduQuizState.finished||!Number.isInteger(n)||n\u003c0||n>=fixture.length)return;eduQuizState.current=n;retain();render();}\nasync function finish(){\n if(!fixture.length||eduQuizState.busy||eduQuizState.finished)return;\n if(!window.confirm(trans('Testni yakunlaysizmi?','\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044c \u0442\u0435\u0441\u0442?','Finish the test?')))return;\n eduQuizState.busy=true;status='';render();\n try{\n   const r=await request({method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({release,answers:eduQuizState.answers})});\n   if(r?.release!==release||r.total_questions!==fixture.length||!Array.isArray(r.details)||r.details.length!==fixture.length||![r.correct_count,r.wrong_count,r.unanswered_count,r.points,r.max_points].every(Number.isFinite)||r.correct_count+r.wrong_count+r.unanswered_count!==fixture.length)throw Error('invalid_grade');\n   eduQuizState.finished=r;elapsed=Date.now()-certStarted;save('attempt',{});save('last-result',r);\n }catch{status='grade_error';}\n finally{eduQuizState.busy=false;render();}\n}\nfunction backToStart(){fixture=[];eduQuizState.questions=[];eduQuizState.answers={};eduQuizState.current=0;eduQuizState.finished=null;eduQuizState.error='';certStarted=0;elapsed=0;status='';render();}\nfunction boot(){\n document.addEventListener('click',e=>{\n  const btn=e.target.closest('button');if(!btn)return;\n  if(btn.dataset.pilotLang){const l=btn.dataset.pilotLang;if(l!==S.lang&&langs.includes(l)){S.lang=l;save('language',l);mapRows();render();parent.postMessage({kind:'edu-pilot-lang',ticket,lang:l},'*');}return;}\n  if(btn.id==='edu-quiz-load'||btn.id==='edu-quiz-retry'){void start();return;}\n  if(btn.id==='edu-quiz-finish'){void finish();return;}\n  if(btn.dataset.go==='edu-test-list'){backToStart();return;}\n  if(btn.hasAttribute('data-edu-jump')){jump(Number(btn.dataset.eduJump));return;}\n  if(btn.hasAttribute('data-cert-bookmark')&&!eduQuizState.busy){const q=fixture[eduQuizState.current];if(!q)return; if(certSaved.has(q.id))certSaved.delete(q.id);else certSaved.add(q.id);save('saved',[...certSaved]);btn.setAttribute('aria-pressed',String(certSaved.has(q.id)));render();document.querySelector('[data-cert-bookmark]')?.focus();}\n });\n document.addEventListener('change',e=>{\n  const input=e.target;const q=fixture[eduQuizState.current];\n  if(!q||eduQuizState.busy||eduQuizState.finished||!input.matches('[data-edu-answer]')||input.dataset.eduAnswer!==q.id||!letters.includes(input.value))return;\n  eduQuizState.answers[q.id]=input.value;retain();document.querySelectorAll('.edu-cert-choice').forEach(x=>x.classList.toggle('chosen',x.contains(input)));document.querySelector('.edu-cert-numbers .active')?.classList.add('answered');\n });\n document.addEventListener('touchstart',e=>{const t=e.touches[0];swipe=t&&e.target.closest('.edu-cert-question')?[t.clientX,t.clientY]:null;},{passive:true});\n document.addEventListener('touchend',e=>{const t=e.changedTouches[0],s=swipe;swipe=null;if(!t||!s)return;const x=t.clientX-s[0],y=t.clientY-s[1];if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.4)jump(eduQuizState.current+(x\u003c0?1:-1));},{passive:true});\n setInterval(()=>{const el=document.getElementById('edu-cert-clock');if(el)el.textContent='\u23f1 '+timeText();},1000);\n render();\n}\n\nfunction timeText(){if(!certStarted)return '00:00';const secs=Math.max(0,Math.floor((elapsed||Date.now()-certStarted)/1000));return `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`}\nfunction trans(uz,ru,en,kaa){return S.lang==='ru'?ru:S.lang==='en'?en:S.lang==='kaa'||S.lang==='kk'?kaa||uz:uz}\nfunction resultView(r){const total=Number(r.total_questions)||eduQuizState.questions.length||1,correct=Number(r.correct_count)||0,wrong=total-correct,pct=Math.round(100*correct/total);return `\u003csection class=\"edu-cert-result\">\u003ch2>${trans('Test natijalari','\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0442\u0435\u0441\u0442\u0430','Test results','Test n\u00e1tiyjeleri')}\u003c/h2>\u003cdiv class=\"edu-cert-ring\" style=\"--pct:${pct}%\">\u003cspan>${pct}%\u003c/span>\u003c/div>\u003ch3>${pct>=80?trans('Tabriklaymiz!','\u041f\u043e\u0437\u0434\u0440\u0430\u0432\u043b\u044f\u0435\u043c!','Congratulations!','Qutl\u0131qlaym\u0131z!'):trans('Mashqni davom ettiring','\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u043e\u0432\u0430\u0442\u044c\u0441\u044f','Keep practicing','Sh\u0131n\u0131\u01f5\u0131wd\u0131 dawam eti\u0144')}\u003c/h3>\u003cdiv class=\"edu-cert-stats\">\u003cdiv class=\"edu-cert-stat\">\u003cb style=\"color:#16a05b\">${correct}\u003c/b>${trans('To\u2018g\u2018ri','\u0412\u0435\u0440\u043d\u043e','Correct','Dur\u0131s')}\u003c/div>\u003cdiv class=\"edu-cert-stat\">\u003cb style=\"color:#e44d61\">${wrong}\u003c/b>${trans('Xato / bo\u2018sh','\u041d\u0435\u0432\u0435\u0440\u043d\u043e / \u043f\u0440\u043e\u043f\u0443\u0441\u043a','Wrong / skipped','Q\u00e1te / bos')}\u003c/div>\u003cdiv class=\"edu-cert-stat\">\u003cb>${total}\u003c/b>${trans('Jami','\u0412\u0441\u0435\u0433\u043e','Total','J\u00e1mi')}\u003c/div>\u003c/div>\u003cp class=\"pilot-points\" aria-label=\"${trans(\"Ball\",\"\u0411\u0430\u043b\u043b\u044b\",\"Points\")}\">${pointsText(r.points)} / ${pointsText(r.max_points)} ${trans(\"ball\",\"\u0431\u0430\u043b\u043b\u043e\u0432\",\"points\")}\u003c/p>\u003cp class=\"pilot-detail\">${trans(\"Xato\",\"\u041d\u0435\u0432\u0435\u0440\u043d\u043e\",\"Incorrect\")}: ${r.wrong_count} \u00b7 ${trans(\"Javobsiz\",\"\u0411\u0435\u0437 \u043e\u0442\u0432\u0435\u0442\u0430\",\"Unanswered\")}: ${r.unanswered_count}\u003c/p>\u003cp>\u23f1 ${timeText()}\u003c/p>\u003cdiv style=\"max-height:38vh;overflow:auto\">${(r.details||[]).map(d=>`\u003cdiv class=\"edu-cert-review\">\u003cb>${d.number}.\u003c/b> ${trans('Sizning javobingiz','\u0412\u0430\u0448 \u043e\u0442\u0432\u0435\u0442','Your answer','Sizdi\u0144 juwab\u0131\u0144\u0131z')}: ${esc(d.selected||'\u2014')} \u00b7 ${trans('To\u2018g\u2018ri javob','\u041f\u0440\u0430\u0432\u0438\u043b\u044c\u043d\u044b\u0439 \u043e\u0442\u0432\u0435\u0442','Correct answer','Dur\u0131s juwap')}: \u003cb style=\"color:#139b59\">${esc(d.correct||'\u2014')}\u003c/b> ${d.is_correct?'\u2713':'\u2715'}\u003c/div>`).join('')}\u003c/div>\u003cbutton class=\"edu-cert-primary\" id=\"edu-quiz-retry\">${trans('Qayta ishlash','\u041f\u0440\u043e\u0439\u0442\u0438 \u0437\u0430\u043d\u043e\u0432\u043e','Try again','Qayta islew')}\u003c/button>\u003cbutton class=\"edu-cert-secondary\" data-go=\"edu-test-list\">${trans('Yakunlash','\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044c','Finish','Juwmaqlaw')}\u003c/button>\u003c/section>`}\nfunction examView(x){\n if(eduQuizState.id!==x.id){eduQuizState.id=x.id;eduQuizState.questions=[];eduQuizState.answers={};eduQuizState.finished=null;eduQuizState.error='';eduQuizState.current=0;certStarted=0;getSaved()}\n if(eduQuizState.finished)return `\u003cdiv class=\"scr nonav fade edu-cert81\">${resultView(eduQuizState.finished)}\u003c/div>`;\n if(eduQuizState.error)return `\u003cdiv class=\"scr nonav fade edu-cert81\">\u003cdiv class=\"edu-cert-question\">\u003cp>${esc(eduQuizState.error)}\u003c/p>\u003cbutton class=\"edu-cert-primary\" id=\"edu-quiz-load\">${trans('Qayta urinish','\u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c','Retry','Qayta ur\u0131n\u0131w')}\u003c/button>\u003c/div>\u003c/div>`;\n if(!eduQuizState.questions.length)return `\u003cdiv class=\"scr nonav fade edu-cert81\">\u003cdiv class=\"edu-cert-question\">\u003ch3>${esc(x.title||'Milliy sertifikat')}\u003c/h3>\u003cp aria-live=\"polite\">${eduQuizState.busy?trans(\"Yuklanmoqda\u2026\",\"\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430\u2026\",\"Loading\u2026\"):trans('Savollar bazadan yuklanadi.','\u0412\u043e\u043f\u0440\u043e\u0441\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u044e\u0442\u0441\u044f \u0438\u0437 \u0431\u0430\u0437\u044b.','Questions are loaded from the database.','Sorawlar bazadan j\u00faklenedi.')}\u003c/p>\u003cbutton class=\"edu-cert-primary\" id=\"edu-quiz-load\" ${eduQuizState.busy?'disabled':''}>${trans('Testni boshlash','\u041d\u0430\u0447\u0430\u0442\u044c \u0442\u0435\u0441\u0442','Start test','Testti baslaw')}\u003c/button>\u003c/div>\u003c/div>`;\n if(!certStarted)certStarted=Date.now();\n const qs=eduQuizState.questions,i=Math.max(0,Math.min(eduQuizState.current,qs.length-1)),q=qs[i],chosen=eduQuizState.answers[q.id],settings=eduSettingsRead();\n // Answer keys are not exposed by the question RPC; grading remains server-authoritative.\n const knownCorrect=q.correct_answer||q.correct_option||q.correct||null;\n const reveal=!!settings.showCorrect&&!!knownCorrect&&!!chosen;\n const right=reveal?String(knownCorrect).toUpperCase():'';\n return `\u003cdiv class=\"scr nonav fade edu-cert81\">\u003cdiv class=\"edu-cert-toolbar\">\u003cdiv class=\"edu-cert-left\">\u003cbutton class=\"edu-cert-tool ${certSaved.has(String(q.id))?'saved':''}\" data-cert-bookmark title=\"${trans('Savolni saqlash','\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432\u043e\u043f\u0440\u043e\u0441','Save question','Sorawd\u0131 saqlaw')}\" aria-label=\"${trans('Savolni saqlash','\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432\u043e\u043f\u0440\u043e\u0441','Bookmark question')}\" aria-pressed=\"${certSaved.has(String(q.id))}\" >${certSaved.has(String(q.id))?'\u003csvg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"#ffcc58\" stroke=\"#ffcc58\" stroke-width=\"2\">\u003cpath d=\"M6 3h12v18l-6-4-6 4z\"/>\u003c/svg>':'\u003csvg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M6 3h12v18l-6-4-6 4z\"/>\u003c/svg>'}\u003c/button>\u003c/div>\u003cdiv class=\"edu-cert-clock\" id=\"edu-cert-clock\">\u23f1 ${timeText()}\u003c/div>\u003cdiv class=\"edu-cert-right\">\u003cbutton class=\"edu-cert-tool\" id=\"edu-quiz-finish\" ${eduQuizState.busy?'disabled':''} aria-label=\"${trans('Testni yakunlash','\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044c \u0442\u0435\u0441\u0442','Finish test')}\">\u2691\u003c/button>\u003c/div>\u003c/div>\u003cdiv class=\"edu-cert-numbers\">${qs.map((v,j)=>`\u003cbutton type=\"button\" data-edu-jump=\"${j}\" class=\"${j===i?'active':''} ${eduQuizState.answers[v.id]?'answered':''}\">${j+1}\u003c/button>`).join('')}\u003c/div>\u003cdiv class=\"edu-cert-question edu-v69-font-${settings.fontSize} edu-v69-style-${settings.fontStyle}\" lang=\"${q.locale}\" data-pilot-locale=\"${q.locale}\">\u003ch3 class=\"edu-translatable-content\" data-edu-question-content>\u003cspan class=\"pilot-qno\">${i+1}.\u003c/span> \u003cspan data-pilot-question>${esc(q.question)}\u003c/span>\u003c/h3>${eduQuizOptionOrder(q).map(k=>`\u003clabel class=\"edu-cert-choice ${chosen===k?'chosen':''} ${reveal&&right===k?'correct':''} ${reveal&&chosen===k&&chosen!==right?'wrong':''}\">\u003cinput type=\"radio\" data-edu-answer=\"${esc(q.id)}\" name=\"edu-cert-${i}\" value=\"${k}\" ${chosen===k?'checked':''}>\u003cspan class=\"edu-cert-letter\">${k}\u003c/span>\u003cspan class=\"edu-translatable-content\" data-edu-question-content>${esc(q['option_'+k.toLowerCase()]||'')}\u003c/span>\u003c/label>`).join('')}${pilotFallback(q)}\u003c/div>\u003cdiv class=\"edu-cert-help\">${trans('Savollarni almashtirish uchun yuqoridagi raqamlarni bosing yoki yon tomonga suring.','\u0414\u043b\u044f \u043f\u0435\u0440\u0435\u0445\u043e\u0434\u0430 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u043d\u043e\u043c\u0435\u0440\u0430 \u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432 \u0438\u043b\u0438 \u0441\u0432\u0430\u0439\u043f.','Tap a question number or swipe to navigate.','Soraw nomerin bas\u0131\u0144 yamasa j\u0131l\u0131st\u0131r\u0131\u0144.')}\u003c/div>\u003c/div>`;\n}\n\nboot();\n\u003c/script>\u003c/body>\u003c/html>\n";
+ const child="\u003c!doctype html>\n\u003c!-- Isolated certificate screen extracted from index(20261203-083251).html.\n     The original document, production configuration, sign-in and admin code are not included. -->\n\u003chtml lang=\"uz\">\u003chead>\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\">\n\u003ctitle>EduOne | Sandbox\u003c/title>\n\u003cstyle>\n.edu-cert81{min-height:calc(100dvh - 130px);padding:12px 14px 30px!important;background:linear-gradient(150deg,#2869ed 0%,#4057e8 55%,#6b42dc 100%)!important;color:#fff!important;border-radius:0!important}\n.edu-cert81 .edu-cert-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:18px}\n.edu-cert81 .edu-cert-left,.edu-cert81 .edu-cert-right{display:flex;gap:9px;align-items:center}.edu-cert81 .edu-cert-right{justify-content:flex-end}\n.edu-cert81 .edu-cert-tool{width:43px;height:43px;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff60;border-radius:14px;color:#fff;font-size:23px;cursor:pointer}\n.edu-cert81 .edu-cert-tool.saved{color:#ffd05c;background:#ffffff30}.edu-cert81 .edu-cert-clock{background:#ffffff2b;padding:10px 17px;border-radius:14px;font-weight:800;font-size:19px;letter-spacing:.5px;font-variant-numeric:tabular-nums}\n.edu-cert81 .edu-cert-numbers{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:2px 0 16px;margin-bottom:12px}.edu-cert81 .edu-cert-numbers::-webkit-scrollbar{display:none}\n.edu-cert81 .edu-cert-numbers button{flex:0 0 43px;height:43px;border:1px solid #ffffff8a;border-radius:12px;background:#ffffff20;color:#fff;font-weight:800;font-size:16px}.edu-cert81 .edu-cert-numbers button.active{background:#fff;color:#315dd7}.edu-cert81 .edu-cert-numbers button.answered:not(.active){background:#c8f3d8;color:#167a4e;border-color:#b9f2d0}\n.edu-cert81 .edu-cert-question{background:#fff;color:#172341;border-radius:25px;padding:20px 16px;box-shadow:0 14px 36px #101e6429}.edu-cert81 .edu-cert-question h3{font-size:clamp(19px,4.5vw,25px);line-height:1.43;margin:0 0 18px;font-weight:800;overflow-wrap:anywhere}\n.edu-cert81 .edu-cert-choice{display:flex;align-items:center;gap:12px;min-height:62px;border:2px solid #e2e8f2;border-radius:17px;padding:11px 12px;margin:10px 0;cursor:pointer;font-size:17px;line-height:1.45;background:#fff;overflow-wrap:anywhere}\n.edu-cert81 .edu-cert-choice input{position:absolute;opacity:0;width:1px;height:1px}.edu-cert81 .edu-cert-letter{display:grid;place-items:center;flex:0 0 40px;height:40px;background:#eef2fa;color:#315cbb;border-radius:12px;font-weight:800}.edu-cert81 .edu-cert-choice.chosen{background:#eaf1ff;border-color:#356de5}.edu-cert81 .edu-cert-choice.chosen .edu-cert-letter{background:#316de8;color:white}\n.edu-cert81 .edu-cert-choice.correct{background:#e8faef;border-color:#20b56c}.edu-cert81 .edu-cert-choice.correct .edu-cert-letter{background:#18a75b;color:#fff}.edu-cert81 .edu-cert-choice.wrong{background:#fff0f1;border-color:#ee5265}.edu-cert81 .edu-cert-choice.wrong .edu-cert-letter{background:#ee5265;color:#fff}\n.edu-cert81 .edu-cert-help{font-size:12px;opacity:.78;text-align:center;margin-top:14px}.edu-cert81 .edu-cert-result{background:#fff;color:#182442;border-radius:24px;padding:24px 18px;text-align:center}.edu-cert81 .edu-cert-ring{width:140px;height:140px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#21aa6a var(--pct),#e7ebf4 0)}.edu-cert81 .edu-cert-ring>span{width:113px;height:113px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:34px;font-weight:900;color:#315ddc}\n.edu-cert81 .edu-cert-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}.edu-cert81 .edu-cert-stat{background:#f4f6fc;border-radius:15px;padding:13px 5px;font-size:13px}.edu-cert81 .edu-cert-stat b{display:block;font-size:23px}.edu-cert81 .edu-cert-review{text-align:left;border-top:1px solid #e5eaf3;padding:12px 3px}.edu-cert81 .edu-cert-primary{border:0;border-radius:16px;background:linear-gradient(105deg,#2669ed,#6c42ed);color:#fff;padding:15px 20px;font-weight:800;width:100%;margin-top:12px}.edu-cert81 .edu-cert-secondary{border:1px solid #dbe2f0;border-radius:16px;background:#fff;color:#29457c;padding:14px 20px;font-weight:700;width:100%;margin-top:10px}\nbody:has(.edu-cert81) .bottom-nav,body:has(.edu-cert81) .nav-bottom{display:none!important}\n@media(max-width:380px){.edu-cert81{padding:8px 10px 22px!important}.edu-cert81 .edu-cert-choice{font-size:15px}.edu-cert81 .edu-cert-question h3{font-size:19px}}\n\n*{box-sizing:border-box}body{margin:0;color:#172341;background:#4057e8;font-family:system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}button{font:inherit}button:not(:disabled){cursor:pointer}button:focus-visible,label:focus-within{outline:3px solid #ffcf5d;outline-offset:2px}\n.pilot-shell{width:min(100%,640px);margin:auto} .pilot-head{padding:12px 14px;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.pilot-brand{font-size:1.16rem;font-weight:850;color:#152447}.pilot-brand small{font-size:.72rem;margin-inline-start:.4em;color:#35547c}.pilot-lang{display:flex;gap:4px}.pilot-lang button{border:1px solid #d6dded;border-radius:9px;background:white;padding:8px 9px;color:#253b6c;font-size:.875rem;font-weight:700}.pilot-lang button[aria-pressed=true]{background:#3058cf;color:#fff;border-color:#3058cf}\n.edu-cert81 { min-height:calc(100dvh - 57px); }.edu-cert81 .edu-cert-toolbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.edu-cert81 .edu-cert-tool{padding:0}.edu-cert81 .edu-cert-tool:disabled{opacity:.55}.edu-cert81 .edu-cert-numbers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;overflow:visible}.edu-cert81 .edu-cert-numbers button{height:39px;width:100%;min-width:0;padding:0}.edu-cert81 .edu-cert-question,.edu-cert81 .edu-cert-result,.edu-cert81 .edu-cert-choice{min-width:0;max-width:100%}.edu-cert81 .edu-cert-choice [data-edu-question-content]{min-width:0;overflow-wrap:anywhere}.edu-cert81 .edu-cert-choice input{margin:0}.edu-cert81 .edu-cert-question h3{color:#172341}.edu-cert81 .edu-cert-choice{color:#172341}\n.pilot-qno{color:#385bc8}.pilot-fallback{border-left:3px solid #b87516;padding:.55rem .7rem;margin-top:1rem;background:#fff8e7;font-size:.9rem;color:#664413;overflow-wrap:anywhere}\n.pilot-points{font-weight:800;color:#273c9e;margin:.6em 0}.pilot-detail{font-size:.9rem}.pilot-status:empty{display:none}.pilot-status{padding:8px 14px;background:#ffecda;color:#743f1f;margin:0;font-size:.9rem}\n@media(max-width:410px){.edu-cert81 .edu-cert-numbers{grid-template-columns:repeat(5,minmax(0,1fr))}.edu-cert81 .edu-cert-choice{gap:9px}.edu-cert81 .edu-cert-clock{padding:8px 13px}.edu-cert81 .edu-cert-letter{flex-basis:34px;height:34px}}\n\u003c/style>\n\u003c/head>\u003cbody>\u003cdiv class=\"pilot-shell\">\n\u003cheader class=\"pilot-head\">\u003cspan class=\"pilot-brand\">EduOne\u003csmall>RU / EN\u003c/small>\u003c/span>\u003cnav class=\"pilot-lang\" aria-label=\"Til / Язык / Language\">\n\u003cbutton type=\"button\" data-pilot-lang=\"uz\" lang=\"uz\" aria-label=\"O‘zbekcha\" aria-pressed=\"true\">UZ\u003c/button>\n\u003cbutton type=\"button\" data-pilot-lang=\"ru\" lang=\"ru\" aria-label=\"Русский\" aria-pressed=\"false\">RU\u003c/button>\n\u003cbutton type=\"button\" data-pilot-lang=\"en\" lang=\"en\" aria-label=\"English\" aria-pressed=\"false\">EN\u003c/button>\n\u003c/nav>\u003c/header>\u003cp class=\"pilot-status\" id=\"pilot-status\" role=\"status\">\u003c/p>\u003cmain id=\"pilot-app\">\u003c/main>\u003c/div>\n\u003cscript>\n'use strict';\nconst ticket='__PILOT_TICKET__';\nconst release='__PILOT_ID__', prefix='eduone:pilot:'+release+':__PILOT_USER__:';\nconst langs=['uz','ru','en'], letters=['A','B','C','D'];\nconst esc=s=>String(s??'').replace(/[&\u003c>\"']/g,c=>({'&':'&amp;','\u003c':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst load=(k,f)=>{try{return JSON.parse(localStorage.getItem(prefix+k)??'null')??f;}catch{return f;}};\nconst save=(k,value)=>{try{localStorage.setItem(prefix+k,JSON.stringify(value));}catch{}};\nconst storedLang='__PILOT_LANG__';\nconst S={lang:langs.includes(storedLang)?storedLang:'uz'};\nconst eduQuizState={id:release,questions:[],answers:{},busy:false,finished:null,error:'',current:0};\nconst eduSettingsRead=()=>({fontSize:'normal',fontStyle:'normal',showCorrect:false});\nconst eduQuizOptionOrder=()=>letters;\nlet certStarted=0,elapsed=0,certSaved=new Set((x=>Array.isArray(x)?x:[])(load('saved',[]))),fixture=[],status='',swipe,revision='';\nconst validTexts=a=>Array.isArray(a)&&a.length===5&&a.every(v=>typeof v==='string'&&v.trim()&&Array.from(v).length\u003c=900);\nconst pointsText=v=>new Intl.NumberFormat(S.lang,{maximumFractionDigits:2}).format(v);\nconst byLocale=(q,l)=>l!=='uz'&&validTexts(q.approved?.[l])?{locale:l,parts:q.approved[l]}:{locale:'uz',parts:q.source};\nfunction pilotFallback(q){return q.locale===S.lang?'':`\u003cp class=\"pilot-fallback\" lang=\"${S.lang}\" role=\"status\">${trans(\"Bu savol tarjimasi hali tayyor emas. Savol va barcha variantlar o‘zbekcha ko‘rsatilmoqda.\",\"Перевод пока не готов. Вопрос и все варианты показаны на узбекском.\",\"Translation is not available yet. The question and all choices are shown in Uzbek.\")}\u003c/p>`;}\nfunction mapRows(){\n eduQuizState.questions=fixture.map(q=>{const {locale,parts}=byLocale(q,S.lang);return {id:q.id,locale,question:parts[0],option_a:parts[1],option_b:parts[2],option_c:parts[3],option_d:parts[4]};});\n}\nfunction render(){\n document.documentElement.lang=S.lang;\n for(const b of document.querySelectorAll('[data-pilot-lang]'))b.setAttribute('aria-pressed',String(b.dataset.pilotLang===S.lang));\n if(eduQuizState.error)eduQuizState.error=trans(\"Savollarni yuklab bo‘lmadi. Internetni tekshirib, qayta urining.\",\"Не удалось загрузить вопросы. Проверьте интернет и повторите.\",\"Could not load the questions. Check your connection and try again.\");\n document.getElementById('pilot-status').textContent=status==='stale_revision'?trans('Test o‘zgargan yoki nashrdan olingan. Uni yangidan oching.','Тест изменён или снят с публикации. Откройте его заново.','This test was edited or unpublished. Open it again.'):status==='grade_error'?trans('Natija olinmadi. Javoblar saqlangan; qayta urining.','Не удалось получить результат. Ответы сохранены; повторите.','Could not score the test. Your answers are saved; try again.'):'';\n document.getElementById('pilot-app').innerHTML=examView({id:release,title:trans('Geografiya testi','Тест по географии','Geography test')});\n}\nfunction validateBody(data){\n const qs=data?.questions;\n if(data?.release!==release||!(/^[a-f0-9]{64}$/.test(data.content_revision||''))||!Array.isArray(qs)||(!qs.length||qs.length>150)||!qs.every((q,i)=>q?.number===i+1&&/^[a-f0-9-]{36}$/.test(q.id)&&validTexts(q.source)&&Number.isFinite(q.points)&&q.points>=0)||new Set(qs.map(q=>q.id)).size!==qs.length)throw Error('invalid_fixture');\n return qs;\n}\nasync function request(opts={}){\n const id=crypto.randomUUID();\n return new Promise((resolve,reject)=>{\n  const listener=e=>{\n   if(e.source!==parent||e.data?.kind!=='edu-pilot-result'||e.data.ticket!==ticket||e.data.id!==id)return;\n   clearTimeout(timer);window.removeEventListener('message',listener);\n   if(e.data.ok)resolve(e.data.value);else reject(Error(e.data.value==='stale_revision'?'stale_revision':'pilot_request_failed'));\n  };\n  const timer=setTimeout(()=>{window.removeEventListener('message',listener);reject(Error('pilot_timeout'));},16000);\n  window.addEventListener('message',listener);\n  parent.postMessage({kind:'edu-pilot-rpc',ticket,id,method:opts.method==='POST'?'grade':'read',answers:opts.body?JSON.parse(opts.body).answers:undefined},'*');\n });\n}\nfunction retain(){\n if(revision)save('attempt:'+revision,{answers:eduQuizState.answers,current:eduQuizState.current,startedAt:certStarted});\n}\nasync function start(){\n if(eduQuizState.busy)return;\n status='';eduQuizState.finished=null;eduQuizState.error='';eduQuizState.busy=true;render();\n try{\n   const body=await request();fixture=validateBody(body);revision=body.content_revision;\n   const attempt=load('attempt:'+revision,body.content_edited===false?load('attempt',{}):{});\n   eduQuizState.answers=Object.fromEntries(fixture.filter(q=>letters.includes(attempt.answers?.[q.id])).map(q=>[q.id,attempt.answers[q.id]]));\n   eduQuizState.current=Number.isInteger(attempt.current)?Math.max(0,Math.min(fixture.length-1,attempt.current)):0;\n   const now=Date.now();certStarted=Number.isSafeInteger(attempt.startedAt)&&attempt.startedAt>0&&attempt.startedAt\u003c=now?attempt.startedAt:now;\n   elapsed=0;mapRows();retain();\n }catch{fixture=[];eduQuizState.questions=[];eduQuizState.error='load_error';}\n finally{eduQuizState.busy=false;render();}\n}\nfunction jump(n){if(!fixture.length||eduQuizState.busy||eduQuizState.finished||!Number.isInteger(n)||n\u003c0||n>=fixture.length)return;eduQuizState.current=n;retain();render();}\nasync function finish(){\n if(!fixture.length||eduQuizState.busy||eduQuizState.finished)return;\n if(!window.confirm(trans('Testni yakunlaysizmi?','Завершить тест?','Finish the test?')))return;\n eduQuizState.busy=true;status='';render();\n try{\n   const r=await request({method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({release,answers:eduQuizState.answers})});\n   if(r?.release!==release||r.content_revision!==revision||r.total_questions!==fixture.length||!Array.isArray(r.details)||r.details.length!==fixture.length||![r.correct_count,r.wrong_count,r.unanswered_count,r.points,r.max_points].every(Number.isFinite)||r.correct_count+r.wrong_count+r.unanswered_count!==fixture.length)throw Error('invalid_grade');\n   eduQuizState.finished=r;elapsed=Date.now()-certStarted;save('attempt:'+revision,{});save('last-result:'+revision,r);\n }catch(e){if(e.message==='stale_revision'){fixture=[];eduQuizState.questions=[];eduQuizState.answers={};status='stale_revision';}else status='grade_error';}\n finally{eduQuizState.busy=false;render();}\n}\nfunction backToStart(){fixture=[];eduQuizState.questions=[];eduQuizState.answers={};eduQuizState.current=0;eduQuizState.finished=null;eduQuizState.error='';certStarted=0;elapsed=0;status='';render();}\nfunction boot(){\n document.addEventListener('click',e=>{\n  const btn=e.target.closest('button');if(!btn)return;\n  if(btn.dataset.pilotLang){const l=btn.dataset.pilotLang;if(l!==S.lang&&langs.includes(l)){S.lang=l;save('language',l);mapRows();render();parent.postMessage({kind:'edu-pilot-lang',ticket,lang:l},'*');}return;}\n  if(btn.id==='edu-quiz-load'||btn.id==='edu-quiz-retry'){void start();return;}\n  if(btn.id==='edu-quiz-finish'){void finish();return;}\n  if(btn.dataset.go==='edu-test-list'){backToStart();return;}\n  if(btn.hasAttribute('data-edu-jump')){jump(Number(btn.dataset.eduJump));return;}\n  if(btn.hasAttribute('data-cert-bookmark')&&!eduQuizState.busy){const q=fixture[eduQuizState.current];if(!q)return; if(certSaved.has(q.id))certSaved.delete(q.id);else certSaved.add(q.id);save('saved',[...certSaved]);btn.setAttribute('aria-pressed',String(certSaved.has(q.id)));render();document.querySelector('[data-cert-bookmark]')?.focus();}\n });\n document.addEventListener('change',e=>{\n  const input=e.target;const q=fixture[eduQuizState.current];\n  if(!q||eduQuizState.busy||eduQuizState.finished||!input.matches('[data-edu-answer]')||input.dataset.eduAnswer!==q.id||!letters.includes(input.value))return;\n  eduQuizState.answers[q.id]=input.value;retain();document.querySelectorAll('.edu-cert-choice').forEach(x=>x.classList.toggle('chosen',x.contains(input)));document.querySelector('.edu-cert-numbers .active')?.classList.add('answered');\n });\n document.addEventListener('touchstart',e=>{const t=e.touches[0];swipe=t&&e.target.closest('.edu-cert-question')?[t.clientX,t.clientY]:null;},{passive:true});\n document.addEventListener('touchend',e=>{const t=e.changedTouches[0],s=swipe;swipe=null;if(!t||!s)return;const x=t.clientX-s[0],y=t.clientY-s[1];if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.4)jump(eduQuizState.current+(x\u003c0?1:-1));},{passive:true});\n setInterval(()=>{const el=document.getElementById('edu-cert-clock');if(el)el.textContent='⏱ '+timeText();},1000);\n render();\n}\n\nfunction timeText(){if(!certStarted)return '00:00';const secs=Math.max(0,Math.floor((elapsed||Date.now()-certStarted)/1000));return `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`}\nfunction trans(uz,ru,en,kaa){return S.lang==='ru'?ru:S.lang==='en'?en:S.lang==='kaa'||S.lang==='kk'?kaa||uz:uz}\nfunction resultView(r){const total=Number(r.total_questions)||eduQuizState.questions.length||1,correct=Number(r.correct_count)||0,wrong=total-correct,pct=Math.round(100*correct/total);return `\u003csection class=\"edu-cert-result\">\u003ch2>${trans('Test natijalari','Результаты теста','Test results','Test nátiyjeleri')}\u003c/h2>\u003cdiv class=\"edu-cert-ring\" style=\"--pct:${pct}%\">\u003cspan>${pct}%\u003c/span>\u003c/div>\u003ch3>${pct>=80?trans('Tabriklaymiz!','Поздравляем!','Congratulations!','Qutlıqlaymız!'):trans('Mashqni davom ettiring','Продолжайте практиковаться','Keep practicing','Shınıǵıwdı dawam etiń')}\u003c/h3>\u003cdiv class=\"edu-cert-stats\">\u003cdiv class=\"edu-cert-stat\">\u003cb style=\"color:#16a05b\">${correct}\u003c/b>${trans('To‘g‘ri','Верно','Correct','Durıs')}\u003c/div>\u003cdiv class=\"edu-cert-stat\">\u003cb style=\"color:#e44d61\">${wrong}\u003c/b>${trans('Xato / bo‘sh','Неверно / пропуск','Wrong / skipped','Qáte / bos')}\u003c/div>\u003cdiv class=\"edu-cert-stat\">\u003cb>${total}\u003c/b>${trans('Jami','Всего','Total','Jámi')}\u003c/div>\u003c/div>\u003cp class=\"pilot-points\" aria-label=\"${trans(\"Ball\",\"Баллы\",\"Points\")}\">${pointsText(r.points)} / ${pointsText(r.max_points)} ${trans(\"ball\",\"баллов\",\"points\")}\u003c/p>\u003cp class=\"pilot-detail\">${trans(\"Xato\",\"Неверно\",\"Incorrect\")}: ${r.wrong_count} · ${trans(\"Javobsiz\",\"Без ответа\",\"Unanswered\")}: ${r.unanswered_count}\u003c/p>\u003cp>⏱ ${timeText()}\u003c/p>\u003cdiv style=\"max-height:38vh;overflow:auto\">${(r.details||[]).map(d=>`\u003cdiv class=\"edu-cert-review\">\u003cb>${d.number}.\u003c/b> ${trans('Sizning javobingiz','Ваш ответ','Your answer','Sizdiń juwabıńız')}: ${esc(d.selected||'—')} · ${trans('To‘g‘ri javob','Правильный ответ','Correct answer','Durıs juwap')}: \u003cb style=\"color:#139b59\">${esc(d.correct||'—')}\u003c/b> ${d.is_correct?'✓':'✕'}\u003c/div>`).join('')}\u003c/div>\u003cbutton class=\"edu-cert-primary\" id=\"edu-quiz-retry\">${trans('Qayta ishlash','Пройти заново','Try again','Qayta islew')}\u003c/button>\u003cbutton class=\"edu-cert-secondary\" data-go=\"edu-test-list\">${trans('Yakunlash','Завершить','Finish','Juwmaqlaw')}\u003c/button>\u003c/section>`}\nfunction examView(x){\n if(eduQuizState.id!==x.id){eduQuizState.id=x.id;eduQuizState.questions=[];eduQuizState.answers={};eduQuizState.finished=null;eduQuizState.error='';eduQuizState.current=0;certStarted=0;getSaved()}\n if(eduQuizState.finished)return `\u003cdiv class=\"scr nonav fade edu-cert81\">${resultView(eduQuizState.finished)}\u003c/div>`;\n if(eduQuizState.error)return `\u003cdiv class=\"scr nonav fade edu-cert81\">\u003cdiv class=\"edu-cert-question\">\u003cp>${esc(eduQuizState.error)}\u003c/p>\u003cbutton class=\"edu-cert-primary\" id=\"edu-quiz-load\">${trans('Qayta urinish','Повторить','Retry','Qayta urınıw')}\u003c/button>\u003c/div>\u003c/div>`;\n if(!eduQuizState.questions.length)return `\u003cdiv class=\"scr nonav fade edu-cert81\">\u003cdiv class=\"edu-cert-question\">\u003ch3>${esc(x.title||'Milliy sertifikat')}\u003c/h3>\u003cp aria-live=\"polite\">${eduQuizState.busy?trans(\"Yuklanmoqda…\",\"Загрузка…\",\"Loading…\"):trans('Savollar bazadan yuklanadi.','Вопросы загружаются из базы.','Questions are loaded from the database.','Sorawlar bazadan júklenedi.')}\u003c/p>\u003cbutton class=\"edu-cert-primary\" id=\"edu-quiz-load\" ${eduQuizState.busy?'disabled':''}>${trans('Testni boshlash','Начать тест','Start test','Testti baslaw')}\u003c/button>\u003c/div>\u003c/div>`;\n if(!certStarted)certStarted=Date.now();\n const qs=eduQuizState.questions,i=Math.max(0,Math.min(eduQuizState.current,qs.length-1)),q=qs[i],chosen=eduQuizState.answers[q.id],settings=eduSettingsRead();\n // Answer keys are not exposed by the question RPC; grading remains server-authoritative.\n const knownCorrect=q.correct_answer||q.correct_option||q.correct||null;\n const reveal=!!settings.showCorrect&&!!knownCorrect&&!!chosen;\n const right=reveal?String(knownCorrect).toUpperCase():'';\n return `\u003cdiv class=\"scr nonav fade edu-cert81\">\u003cdiv class=\"edu-cert-toolbar\">\u003cdiv class=\"edu-cert-left\">\u003cbutton class=\"edu-cert-tool ${certSaved.has(String(q.id))?'saved':''}\" data-cert-bookmark title=\"${trans('Savolni saqlash','Сохранить вопрос','Save question','Sorawdı saqlaw')}\" aria-label=\"${trans('Savolni saqlash','Сохранить вопрос','Bookmark question')}\" aria-pressed=\"${certSaved.has(String(q.id))}\" >${certSaved.has(String(q.id))?'\u003csvg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"#ffcc58\" stroke=\"#ffcc58\" stroke-width=\"2\">\u003cpath d=\"M6 3h12v18l-6-4-6 4z\"/>\u003c/svg>':'\u003csvg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M6 3h12v18l-6-4-6 4z\"/>\u003c/svg>'}\u003c/button>\u003c/div>\u003cdiv class=\"edu-cert-clock\" id=\"edu-cert-clock\">⏱ ${timeText()}\u003c/div>\u003cdiv class=\"edu-cert-right\">\u003cbutton class=\"edu-cert-tool\" id=\"edu-quiz-finish\" ${eduQuizState.busy?'disabled':''} aria-label=\"${trans('Testni yakunlash','Завершить тест','Finish test')}\">⚑\u003c/button>\u003c/div>\u003c/div>\u003cdiv class=\"edu-cert-numbers\">${qs.map((v,j)=>`\u003cbutton type=\"button\" data-edu-jump=\"${j}\" class=\"${j===i?'active':''} ${eduQuizState.answers[v.id]?'answered':''}\">${j+1}\u003c/button>`).join('')}\u003c/div>\u003cdiv class=\"edu-cert-question edu-v69-font-${settings.fontSize} edu-v69-style-${settings.fontStyle}\" lang=\"${q.locale}\" data-pilot-locale=\"${q.locale}\">\u003ch3 class=\"edu-translatable-content\" data-edu-question-content>\u003cspan class=\"pilot-qno\">${i+1}.\u003c/span> \u003cspan data-pilot-question>${esc(q.question)}\u003c/span>\u003c/h3>${eduQuizOptionOrder(q).map(k=>`\u003clabel class=\"edu-cert-choice ${chosen===k?'chosen':''} ${reveal&&right===k?'correct':''} ${reveal&&chosen===k&&chosen!==right?'wrong':''}\">\u003cinput type=\"radio\" data-edu-answer=\"${esc(q.id)}\" name=\"edu-cert-${i}\" value=\"${k}\" ${chosen===k?'checked':''}>\u003cspan class=\"edu-cert-letter\">${k}\u003c/span>\u003cspan class=\"edu-translatable-content\" data-edu-question-content>${esc(q['option_'+k.toLowerCase()]||'')}\u003c/span>\u003c/label>`).join('')}${pilotFallback(q)}\u003c/div>\u003cdiv class=\"edu-cert-help\">${trans('Savollarni almashtirish uchun yuqoridagi raqamlarni bosing yoki yon tomonga suring.','Для перехода используйте номера вопросов или свайп.','Tap a question number or swipe to navigate.','Soraw nomerin basıń yamasa jılıstırıń.')}\u003c/div>\u003c/div>`;\n}\n\nboot();\n\u003c/script>\u003c/body>\u003c/html>\n";
  const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
  const supported=['uz','ru','en'];
  const escText=s=>esc(String(s??''));
  const L=(uz,ru,en)=>S.lang==='ru'?ru:S.lang==='en'?en:uz;
  const user=()=>verified?.id||'';
  const signed=()=>uuid(user())&&!!client;
- const separate='edu-pilot-';
- let accessUser='',pilotId=null,bridge=null,published=[],inboxTicket=0;
+ 
+ let accessUser='',pilotId=null,bridge=null;
  function resetIdentity(){
   if(accessUser===user())return;
-  accessUser=user();pilotId=null;bridge=null;published=[];inboxTicket++;
+  accessUser=user();pilotId=null;bridge=null;
  }
- function geo(){
-  const c=eduReadChoice();if(c?.type!=='fan')return false;
-  const name=eduChoiceLabel(c)||'';
-  return c.id==='geo'||/^(geografiya|география|geography)$/iu.test(name.trim());
- }
+ function geo(){return edu254GeoSelected();}
  async function call(n,args={}){
   if(!signed())throw Error('need_sign_in');
-  const u=user(),{data,error}=await client.rpc(n==='read'?'edu_v252_read':separate.replaceAll('-','_')+n,args);
-  if(error){const code=String(error.code||'');throw Error(['42501','22023','PT409','PGRST202','42P01'].includes(code)?code:'service_error');}
+  const u=user(),{data,error}=await client.rpc(n==='read'?'edu_v254_attempt':'edu_v254_grade',args);
+  if(error){const code=String(error.code||'');throw Error(['42501','22023','PT404','PT409','PGRST202','42P01'].includes(code)?code:'service_error');}
   if(user()!==u)throw Error('stale_session');
   return data;
  }
- const append=(html,markup)=>html.endsWith('</div>')?html.slice(0,-6)+markup+'</div>':html+markup;
- function wrap(name,f){const old=V[name];if(typeof old==='function')V[name]=function(...args){resetIdentity();return f(old.apply(this,args));};}
- function studentButton(){return signed()&&geo()?'<div class="card edu-pilot-wrap" data-i18n-ignore><b>'+L('Geografiya: yangi tarjimali testlar','География: новые тесты с переводом','Geography: new translated tests')+'</b><p>'+L('Alohida RU/EN sinov katalogi','Отдельный каталог RU/EN','Separate RU/EN pilot catalog')+'</p><button type="button" class="btn edu-pilot-btn" data-pilot-catalog>'+L('Katalogni ochish','Открыть каталог','Open catalog')+'</button></div>':'';}
- for(const n of ['edu-test-categories','edu-test-list'])wrap(n,html=>append(html,studentButton()));
- V['edu-pilot-catalog']=()=>'<section class="scr fade"><div data-i18n-ignore>'+topbar(L('Geografiya testlari','Тесты по географии','Geography tests'))+'<div id="edu-pilot-catalog-inner" class="card edu-pilot-wrap"></div></div></section>';
  V['edu-pilot-test']=()=>'<section class="scr nonav" data-i18n-ignore style="padding:0">'+topbar(L('Geografiya testi','Тест по географии','Geography test'))+'<iframe class="edu-pilot-frame" id="edu-pilot-frame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-modals" title="'+L('Geografiya testi','Тест по географии','Geography test')+'"></iframe></section>';
- const errorText=e=>e?.message==='PGRST202'||e?.message==='42P01'?'Yangi server moduli bu muhitda hali o‘rnatilmagan.':e?.message==='42501'?'Bu amal uchun ruxsat yo‘q.':e?.message==='PT409'?'Holat o‘zgargan yoki tasdiqlanmagan tarjima bor. Holatni yangilang.':'Amal tugamadi. Savollar o‘chirilmagan; holatni yangilang.';
- function catalog(){
-  const box=document.getElementById('edu-pilot-catalog-inner');if(!box)return;
-  if(!geo()||!signed()){box.textContent=L('Avval Geografiya fanini tanlang.','Выберите предмет «География».','Select Geography first.');return;}
-  box.innerHTML=published.filter(x=>x.is_published===true).map(x=>'<button type="button" class="li" data-pilot-test="'+x.id+'">'+escText(x.title)+'</button>').join('')||'<p>'+L('Nashr qilingan sinov testlari yo‘q.','Нет опубликованных пробных тестов.','No published pilot tests.')+'</p>';
- }
- async function loadCatalog(){
-  const t=++inboxTicket;try{const c=await call('catalog');if(t!==inboxTicket)return;
-   if(!Array.isArray(c))throw Error();
-   published=c.filter(x=>uuid(x.id)&&typeof x.title==='string');
-   catalog();
-  }catch(e){if(t!==inboxTicket)return;const box=document.getElementById('edu-pilot-catalog-inner');if(box)box.textContent=errorText(e);}
- }
  function mountTest(){
   const fr=document.getElementById('edu-pilot-frame'),u=user();
-  if(!fr||!uuid(pilotId)||!signed()||!geo())return;
-  const b={frame:fr,ticket:crypto.randomUUID(),quiz:pilotId,user:u,subject:eduRetrySubject(),flight:null,read:null,grades:new Set()};
+  if(!fr||!uuid(pilotId)||!signed()||!geo()||!edu254LearnerRows().some(x=>x.id===pilotId))return;
+  const b={frame:fr,ticket:crypto.randomUUID(),quiz:pilotId,user:u,subject:'fan:'+String(eduCatalog.selected||eduReadChoice()?.id||'').replace(/^db:/,''),flight:null,read:null,grades:new Set()};
   bridge=b;fr.srcdoc=child.replace('__PILOT_TICKET__',b.ticket).replace('__PILOT_ID__',b.quiz).replace('__PILOT_USER__',u).replace('__PILOT_LANG__',supported.includes(S.lang)?S.lang:'uz');
  }
  const fieldsAreValid=a=>Array.isArray(a)&&a.length===5&&a.every(s=>typeof s==='string'&&s.trim()&&Array.from(s).length<=900);
  async function getQuiz(b){
   if(b.read)return b.read;
-  if(!b.flight)b.flight=call('read',{p_quiz_id:b.quiz}).then(qs=>{
+  if(!b.flight)b.flight=call('read',{p_quiz_id:b.quiz}).then(data=>{
+   const qs=data?.questions,revision=String(data?.revision??''),content_revision=String(data?.content_revision??'');
+   if(!/^[a-f0-9]{64}$/.test(revision)||!/^[a-f0-9]{64}$/.test(content_revision))throw Error('invalid_revision');
    if(!Array.isArray(qs)||!qs.length||qs.length>150||!qs.every(x=>uuid(x.id)&&Number.isInteger(x.number)&&fieldsAreValid(x.source)))throw Error();
    const arr=qs.slice().sort((a,b)=>a.number-b.number);
-   if(new Set(arr.map(x=>x.id)).size!==arr.length)throw Error();
-   b.read={release:b.quiz,questions:arr.map((q,i)=>({id:q.id,number:i+1,points:Number(q.points??1),source:q.source,approved:Object.fromEntries(['ru','en'].filter(l=>fieldsAreValid(q.approved?.[l])).map(l=>[l,q.approved[l]]))}))};
+   if(new Set(arr.map(x=>x.id)).size!==arr.length||new Set(arr.map(x=>x.number)).size!==arr.length)throw Error();
+   b.read={release:b.quiz,revision,content_revision,content_edited:data.content_edited!==false,questions:arr.map((q,i)=>({id:q.id,number:i+1,sourceNumber:q.number,points:Number(q.points??1),source:q.source,approved:Object.fromEntries(['ru','en'].filter(l=>fieldsAreValid(q.approved?.[l])).map(l=>[l,q.approved[l]]))}))};
    return b.read;
   }).finally(()=>b.flight=null);
   return b.flight;
@@ -10389,34 +10569,35 @@ html body .edu-retry-screen:not(.edu-v62-results) > .edu-retry-paper {
    const q=await getQuiz(b),a=m.answers;
    if(!a||Array.isArray(a)||typeof a!=='object'||b.grades.has(m.id)||Object.keys(a).length>q.questions.length||!Object.entries(a).every(([id,k])=>q.questions.some(x=>x.id===id)&&['A','B','C','D'].includes(k))){result(false);return;}
    b.grades.add(m.id);
-   const r=await call('grade',{p_quiz_id:b.quiz,p_answers:a});
+   const r=await call('grade',{p_quiz_id:b.quiz,p_revision:q.revision,p_answers:a});
+   const details=r?.details,rows=q.questions,letters=['A','B','C','D'],byNumber=new Map(rows.map(row=>[row.sourceNumber,row]));
+   if(r?.total_questions!==rows.length||!Array.isArray(details)||details.length!==rows.length
+      ||!details.every(d=>d&&Number.isInteger(d.number)&&byNumber.has(d.number)&&letters.includes(d.correct)&&typeof d.is_correct==='boolean'
+                        &&(d.selected??null)===(a[byNumber.get(d.number).id]??null)&&d.is_correct===(d.selected===d.correct))
+      ||new Set(details.map(d=>d.number)).size!==rows.length||r.correct_count!==details.filter(d=>d.is_correct).length)throw Error('invalid_grade');
    if(bridge===b&&b.frame.isConnected&&user()===b.user&&cur==='edu-pilot-test'){
-    const details=r?.details,rows=q.questions,letters=['A','B','C','D'];
-    if(r?.total_questions===rows.length&&Array.isArray(details)&&details.length===rows.length
-       &&new Set(details.map(d=>d.number)).size===rows.length
-       &&details.every(d=>d&&Number.isInteger(d.number)&&d.number>=1&&d.number<=rows.length&&letters.includes(d.correct)&&typeof d.is_correct==='boolean'
-                        &&(d.selected??null)===(a[rows[d.number-1].id]??null)&&d.is_correct===(d.selected===d.correct))
-       &&r.correct_count===details.filter(d=>d.is_correct).length){
-     const wrong=details.filter(d=>!d.is_correct).map(d=>{
-      const row=rows[d.number-1],[question,A,B,C,D]=row.source;
-      return {id:row.id,question,selected:d.selected||'',correct:d.correct,options:{A,B,C,D}};
-     });
-     eduProgressSave({subjectId:b.subject,quizId:b.quiz,total:rows.length,correct:r.correct_count,wrong},true);
-    }
+    const wrong=details.filter(d=>!d.is_correct&&letters.includes(d.selected)).map(d=>{
+     const row=byNumber.get(d.number),[question,A,B,C,D]=row.source;
+     return {id:row.id,question,selected:d.selected,correct:d.correct,options:{A,B,C,D}};
+    });
+    eduProgressSave({subjectId:b.subject,quizId:b.quiz,total:rows.length,correct:r.correct_count,wrong,content_revision:q.content_revision},true);
    }
-   result(true,{release:b.quiz,...r});
-  }catch{result(false);}
+   // The learner sees dense numbers; the grader uses canonical imported numbers.
+   const displayDetails=details.map(d=>({...d,number:byNumber.get(d.number).number})).sort((x,y)=>x.number-y.number);
+   result(true,{...r,details:displayDetails,release:b.quiz,revision:q.revision,content_revision:q.content_revision});
+  }catch(err){
+   if(err?.message==='PT409'){b.read=null;result(false,'stale_revision');}
+   else result(false);
+  }
  });
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;resetIdentity();
-  if(b.hasAttribute('data-pilot-catalog')&&geo()&&signed()){go('edu-pilot-catalog');return;}
-  if(uuid(b.dataset.pilotTest)&&geo()&&signed()&&published.some(x=>x.id===b.dataset.pilotTest&&x.is_published===true)){pilotId=b.dataset.pilotTest;go('edu-pilot-test');}
+  if(cur==='edu-test-list'&&uuid(b.dataset.edu254Test)&&geo()&&signed()&&edu254LearnerRows().some(x=>x.id===b.dataset.edu254Test&&edu254CategoryMap[x.category]===eduSelectedTestCategory)){pilotId=b.dataset.edu254Test;go('edu-pilot-test');}
  });
  let seen=null;
  new MutationObserver(()=>{
    resetIdentity();
    const main=app.firstElementChild;if(!main||main===seen)return;seen=main;
-   if(cur==='edu-pilot-catalog'){catalog();void loadCatalog();}
    if(cur==='edu-pilot-test')mountTest();
  }).observe(app,{childList:true});
 })();
