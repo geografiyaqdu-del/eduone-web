@@ -193,3 +193,33 @@ test("a named option does not bypass a missing or invalid DeepL group",async()=>
  const x=mock({jobs:[job("en",input)],provider:()=>response({translations:items.map((s,i)=>({detected_source_language:"UZ",text:i===1?"<bad/>":"<edu>"+s+"</edu>"}))})});
  const r=await x.run();assert.equal(r.data.approved,0);assert.equal(x.finishes[0].p_candidate,null);
 });
+test("English with partly rewritten Uzbek options is not approved or requeued",async()=>{
+ const u=["Qaysi shahar?","Toshkent shahri","Samarqand shahri","Buxoro shahri","Nukus shahri"];
+ const examples=[
+  ["Which city?","Toshkent shahar","Samarqand shahar","Buxoro shahar","Nukus shahar"],
+  ["Which city?","Toshkent","Samarqand","Buxoro","Nukus"],
+  ["Which city?","Toshkent shahar area","Samarqand shahar area","Buxoro shahar area","Nukus shahar area"]
+ ];
+ for(const v of examples){
+  const x=mock({jobs:[job("en",u)],provider:()=>response({translations:v.map(text=>({text:"<edu>"+text+"</edu>",detected_source_language:"UZ"}))})});
+  const r=await x.run();assert.equal(r.data.approved,0);
+  assert.deepEqual([x.finishes[0].p_state,x.finishes[0].p_issues,x.finishes[0].p_candidate],["failed",["provider_target_locale_unconfirmed"],null]);
+ }
+});
+test("negative and positive neutral temperatures stay distinct, equivalent minus glyphs collide",async()=>{
+ const stems=["Qaysi harorat mos keladi?","Which temperature is correct?"];
+ for(const f of [
+  {v:["-5 °C","5 °C","10 °C","15 °C"],expected:1},
+  {v:["−5 °C","5 °C","10 °C","15 °C"],expected:1},
+  {v:["-5 °C","−5 °C","10 °C","15 °C"],expected:0},
+ ]){
+  const src=[stems[0],...f.v];
+  const x=mock({jobs:[job("en",src)],provider:(_url,b)=>{
+   assert.equal(b.text.length,1);
+   return response({translations:[{text:"<edu>"+stems[1]+"</edu>",detected_source_language:"UZ"}]});
+  }});
+  const r=await x.run();assert.equal(r.data.approved,f.expected);
+  if(f.expected)assert.deepEqual(x.finishes[0].p_candidate.slice(1),f.v);
+  else assert(x.finishes[0].p_issues.includes("provider_option_collision"));
+ }
+});

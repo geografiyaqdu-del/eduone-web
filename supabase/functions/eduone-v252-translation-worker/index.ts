@@ -1,6 +1,6 @@
 // @ts-nocheck
 // V252: publish only complete, automatically validated translation groups.
-const REVISION = "eduone-v252-auto-3";
+const REVISION = "eduone-v252-auto-4";
 const MAX_JOBS = 8;
 const MAX_BODY = 120000;
 const MAX_SLOT = 900;
@@ -135,6 +135,8 @@ const geographyGlossary = new Map([
  ["balxash ko li",["Озеро Балхаш","Lake Balkhash"]],
  ["issiqko l",["Иссык-Куль","Issyk-Kul"]],
  ["orol dengizi",["Аральское море","Aral Sea"]],
+ ["kaspiy dengizi",["Каспийское море","Caspian Sea"]],
+ ["bosh meridian",["Нулевой меридиан","Prime Meridian"]],
  ["ikkalasi ham aholisiz",["Оба необитаемы.","Both are uninhabited."]],
  ["ikkalasi ham quruqlik qismidir",["Оба представляют собой участки суши.","Both are land areas."]],
  ["bulut hosil bo lib yog in yog ishi mumkin",["Образуется облако, возможны осадки.","A cloud forms, and precipitation may occur."]],
@@ -203,6 +205,29 @@ function decodeOutput(entry, provider, source, locale) {
  if(locale==="ru"&&!/\p{Script=Cyrillic}/u.test(text))return null;
  if(locale==="en"&&(!/[A-Za-z]/u.test(text)||/\p{Script=Cyrillic}/u.test(protectedInput(text).residual||"")))return null;
  return text;
+}
+// EN and Uzbek can both use Latin letters. This check supplies positive English
+// evidence, while abstaining on unresolved short labels. It is not a semantic model.
+const englishFunctionWords=new Set("a an the and are is was were be been being to of in on at as by for from with into through over under before after above below between during toward upon about down up if this that these those it its they their there what which who where when why how some each both either any all no not only more most less than may might can could will would do does did has have had".split(" "));
+const englishGeoWords=new Set("north northern south southern east eastern west western hemisphere hemispheres land area areas side sides water sea ocean lake river lakes rivers oceans seas latitude longitude equator meridian tropic circle delta cloud clouds rain storm snow wind winds monsoon mountains mountain mountainside polar continent island mainland air atmosphere surface level elevation range height high low precipitation scale map speed flow climate humidity temperature barometer anemometer hygrometer seismograph condensation evaporation sublimation freezing melting compass pressure density forest desert glacier distance earth lakebed valley coast coastal basin plain plateau waterway slope volcano erosion sediment drainage territory population number value correct answer option gravity mass force cell energy ion solution acid base tectonic geographic geography geology lithosphere hydrosphere biosphere ecosystem atmospheric magnetic oceanic terrestrial".split(" "));
+const uzLatin=/\b(?:shahar(?:i|lar[i]?)?|tuman(?:i|lar[i]?)?|viloyat(?:i|lar[i]?)?|daryo(?:si|lar[i]?)?|dengiz(?:i|lar[i]?)?|tog(?:i|lar[i]?)?|suv(?:i|lar[i]?)?|ko[’‘ʻʼ']l(?:i|lar[i]?)?|quruqlik|qaysi|qayerda|qanday|uchun|bilan|nisbatan|bo[’‘ʻʼ']l\p{L}*|ko[’‘ʻʼ']rsat\p{L}*|yog[’‘ʻʼ']in)\b/iu;
+const uzCyrillic=/[ўқғҳ]|(?<!\p{L})(?:шаҳар|вилоят|дарё|денгиз|қайси|учун|билан)(?!\p{L})/iu;
+function confirmedLocale(source,text,locale){
+ if(geographyGlossary.get(canon(source))?.[locale==="ru"?0:1]===text)return true;
+ const residual=protectedInput(text).residual||"";
+ if(locale==="ru")return /\p{Script=Cyrillic}/u.test(residual)&&!uzCyrillic.test(residual)&&!/[A-Za-z]/u.test(residual);
+ if(locale!=="en"||uzLatin.test(text)||/[ʻʼ‘’]l(?:i|ar)?\b/iu.test(text))return false;
+ const words=canon(residual).match(/[a-z]+/g)||[];
+ const grammar=words.filter(w=>englishFunctionWords.has(w)).length;
+ const geo=words.filter(w=>englishGeoWords.has(w)).length;
+ if(words.length===1)return geo===1;
+ // Proper names may be part of phrases, but a group of names is not language evidence.
+ return geo>=1&&(grammar>=1||geo>=2)||grammar>=2&&words.length>=4&&grammar*3>=words.length;
+}
+function optionKey(s){
+ if(edu249Neutral(s))return "neutral:"+normalize(s).replace(/[−–]/gu,"-").replace(/\s+/gu,"");
+ const operators=s.normalize("NFC").replace(/−/gu,"-").match(/(?:[+\-±]\s*\d+(?:[.,]\d+)?|[=×÷^≤≥<>√])/gu)||[];
+ return canon(s)+"\u0000"+operators.map(v=>v.replace(/\s+/gu,"")).join(" ");
 }
 async function secretEquals(provided, expected) {
  const p=typeof provided==="string"&&provided.length<=512?provided:"";
@@ -306,9 +331,10 @@ export async function handler(req, deps={}) {
    });
    if(texts.length!==5||texts.some(t=>typeof t!=="string")){await finish(job,"pending",null,["provider_incomplete_or_invalid_group"]);continue}
    const issues=clueIssues(job.source,texts,locale);
-   if(new Set(texts.slice(1).map(canon)).size!==4)issues.push("provider_option_collision");
+   if(new Set(texts.slice(1).map(optionKey)).size!==4)issues.push("provider_option_collision");
    if(unsafeGroupShape(job.source,texts))issues.push("provider_answer_or_instruction_leak");
    if(issues.length){await finish(job,"pending",null,issues);continue}
+   if(texts.some((t,i)=>!slots[i].neutral&&!confirmedLocale(job.source[i],t,locale))){await finish(job,"failed",null,["provider_target_locale_unconfirmed"]);continue}
    await finish(job,"approved",texts,[]);
   }
  }
