@@ -1,6 +1,6 @@
 // @ts-nocheck
 // V252: publish only complete, automatically validated translation groups.
-const REVISION = "eduone-v252-auto-2";
+const REVISION = "eduone-v252-auto-3";
 const MAX_JOBS = 8;
 const MAX_BODY = 120000;
 const MAX_SLOT = 900;
@@ -127,6 +127,26 @@ const terminology = [
  [/ekvator/iu,/экватор/iu,/equator/iu],
 ];
 const canon = s => s.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(" ") || "";
+// Exact short Geography source strings only. Never replace arbitrary substrings or use the answer key.
+const geographyGlossary = new Map([
+ ["shimoliy tropik",["Северный тропик","Tropic of Cancer"]],
+ ["janubiy qutb doirasi",["Южный полярный круг","Antarctic Circle"]],
+ ["gigrometr",["Гигрометр","Hygrometer"]],
+ ["balxash ko li",["Озеро Балхаш","Lake Balkhash"]],
+ ["issiqko l",["Иссык-Куль","Issyk-Kul"]],
+ ["orol dengizi",["Аральское море","Aral Sea"]],
+ ["ikkalasi ham aholisiz",["Оба необитаемы.","Both are uninhabited."]],
+ ["ikkalasi ham quruqlik qismidir",["Оба представляют собой участки суши.","Both are land areas."]],
+ ["bulut hosil bo lib yog in yog ishi mumkin",["Образуется облако, возможны осадки.","A cloud forms, and precipitation may occur."]],
+]);
+function stabilizeGeography(source,translated,locale){
+ const term=geographyGlossary.get(canon(source));
+ if(term)return term[locale==="ru"?0:1];
+ if(!/suv havzasiga/iu.test(source))return translated;
+ return locale==="ru"
+  ?translated.replace(/^В какой водосборный бассейн(?=\s)/u,"В какой водоём")
+  :translated.replace(/^Which water basin\b/u,"Which body of water");
+}
 function containsTerm(stem, phrase) {
  const t=canon(phrase);
  return t.length>=5 && (" "+canon(stem)+" ").includes(" "+t+" ");
@@ -279,7 +299,11 @@ export async function handler(req, deps={}) {
   }
   let offset=0;
   for(const {job,entries:slots} of groupsInLocale){
-   const texts=slots.map((entry,i)=>entry.neutral?entry.text:decodeOutput(entry,data.translations[offset++],job.source[i],locale));
+   const texts=slots.map((entry,i)=>{
+    if(entry.neutral)return entry.text;
+    const translated=decodeOutput(entry,data.translations[offset++],job.source[i],locale);
+    return translated===null?null:stabilizeGeography(job.source[i],translated,locale);
+   });
    if(texts.length!==5||texts.some(t=>typeof t!=="string")){await finish(job,"pending",null,["provider_incomplete_or_invalid_group"]);continue}
    const issues=clueIssues(job.source,texts,locale);
    if(new Set(texts.slice(1).map(canon)).size!==4)issues.push("provider_option_collision");

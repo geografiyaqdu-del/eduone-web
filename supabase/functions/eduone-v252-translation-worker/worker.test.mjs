@@ -178,3 +178,18 @@ test("a changed number, scale, unit language or extra suffix cannot pass the ran
   assert.equal(r.data.approved,0,bad); assert.equal(x.finishes[0].p_candidate,null,bad);
  }
 });
+test("confirmed geography terms and options are stabilized without reordering",async()=>{
+ const geological=["Amudaryo va Sirdaryo tarixan qaysi suv havzasiga quyilgan?","Kaspiy dengizi","Balxash ko‘li","Issiqko‘l","Orol dengizi"];
+ const input=["Which water basin did the Amu Darya and Syr Darya historically flow into?","Caspian Sea","Balqash Lake","Hot Lake","Sea of the Islands"];
+ const rus=["В какой водосборный бассейн исторически впадали Амударья и Сырдарья?","Каспийское море","Озеро Балкаш","Иссык-Куль","Море устных экзаменов"];
+ const x=mock({jobs:[job("ru",geological),job("en",geological)],provider:(_u,b)=>response({translations:(b.target_lang==="RU"?rus:input).map(text=>({text:"<edu>"+text+"</edu>",detected_source_language:"UZ"}))})});
+ const r=await x.run();assert.equal(r.data.approved,2);
+ assert.deepEqual(x.finishes[0].p_candidate,["В какой водоём исторически впадали Амударья и Сырдарья?","Каспийское море","Озеро Балхаш","Иссык-Куль","Аральское море"]);
+ assert.deepEqual(x.finishes[1].p_candidate,["Which body of water did the Amu Darya and Syr Darya historically flow into?","Caspian Sea","Lake Balkhash","Issyk-Kul","Aral Sea"]);
+});
+test("a named option does not bypass a missing or invalid DeepL group",async()=>{
+ const input=["Qaysi asbob namlikni o‘lchaydi?","Gigrometr","Barometr","Anemometr","Seysmograf"];
+ const items=["Which instrument measures humidity?","Gygrometer","Barometer","Anemometer","Seismograph"];
+ const x=mock({jobs:[job("en",input)],provider:()=>response({translations:items.map((s,i)=>({detected_source_language:"UZ",text:i===1?"<bad/>":"<edu>"+s+"</edu>"}))})});
+ const r=await x.run();assert.equal(r.data.approved,0);assert.equal(x.finishes[0].p_candidate,null);
+});
