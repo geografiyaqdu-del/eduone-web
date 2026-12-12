@@ -251,7 +251,7 @@ export async function handler(req, deps={}) {
  const ref=env("EDUONE_V252_PROJECT_REF");
  const db=env("SUPABASE_URL");
  const service=env("SUPABASE_SERVICE_ROLE_KEY");
- const key=env("EDUONE_V252_DEEPL_KEY");
+ const key=env("EDUONE_V252_DEEPL_KEY")||env("DEEPL_API_KEY");
  if(typeof token!=="string"||token.length<32||token.length>512||typeof ref!=="string"||!/^[a-z0-9]{20}$/u.test(ref)||
     (db!==("https://"+ref+".supabase.co")&&db!==("https://"+ref+".supabase.co/"))||
     typeof service!=="string"||!service||typeof key!=="string"||!key)
