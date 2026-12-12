@@ -23,7 +23,7 @@ function mock(opts={}){
    }
    assert.fail("Unexpected RPC");
   }
-  assert.equal(init.headers.authorization,"DeepL-Auth-Key "+(opts.env?.EDUONE_V252_DEEPL_KEY??secret.EDUONE_V252_DEEPL_KEY));
+  assert.equal(init.headers.authorization,"DeepL-Auth-Key "+(((Object.hasOwn(opts.env||{},"EDUONE_V252_DEEPL_KEY") ? opts.env.EDUONE_V252_DEEPL_KEY : secret.EDUONE_V252_DEEPL_KEY)||opts.env?.DEEPL_API_KEY)));
   if(opts.provider)return opts.provider(url,body);
   const translated=body.target_lang==="RU"?ru:en;
   return response({translations:translated.slice(0,3).map(t=>({text:`<edu>${t}</edu>`,detected_source_language:"UZ"}))});
@@ -222,4 +222,21 @@ test("negative and positive neutral temperatures stay distinct, equivalent minus
   if(f.expected)assert.deepEqual(x.finishes[0].p_candidate.slice(1),f.v);
   else assert(x.finishes[0].p_issues.includes("provider_option_collision"));
  }
+});
+
+test("Existing server-side DeepL secret works for RU and EN if dedicated secret is absent", async()=>{
+ const m=mock({jobs:[job("ru"),job("en")],env:{EDUONE_V252_DEEPL_KEY:undefined,DEEPL_API_KEY:"legacy-fixture:fx"}});
+ const r=await m.run();
+ assert.equal(r.status,200);
+ assert.equal(r.data.approved,2);
+ assert.equal(r.data.provider_calls,2);
+ assert(m.providerCalls().every(x=>x.url==="https://api-free.deepl.com/v2/translate"));
+});
+test("Dedicated secret wins, and missing both secrets fails closed before any network call",async()=>{
+ const preferred=mock({jobs:[job("en")],env:{DEEPL_API_KEY:"unused-legacy-fixture"}});
+ assert.equal((await preferred.run()).data.approved,1);
+ assert.equal(preferred.providerCalls()[0].authorization,"DeepL-Auth-Key "+secret.EDUONE_V252_DEEPL_KEY);
+ const missing=mock({env:{EDUONE_V252_DEEPL_KEY:undefined,DEEPL_API_KEY:undefined}});
+ assert.deepEqual(await missing.run(),{status:503,data:{ok:false,code:"worker_configuration"}});
+ assert.equal(missing.calls.length,0);
 });
