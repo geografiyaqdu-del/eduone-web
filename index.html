@@ -4537,6 +4537,45 @@ body:has(#app > .edu-v255-admin-dashboard){margin-block:0!important}
  .edu-v255-admin-dashboard > .ad-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
+<style id="edu-profile-emerald-admin">
+#app button.edu-profile-admin-emerald{width:100%;margin:10px 0;min-height:86px;box-sizing:border-box;padding:10px clamp(12px,4vw,18px);display:grid;grid-template-columns:clamp(42px,13vw,53px) minmax(0,1fr) 14px;gap:clamp(8px,2.5vw,13px);align-items:center;border:0;border-radius:23px;text-align:start;cursor:pointer;color:#fff;background:radial-gradient(ellipse 33% 100% at 2% -7%,#c5ffe4d9 0%,#5ef6ab9c 32%,#3bdc8e4d 56%,transparent 100%),radial-gradient(ellipse 37% 96% at 99% 8%,#54f89d91 0%,#20d98345 44%,transparent 92%),linear-gradient(156deg,#1fd484 0%,#078757 24%,#057047 61%,#0c9861 84%,#056241 100%);box-shadow:inset 0 2px 4px #effff037,inset 0 -5px 0 #003d2bd9,inset 0 -8px 12px #00452f5c,0 8px 16px #06594045}
+#app .edu-profile-admin-emerald:focus-visible{outline:2px solid #b28220;outline-offset:3px}
+#app .edu-profile-admin-emerald .epa-copy{display:grid;gap:3px;min-width:0}
+#app .edu-profile-admin-emerald .epa-kicker{color:#e2f8ed;font-size:10px;font-weight:750;letter-spacing:.15em;line-height:1.12}
+#app .edu-profile-admin-emerald .epa-title{color:#fff;font-family:var(--display);font-size:clamp(16px,4.6vw,20px);font-weight:850;line-height:1.12;overflow-wrap:normal}
+#app .edu-profile-admin-emerald .epa-sub{color:#e2f8ed;font-size:clamp(10px,3.25vw,12px);line-height:1.22}
+#app .edu-profile-admin-emerald .epa-gear{display:block;width:100%;height:auto;aspect-ratio:1;filter:drop-shadow(1px 5px 3px #00291ec9)}
+#app .edu-profile-admin-emerald .epa-next{display:block;width:14px;height:14px;color:#f8d782}
+html[data-theme="dark"] #app button.edu-profile-admin-emerald{box-shadow:inset 0 2px 4px #effff037,inset 0 -5px 0 #003d2bd9,inset 0 -8px 12px #00452f5c,0 9px 18px #0008}
+</style>
+<style id="edu-profile-settings-style">
+#app .edu-profile-settings{--eps-ink:#132628;--eps-note:#4a6060;--eps-head:#073f36;--eps-edge:#b9d9cd;--eps-surface:linear-gradient(145deg,#fff 1%,#f4f9f7 100%);--eps-row:linear-gradient(167deg,#fff 0%,#f5f9f7 60%,#edf5f1 100%);--eps-tile:linear-gradient(165deg,#fff,#e5f4ed 94%);--eps-goldrow:linear-gradient(135deg,#fff9e3 0%,#fff1cc 55%,#ffefc1 100%);--eps-goldtile:linear-gradient(150deg,#fffbea,#ffedb7);--eps-goldink:#865006;--eps-orange:#994304;--eps-red:#b21631;--eps-danger:linear-gradient(155deg,#fff,#fff5f5);--eps-shadow:0 5px 15px #17665318,inset 0 1px 0 #fff;--eps-shine:#ffffffb8;margin:13px 0 3px}
+[data-theme="dark"] #app .edu-profile-settings{--eps-ink:#edf7f3;--eps-note:#b6d0c5;--eps-head:#aff1d4;--eps-edge:#315b50;--eps-surface:linear-gradient(145deg,#172b24,#11221d);--eps-row:linear-gradient(163deg,#20362e,#182a24 60%,#14261f);--eps-tile:linear-gradient(160deg,#315d49,#183629);--eps-goldrow:linear-gradient(152deg,#3e3218,#2f2818);--eps-goldtile:linear-gradient(145deg,#68501f,#4c3515);--eps-goldink:#ffdc81;--eps-orange:#ffb665;--eps-red:#ff9aa9;--eps-danger:linear-gradient(156deg,#35272c,#2b2025);--eps-shadow:0 5px 15px #0005,inset 0 1px #e7ffef15;--eps-shine:#f0fffc14}
+#app .eps-group{margin:0 0 13px;padding:0}
+#app .eps-group h3{margin:0 0 6px;padding:0 3px;color:var(--eps-head);display:flex;align-items:center;gap:7px;font-size:clamp(15px,4.15vw,18px);line-height:1.25;font-weight:800}
+#app .eps-group h3 .eps-icon{width:21px;height:21px;filter:drop-shadow(0 1px 1px #02462935)}
+#app .eps-card{display:grid;gap:1px;padding:4px;background:var(--eps-surface);border:1px solid var(--eps-edge);box-shadow:var(--eps-shadow);border-radius:19px}
+#app .eps-row{box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:46px;margin:0;padding:4px 11px 4px 4px;border:0;border-radius:13px;background:var(--eps-row);box-shadow:inset 0 1px 0 var(--eps-shine),0 1px 0 var(--eps-edge);color:var(--eps-ink);text-align:start;font-family:inherit;font-size:clamp(13px,3.8vw,15px);line-height:1.17;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app .eps-row:last-child{box-shadow:inset 0 1px 0 var(--eps-shine)}
+#app .eps-row:active{filter:brightness(.95)}
+#app .eps-row:focus-visible{outline:2px solid #09a478;outline-offset:-2px}
+#app .eps-row.eps-gold{background:var(--eps-goldrow);color:var(--eps-goldink);font-weight:820}
+#app .eps-row.eps-orange{background:var(--eps-danger);color:var(--eps-orange)}
+#app .eps-row.eps-red{background:var(--eps-danger);color:var(--eps-red)}
+#app .eps-label{min-width:0;overflow-wrap:break-word}
+#app .eps-tile{flex:none;box-sizing:border-box;width:43px;height:35px;border-radius:10px;display:grid;place-items:center;background:var(--eps-tile);box-shadow:inset 0 1px 0 var(--eps-shine),0 1px 2px #105e4321}
+#app .eps-gold .eps-tile{background:var(--eps-goldtile)}
+#app .eps-icon{display:block;width:27px;height:27px;filter:drop-shadow(0 2px 1px #043b263e)}
+#app .eps-row .flag{display:block;width:28px;height:17px;overflow:hidden;border-radius:4px;box-shadow:0 2px 3px #06221960}
+#app .eps-row .flag svg{display:block;width:100%;height:100%}
+#app .eps-detail{margin-inline-start:auto;color:var(--eps-note);font-size:clamp(11px,3.1vw,13px);flex:none;white-space:nowrap}
+#app .eps-version{display:flex;justify-content:center;margin:14px 0 3px;color:var(--eps-note);font-size:12px;font-weight:650}
+#app .eps-version span{padding:5px 12px;border:1px solid var(--eps-edge);border-radius:99px;background:var(--eps-surface)}
+#app .eps-reset-list{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+#app .eps-saved-item{display:grid;gap:4px;margin:0;overflow-wrap:anywhere}
+#app .eps-saved-group .btn{margin-top:9px}
+#app .eps-saved-result:not(:empty){margin-top:10px}
+</style>
 </head>
 <body>
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
@@ -5690,6 +5729,141 @@ function eduActUpdateChart(){
  box.querySelector('#edu-act-period')?.addEventListener('change',e=>{eduActPeriod=Number(e.target.value);eduActUpdateChart()});
  box.querySelectorAll('[data-edu-act-filter]').forEach(b=>b.onclick=()=>{eduActFilter=b.dataset.eduActFilter;eduActUpdateChart()});
 }
+/* Presentation and read-only profile features. Existing account actions retain their handlers. */
+const eduPsL=(uz,en,ru,kk)=>({uz,en,ru,kk})[S.lang]||uz;
+const eduPsVersion=()=>document.querySelector('title')?.textContent.match(/\bV\d+(?:\.\d+)*\b/i)?.[0]||'';
+const eduPsShapes={
+ crown:'<path d="m4.8 9 7 4.1 4.2-7 4.2 7 7-4.1-2.1 12H6.9z" /><path d="M7 23h18v2.3a1.7 1.7 0 0 1-1.7 1.7H8.7A1.7 1.7 0 0 1 7 25.3z"/><circle cx="4.8" cy="8.8" r="2.1"/><circle cx="16" cy="5" r="2.2"/><circle cx="27.2" cy="8.8" r="2.1"/>',
+ saved:'<path d="M9 4h14a3 3 0 0 1 3 3v19a1.5 1.5 0 0 1-2.3 1.3L16 22l-7.7 5.3A1.5 1.5 0 0 1 6 26V7a3 3 0 0 1 3-3Z"/>',
+ bell:'<path d="M16 3a2 2 0 0 1 2 2v1a8 8 0 0 1 6 8v4c0 3 3.5 3.4 3.5 5.5 0 .9-.6 1.5-1.5 1.5H6c-.9 0-1.5-.6-1.5-1.5C4.5 21.4 8 21 8 18v-4a8 8 0 0 1 6-8V5a2 2 0 0 1 2-2Zm-3 24h6a3 3 0 1 1-6 0Z"/>',
+ edit:'<circle cx="16" cy="10" r="6"/><path d="M5 25a11 10 0 0 1 22 0v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/>',
+ help:'<path d="M4 17v-2a12 12 0 0 1 24 0v6a7 7 0 0 1-7 7h-2a2 2 0 0 1-4 0v-1a2 2 0 0 1 4-1h2a5 5 0 0 0 4-2h-2a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h2a9 9 0 0 0-18 0h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a3 3 0 0 1-3-3z"/>',
+ social:'<path d="m7 14 15-8 1.5 2.7L10 16l13.5 7.3L22 26 7 18z"/><circle cx="7" cy="16" r="4.5"/><circle cx="24" cy="7" r="4.5"/><circle cx="24" cy="25" r="4.5"/>',
+ share:'<path d="M18.8 4.5a1.4 1.4 0 0 0-2.3 1.1v4.3C8.7 10.3 4.3 14 3 23.7c-.2 1.1 1.1 1.7 1.8.9 3.9-4.5 8.2-5.8 11.7-5.9v4.6a1.4 1.4 0 0 0 2.3 1l10.4-8.2a1.5 1.5 0 0 0 0-2.3z"/>',
+ about:'<circle cx="16" cy="16" r="12.5"/>',
+ privacy:'<path d="M16 3c4.7 3 8 3.6 11 4v8c0 6.9-4 10.6-11 14C9 25.6 5 21.9 5 15V7c3-.4 6.3-1 11-4Z"/>',
+ terms:'<path d="M8 3h12l6 6v17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/>',
+ reset:'<path d="M7.6 8A12 12 0 1 1 4.2 21a1.8 1.8 0 0 1 3.3-1.4A8.4 8.4 0 1 0 10 10.7h3.3a1.7 1.7 0 1 1 0 3.4H5.5a1.7 1.7 0 0 1-1.7-1.7V5a1.7 1.7 0 0 1 3.4 0v3z"/>',
+ out:'<path d="M15 5H7a3 3 0 0 0-3 3v16a3 3 0 0 0 3 3h8a1.8 1.8 0 1 0 0-3.6H7.6V8.6H15A1.8 1.8 0 1 0 15 5Zm5.7 5.9 3.5 3.3H12a1.8 1.8 0 0 0 0 3.6h12.2l-3.5 3.3a1.8 1.8 0 0 0 2.5 2.6l6.6-6.4a1.8 1.8 0 0 0 0-2.6l-6.6-6.4a1.8 1.8 0 0 0-2.5 2.6Z"/>',
+ delete:'<path d="M7 10h18l-1.5 15.5a3 3 0 0 1-3 2.7h-9a3 3 0 0 1-3-2.7L7 10ZM5 6.5h6L12.7 3h6.6L21 6.5h6a1.5 1.5 0 0 1 0 3H5a1.5 1.5 0 0 1 0-3Z"/>',
+ settings:'<path fill-rule="evenodd" d="m13 3 6 0 1 4 2 1 4-1 3 5-3 3v2l3 3-3 5-4-1-2 1-1 4h-6l-1-4-2-1-4 1-3-5 3-3v-2l-3-3 3-5 4 1 2-1zm3 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>',
+};
+const eduPsDetails={crown:'M16 13l2.5 3-2.5 3-2.5-3z',saved:'M16 7l1.5 3 3.3.5-2.4 2.2.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.2 3.3-.5z',about:'M14.5 14h3v7h1.2v2h-5.4v-2h1.2zm1.5-5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z',privacy:'m9.5 15 4.3 4.3 8.7-8.7 2 2-10.7 10.6-6.3-6.2z',terms:'M9 11h12v2H9zm0 5h12v2H9zm0 5h8v2H9z',delete:'M11 13h2v11h-2zm4 0h2v11h-2zm4 0h2v11h-2z'};
+function eduPsIcon(name,slot=name,tone='green'){
+ const id='edu-ps-'+slot;
+ if(name==='flag')return flag(S.lang);
+ const color=({green:['#b1ffe0','#24cd87','#049358','#00653f','#40bd82'],gold:['#fff0a6','#ffd863','#d88200','#865003','#f3b52f'],orange:['#fff4be','#ffbc5b','#d46808','#934001','#efaa57'],red:['#ffe6e7','#ff7984','#d82f43','#941528','#f77783']})[tone];
+ const [light,bright,main,shade,edge]=color;
+ return `<svg class="eps-icon" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}" x2=".82" y2="1"><stop stop-color="${light}"/><stop offset=".34" stop-color="${bright}"/><stop offset=".56" stop-color="${main}"/><stop offset="1" stop-color="${shade}"/></linearGradient></defs><g transform="translate(1 2)" fill="${shade}">${eduPsShapes[name]}</g><g transform="translate(1 .5)" stroke="${edge}" stroke-width=".48" fill="url(#${id})">${eduPsShapes[name]}</g>${eduPsDetails[name]?`<path transform="translate(1 .5)" d="${eduPsDetails[name]}" fill="${tone==='gold'?'#fff1a0':'#f4fff9'}"/>`:''}</svg>`;
+}
+function eduPsMarkup(){
+ const row=(key,icon,label,attrs,detail='',tone='green')=>`<button class="eps-row eps-${tone}" type="button" data-eps-row="${key}" ${attrs}><span class="eps-tile">${eduPsIcon(icon,key,tone)}</span><span class="eps-label">${esc(label)}</span>${detail?`<span class="eps-detail">${esc(detail)}</span>`:''}</button>`;
+ const group=(id,icon,label,rows)=>`<section class="eps-group" aria-labelledby="eps-${id}"><h3 id="eps-${id}">${eduPsIcon(icon,'title-'+id)}${esc(label)}</h3><div class="eps-card">${rows.join('')}</div></section>`;
+ const L=eduPsL;
+ return `<div class="edu-profile-settings" data-i18n-ignore>
+ ${group('settings','settings',L('Sozlamalar','Settings','Настройки','Sazlawlar'),[
+ row('premium','crown','EduOne Premium','data-edu-profile-premium data-toast="Premium tez orada"','','gold'),
+ row('saved','saved',L('Saqlanganlar','Saved items','Сохранённое','Saqlanǵanlar'),'data-go="edu-profile-saved"'),
+ row('notifications','bell',L('Bildirishnomalar','Notifications','Уведомления','Xabarlamalar'),'data-eps-action="notifications"'),
+ row('language','flag','Til / Language','data-go="tilni"',L('O‘zbekcha','English','Русский','Qaraqalpaqsha')),
+ row('edit','edit',L('Ma’lumotlarni tahrirlash','Edit profile','Редактировать профиль','Maǵlıwmatlardı ózgertiw'),'id="edit"')
+ ])}
+ ${group('help','help',L('Yordam va ma’lumot','Help and information','Помощь и информация','Járdem hám maǵlıwmat'),[
+ row('help','help',L('Yordam xizmati','Support','Служба поддержки','Járdem xızmeti'),'data-eps-action="pending"'),
+ row('social','social',L('EduOne ijtimoiy tarmoqlarda','EduOne on social media','EduOne в соцсетях','EduOne sociallıq tarmaqlarda'),'data-eps-action="pending"'),
+ row('share','share',L('Ilovani ulashish','Share the app','Поделиться приложением','Qosımshanı bólistiriw'),'data-eps-action="share"'),
+ row('about','about',L('EduOne haqida','About EduOne','Об EduOne','EduOne haqqında'),'data-go="edu-profile-about"'),
+ row('privacy','privacy',L('Maxfiylik siyosati','Privacy policy','Политика конфиденциальности','Qupıyalılıq siyasatı'),'data-eps-action="pending"'),
+ row('terms','terms',L('Foydalanish shartlari','Terms of use','Условия использования','Paydalanıw shártleri'),'data-eps-action="pending"')
+ ])}
+ ${group('account','edit',L('Hisob boshqaruvi','Account management','Управление аккаунтом','Esaptı basqarıw'),[
+ row('reset','reset',L('Qayta boshlash','Start over','Начать заново','Qaytadan baslaw'),'id="edu-reset-progress"','','orange'),
+ row('out','out',L('Hisobdan chiqish','Sign out','Выйти из аккаунта','Esaptan shıǵıw'),'id="out"','','red'),
+ row('delete','delete',L('Hisobni o‘chirish','Delete account','Удалить аккаунт','Esaptı óshiriw'),'data-eps-action="delete"','','red')
+ ])}
+ ${eduPsVersion()?`<div class="eps-version"><span>EduOne · ${L('Versiya','Version','Версия','Nusqa')} ${esc(eduPsVersion())}</span></div>`:''}
+ <button id="outy" type="button" hidden style="display:none!important"></button>
+ </div>`;
+}
+
+function eduPsSavedGroups(){
+ if(!verified?.id)return [];
+ const prefix='eduone_cert_saved_'+verified.id+'_', groups=[];
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key?.startsWith(prefix))continue;
+   const id=key.slice(prefix.length);
+   if(!id)continue;
+   try{
+    const value=JSON.parse(localStorage.getItem(key)||'[]');
+    if(!Array.isArray(value))continue;
+    const ids=[...new Set(value.filter(v=>typeof v==='string'||typeof v==='number').map(String))];
+    if(ids.length)groups.push({id,ids});
+   }catch{}
+  }
+ }catch{}
+ return groups;
+}
+function eduPsSavedQuestion(q){
+ const opts=q.options||{};
+ return `<li class="card eps-saved-item"><b>${esc(String(q.question))}</b>${['A','B','C','D'].filter(k=>opts[k]).map(k=>`<div>${k}) ${esc(String(opts[k]))}</div>`).join('')}</li>`;
+}
+V['edu-profile-saved']=()=>{
+ const L=eduPsL, saved=eduRetrySavedList().filter(q=>typeof q?.question==='string'&&q.question.trim()), groups=eduPsSavedGroups();
+ return `<div class="scr fade eps-saved" data-i18n-ignore>${topbar(L('Saqlanganlar','Saved items','Сохранённое','Saqlanǵanlar'))}
+ ${saved.length?`<ul class="eps-reset-list">${saved.map(eduPsSavedQuestion).join('')}</ul>`:''}
+ ${groups.map(g=>{const label=eduCatalog.quizzes.find(q=>String(q.id)===g.id)?.title||L('Testdagi xatcho‘plar','Test bookmarks','Закладки теста','Test belgileri');return `<section class="card eps-saved-group"><h3>${esc(String(label))} · ${g.ids.length}</h3><button class="btn" type="button" data-eps-quiz="${esc(g.id)}">${L('Savollarni ko‘rish','View questions','Показать вопросы','Sorawlardı kóriw')}</button><div class="eps-saved-result" aria-live="polite"></div></section>`;}).join('')}
+ ${!saved.length&&!groups.length?`<p class="card">${L('Hozircha saqlangan savollar yo‘q.','No saved questions yet.','Сохранённых вопросов пока нет.','Házir saqlanǵan sorawlar joq.')}</p>`:''}</div>`;
+};
+V['edu-profile-about']=()=>`<div class="scr fade" data-i18n-ignore>${topbar(eduPsL('EduOne haqida','About EduOne','Об EduOne','EduOne haqqında'))}<div class="card"><h3>EduOne</h3><p>${esc(eduPsVersion())}</p></div></div>`;
+
+async function eduPsReadSaved(button){
+ const L=eduPsL, id=button.dataset.epsQuiz, result=button.parentElement.querySelector('.eps-saved-result');
+ const entry=eduPsSavedGroups().find(g=>g.id===id), owner=verified?.id;
+ if(!entry||!owner)return;
+ button.disabled=true;
+ try{
+  let questions=String(eduQuizState.id)===id&&eduQuizState.questions.length?eduQuizState.questions:null;
+  if(!questions&&client){
+   const {data,error}=await client.rpc('eduone_get_quiz_questions',{p_quiz_id:id});
+   if(error)throw error;
+   questions=Array.isArray(data)?data:[];
+  }
+  if(cur!=='edu-profile-saved'||owner!==verified?.id||!result.isConnected)return;
+  const rows=(questions||[]).filter(q=>entry.ids.includes(String(q?.id))&&typeof q.question==='string'&&q.question.trim());
+  const err=L('Ayrim saqlangan savollarni ochib bo‘lmadi. Xatcho‘plar saqlangan.','Some saved questions could not be loaded. Bookmarks were kept.','Не удалось открыть некоторые вопросы. Закладки сохранены.','Ayırım sorawlardı ashıw múmkin bolmadı. Belgiler saqlandı.');
+  result.innerHTML=(rows.length?`<ul class="eps-reset-list">${rows.map(q=>eduPsSavedQuestion({question:q.question,options:{A:q.option_a,B:q.option_b,C:q.option_c,D:q.option_d}})).join('')}</ul>`:'')+(rows.length<entry.ids.length?`<p>${esc(err)}</p>`:'');
+ }catch{
+  if(result.isConnected&&owner===verified?.id)
+   result.textContent=L('Savollarni yuklab bo‘lmadi. Xatcho‘plar saqlangan.','Questions could not be loaded. Bookmarks were kept.','Вопросы не загрузились. Закладки сохранены.','Sorawlardı júklew múmkin bolmadı. Belgiler saqlandı.');
+ }finally{button.disabled=false;}
+}
+async function eduPsShare(){
+ const L=eduPsL, url='https://geografiyaqdu-del.github.io/eduone-web/';
+ if(typeof navigator.share==='function'){
+  try{await navigator.share({title:'EduOne',url});return;}catch(e){if(e?.name==='AbortError')return;}
+ }
+ if(navigator.clipboard?.writeText){
+  try{await navigator.clipboard.writeText(url);toast(L('Havola nusxalandi.','Link copied.','Ссылка скопирована.','Silteme kóshirildi.'));return;}catch{}
+ }
+ const promptText=L('EduOne havolasini nusxalang:','Copy the EduOne link:','Скопируйте ссылку EduOne:','EduOne siltemesin kóshiriń:');
+ window.prompt(promptText,url);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.edu-profile-settings [data-eps-action], .eps-saved [data-eps-quiz]');
+ if(!b)return;
+ const L=eduPsL;
+ if(b.hasAttribute('data-eps-quiz')&&cur==='edu-profile-saved')return void eduPsReadSaved(b);
+ if(cur!=='profil')return;
+ switch(b.dataset.epsAction){
+  case 'share': void eduPsShare(); break;
+  case 'notifications': toast(L('Yangi bildirishnoma yo‘q.','No new notifications.','Новых уведомлений нет.','Jańa xabarlama joq.')); break;
+  case 'delete': toast(L('Hisobni o‘chirish hozircha mavjud emas.','Account deletion is not available yet.','Удаление аккаунта пока недоступно.','Esaptı óshiriw házir qoljetimli emes.')); break;
+  case 'pending': toast(L('Bu bo‘lim hozircha mavjud emas.','This section is not available yet.','Этот раздел пока недоступен.','Bul bólim házir qoljetimli emes.')); break;
+ }
+});
+
 V.profil=()=>{const u=S.user||{};const dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
  return `<div class="scr fade"><div class="top"><div style="width:40px"></div><h2>${eduProfileLabel("Profil")}</h2><button type="button" class="ib theme-icon" data-theme-toggle aria-label="${dark?'Yorug‘ rejimga o‘tish':'Tungi rejimga o‘tish'}" title="${dark?'Yorug‘ rejim':'Tungi rejim'}">${ic(dark?'moon':'sun',25)}</button></div>
  <div class="hero row" style="gap:14px"><button type="button" id="avatar-btn" class="avatar-pick" aria-label="Profil rasmini tanlash">${avatarSrc()?`<img class="avatar-photo" src="${esc(avatarSrc())}" alt="Profil rasmi">`:esc((u.name||'U')[0])}<span class="avatar-camera" aria-hidden="true">${ic('camera',14)}</span></button><input type="file" id="avatar-file" accept="image/*" hidden><div style="min-width:0;position:relative;z-index:1"><h3 data-i18n-ignore style="font-size:18px">${esc(u.name||'')}</h3><span class="pill" style="background:#FFE9C7;color:#B26A00;margin:6px 0">${esc(eduProfileLabel(u.role||''))}</span></div></div>
@@ -5707,18 +5881,9 @@ V.profil=()=>{const u=S.user||{};const dark=document.documentElement.getAttribut
   </div>
   <p class="sm muted" style="margin:12px 0 0">${eduProfileLabel("Video darslar, testlar va kutubxona tanlagan faningiz bo‘yicha ochiladi.")}</p>
  </div>
- ${adminState.allowed?`<button class="ad-hero" style="width:100%;border:0;text-align:left;margin:10px 0;cursor:pointer" data-go="admin"><span style="font-size:12px;letter-spacing:2px;opacity:.8">EDUONE • ADMIN</span><h2>⚙️ Boshqaruv paneli</h2><span>${eduProfileLabel('Fanlar, darslar, kitoblar, testlar va obunalar')} · 📈 Statistika markazi →</span></button>`:''}
- <div class="sec"><h3>${eduProfileLabel("Sozlamalar")}</h3></div>
- <div class="card list" style="gap:4px;padding:8px 16px">
-  <button class="row sp" style="padding:10px 0" data-go="tilni"><span class="row" style="display:inline-flex;align-items:center;gap:12px">${flag(S.lang)}<span>Til / Language</span></span><span class="muted sm" style="display:inline-flex;align-items:center;gap:8px"><span>${({uz:'O‘zbekcha',kk:'Qaraqalpaqsha',ru:'Русский',en:'English'})[S.lang]||'O‘zbekcha'}</span> ›</span></button>
-  <button class="row sp" style="padding:10px 0" id="edit"><span class="row">${ic('user',20)}Ma'lumotlarni tahrirlash</span>${ic('next',18)}</button>
-  <button class="row sp" style="padding:10px 0;color:#d97706" id="edu-reset-progress"><span class="row"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>Qayta boshlash</span>${ic('next',18)}</button>
-  <button class="row sp" style="padding:10px 0;color:var(--bad)" id="out"><span class="row">${ic('logout',20)}Hisobdan chiqish</span></button>
-
-  <button id="outy" type="button" hidden style="display:none!important"></button>
- </div>
- <div class="hero"><b style="font-size:16px">EduOne Premium</b><p class="sm" style="opacity:.9;margin:6px 0 12px;line-height:1.6">Reklamasiz foydalanish · Cheksiz testlar · AI Ustoz bilan cheksiz suhbat</p><button class="btn" style="background:#fff;color:var(--violet);height:44px;position:relative;z-index:1" data-toast="Premium tez orada">Premiumga o'tish</button></div>
- <p class="sm muted" style="text-align:center;margin:0">"Har kuni bir qadam oldinga – katta natijalarga yetaklaydi!"</p></div>`};
+ ${adminState.allowed?`<button type="button" class="edu-profile-admin-emerald" data-go="admin"><svg class="epa-gear" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="epa-metal" x1="10%" y1="3%" x2="80%" y2="100%"><stop stop-color="#fff9d7"/><stop offset=".23" stop-color="#edb74f"/><stop offset=".39" stop-color="#ad6110"/><stop offset=".56" stop-color="#fff2b4"/><stop offset=".73" stop-color="#edb94e"/><stop offset="1" stop-color="#975917"/></linearGradient><linearGradient id="epa-edge" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="#fff3c1"/><stop offset=".51" stop-color="#efbe58"/><stop offset="1" stop-color="#7f440e"/></linearGradient></defs><path d="M23.8 11.3L26.5 10.5L25.8 3.5L33.8 3.1L34.8 10.4L37.2 11.0L37.5 11.1L40.1 12.2L44.1 6.4L50.4 11.2L46.5 17.4L48.0 19.4L48.1 19.7L49.4 22.2L56.2 20.3L57.9 28.1L51.0 30.3L50.8 32.8L50.8 33.1L50.1 35.8L56.5 38.8L52.8 45.9L46.1 43.1L44.4 44.9L44.1 45.1L41.9 46.8L44.9 53.1L37.5 56.2L34.1 49.8L31.7 50.0L31.3 50.0L28.6 49.9L26.8 56.7L19.2 54.3L20.7 47.1L18.7 45.8L18.4 45.5L16.4 43.6L10.6 47.7L6.3 41.0L12.1 36.5L11.4 34.2L11.4 33.8L11.0 31.0L4.0 30.5L5.0 22.6L12.3 22.8L13.3 20.6L13.5 20.3L15.0 18.0L10.0 13.0L15.9 7.6L21.3 12.5L23.5 11.5ZM31 20a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z" transform="translate(2 4)" fill="#76400e" stroke="#804713" stroke-width="2.2" stroke-linejoin="round" fill-rule="evenodd"/><path d="M23.8 11.3L26.5 10.5L25.8 3.5L33.8 3.1L34.8 10.4L37.2 11.0L37.5 11.1L40.1 12.2L44.1 6.4L50.4 11.2L46.5 17.4L48.0 19.4L48.1 19.7L49.4 22.2L56.2 20.3L57.9 28.1L51.0 30.3L50.8 32.8L50.8 33.1L50.1 35.8L56.5 38.8L52.8 45.9L46.1 43.1L44.4 44.9L44.1 45.1L41.9 46.8L44.9 53.1L37.5 56.2L34.1 49.8L31.7 50.0L31.3 50.0L28.6 49.9L26.8 56.7L19.2 54.3L20.7 47.1L18.7 45.8L18.4 45.5L16.4 43.6L10.6 47.7L6.3 41.0L12.1 36.5L11.4 34.2L11.4 33.8L11.0 31.0L4.0 30.5L5.0 22.6L12.3 22.8L13.3 20.6L13.5 20.3L15.0 18.0L10.0 13.0L15.9 7.6L21.3 12.5L23.5 11.5ZM31 20a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z" fill="url(#epa-metal)" stroke="url(#epa-edge)" stroke-width="1.7" stroke-linejoin="round" fill-rule="evenodd"/><circle cx="31" cy="30" r="13" fill="none" stroke="url(#epa-edge)" stroke-width="1.3"/></svg><span class="epa-copy"><span class="epa-kicker">EDUONE · ADMIN</span><strong class="epa-title">${eduProfileLabel("Boshqaruv paneli")}</strong><span class="epa-sub">${({en:'Content and statistics management',ru:'Управление контентом и статистикой',kk:'Kontent hám statistikanı basqarıw'})[S.lang]||'Kontent va statistika boshqaruvi'}</span></span><svg class="epa-next" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
+ ${eduPsMarkup()}
+ </div>`};
 
 /* ---------- logic ---------- */
 function startTest(){go('edu-test-categories');return;T={i:0,ans:Array(Q.length).fill(null),mark:Array(Q.length).fill(false),left:TOTAL_TIME};clearInterval(timerId);timerId=setInterval(()=>{if(cur!=='test'){return}T.left--;const el=$('#tm');if(el){const mm=String(Math.floor(T.left/60)).padStart(2,'0'),ss=String(T.left%60).padStart(2,'0');el.innerHTML=ic('clock',18)+mm+':'+ss}if(T.left<=0)finish()},1000)}
