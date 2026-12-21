@@ -11,15 +11,22 @@
 <meta name="eduone-auth-recovery" content="V55-supabase-2.112.4-lockless"/>
 <meta name="eduone-v239-shared-lesson-template" content="60-topics-one-immutable-registry"/>
 <meta charset="UTF-8">
-<script src="EduOne_Supabase_Config.js?v=252.1"></script>
+<!-- Same public configuration as EduOne_Supabase_Config.js; included here to avoid a startup request. -->
+<script>
+window.EDUONE_PUBLIC_CONFIG = Object.freeze({
+  url: "https://ziqknnlbtzjevcetnmzr.supabase.co",
+  publishableKey: "sb_publishable_Bi5OQYHj2y031nvKsdTbhQ_jS0H5kSV",
+  enablePilot: true
+});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EduOne V261</title>
-<meta name="eduone-release-version" content="V261">
+<title>EduOne V262</title>
+<meta name="eduone-release-version" content="V262">
 <meta name="eduone-release-base" content="V250">
 <meta name="eduone-banner-art" content="V100-reference-based-scenes-inline-webp">
 <meta name="eduone-release" content="brand-v11-2026-11-06">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: phone-first app shell, scrolling screen + fixed bottom tab bar; indigo→violet brand from the user's mockups */
 :root{
@@ -4701,7 +4708,16 @@ html[data-theme="dark"] #app .edu-reg-gold .rg-option[aria-pressed="false"]{back
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
 
 
-<div class="app" id="app"></div>
+<div class="app" id="app">
+ <main id="edu-startup-fallback" style="min-height:90vh;display:grid;place-items:center;padding:20px;font-family:system-ui,sans-serif">
+  <section style="max-width:28rem;text-align:center;color:#064b38;background:#fff;border:1px solid #dbece4;border-radius:24px;padding:24px">
+   <h1 style="margin:0 0 8px;font-size:30px">EduOne</h1>
+   <p role="status" style="margin:0">Yuklanmoqda…</p>
+   <button type="button" hidden style="margin-top:12px;font:inherit;color:#064b38" onclick="location.reload()">Qayta yuklash</button>
+  </section>
+ </main>
+</div>
+<script>setTimeout(function(){const p=document.querySelector('#edu-startup-fallback');if(p){p.querySelector('[role=status]').textContent='Yuklanish cho‘zildi. Qayta urinib ko‘ring.';p.querySelector('button').hidden=false;}},12000);</script>
 <nav class="tabs" id="tabs" hidden><div class="in" id="tabsIn"></div></nav>
 
 <script>
