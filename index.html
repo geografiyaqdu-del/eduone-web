@@ -13,8 +13,8 @@
 <meta charset="UTF-8">
 <script src="EduOne_Supabase_Config.js?v=252.1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EduOne V258</title>
-<meta name="eduone-release-version" content="V258">
+<title>EduOne V259</title>
+<meta name="eduone-release-version" content="V259">
 <meta name="eduone-release-base" content="V250">
 <meta name="eduone-banner-art" content="V100-reference-based-scenes-inline-webp">
 <meta name="eduone-release" content="brand-v11-2026-11-06">
@@ -5444,12 +5444,20 @@ function eduBirthdayBind(form,draft){
  };
 }
 function eduRegGoldNameParts(u){
- const first=String(u.first_name??'').trim(),last=String(u.last_name??'').trim();
+ const clean=v=>typeof v==='string'?v.trim():'';
+ const first=clean(u.first_name),last=clean(u.last_name);
  if(first&&last)return {first,last};
- // V255 saved the first token as first_name and the remaining tokens as last_name.
- // Use that same historical rule only for EduOne's saved name, not a Google display name.
- const [legacyFirst='',...rest]=String(u.name??'').trim().split(/\s+/u),legacyLast=rest.join(' ');
- return {first:first||(!last||last===legacyLast?legacyFirst:''),last:last||(!first||first===legacyFirst?legacyLast:'')};
+ // A legacy combined name has no reliably recoverable order. Only use two
+ // explicit provider fields from this account when they match the saved name.
+ const metadata=verified?.user_metadata;
+ const given=clean(metadata?.given_name),family=clean(metadata?.family_name);
+ const norm=v=>v.normalize('NFC').replace(/\s+/gu,' ').trim().toLowerCase();
+ const combined=norm(clean(u.name));
+ if(given&&family&&(!first||norm(first)===norm(given))&&(!last||norm(last)===norm(family))&&
+    (combined===norm(given+' '+family)||combined===norm(family+' '+given))){
+  return {first:first||given,last:last||family};
+ }
+ return {first,last};
 }
 function eduRegGoldRefresh(){
  const form=document.getElementById('rf');if(!form)return;
@@ -6518,9 +6526,11 @@ function bind(){
     const owner=verified.id;
     const row={id:owner,first_name,last_name,gender:profile.gen,user_type:profile.role,region:profile.reg,district:profile.tuman,age};
     const columns=Object.keys(row).join(',');
-    const dbResult=await client.from('edu_profiles').upsert(row,{onConflict:'id'}).select(columns).single();
-    if(dbResult.error)throw dbResult.error;
-    if(!dbResult.data||Object.keys(row).some(k=>String(dbResult.data[k])!==String(row[k])))throw new Error('Profile row not confirmed');
+    const {error:writeError}=await client.from('edu_profiles').upsert(row,{onConflict:'id'});
+    if(writeError)throw writeError;
+    if(verified?.id!==owner||S.draft!==d||!form.isConnected)throw new Error('Profile session changed');
+    const dbResult=await client.from('edu_profiles').select(columns).eq('id',owner).single();
+    if(dbResult.error||!dbResult.data||Object.keys(row).some(k=>String(dbResult.data[k])!==String(row[k])))throw new Error('Profile row not confirmed');
     // Do not apply the first account's draft after an account change.
     if(verified?.id!==owner||S.draft!==d||!form.isConnected)throw new Error('Profile session changed');
     const {data:authData,error:authError}=await client.auth.updateUser({data:{eduone:profile}});
@@ -6533,7 +6543,7 @@ function bind(){
     console.warn('EduOne profile save failed');
     form.inert=false;submit.disabled=false;backButton.disabled=false;fail(23);return;
    }
-   S.user={...profile,phone};delete S.draft;eduProfileEntryDraftNames=null;eduRegGoldBackToEmail=false;stack=[];cur='edu-pick';render();toast("Xush kelibsiz, "+first()+"!");
+   S.user={...profile,phone};delete S.draft;eduProfileEntryDraftNames=null;eduRegGoldBackToEmail=false;stack=[];cur='edu-pick';render();toast(({uz:'Profil saqlandi.',kk:'Profil saqlandı.',ru:'Профиль сохранён.',en:'Profile saved.'})[S.lang==='kaa'?'kk':S.lang]||'Profil saqlandi.');
   };
   eduRegGoldRefresh();
  }
