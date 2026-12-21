@@ -13,8 +13,8 @@
 <meta charset="UTF-8">
 <script src="EduOne_Supabase_Config.js?v=252.1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EduOne V257</title>
-<meta name="eduone-release-version" content="V257">
+<title>EduOne V258</title>
+<meta name="eduone-release-version" content="V258">
 <meta name="eduone-release-base" content="V250">
 <meta name="eduone-banner-art" content="V100-reference-based-scenes-inline-webp">
 <meta name="eduone-release" content="brand-v11-2026-11-06">
@@ -5444,9 +5444,12 @@ function eduBirthdayBind(form,draft){
  };
 }
 function eduRegGoldNameParts(u){
- // Never guess where the surname starts, or the order, from an older single string.
- const first=String(u.first_name??''),last=String(u.last_name??'');
- return [first,last].every(Boolean)?{first,last}:{first:'',last:''};
+ const first=String(u.first_name??'').trim(),last=String(u.last_name??'').trim();
+ if(first&&last)return {first,last};
+ // V255 saved the first token as first_name and the remaining tokens as last_name.
+ // Use that same historical rule only for EduOne's saved name, not a Google display name.
+ const [legacyFirst='',...rest]=String(u.name??'').trim().split(/\s+/u),legacyLast=rest.join(' ');
+ return {first:first||(!last||last===legacyLast?legacyFirst:''),last:last||(!first||first===legacyFirst?legacyLast:'')};
 }
 function eduRegGoldRefresh(){
  const form=document.getElementById('rf');if(!form)return;
@@ -5468,7 +5471,6 @@ V.reg=()=>{const u=S.draft||(S.draft={phone:'',reg:'',tuman:'',name:'',role:'Abi
  <form id="rf" novalidate>${input(2,'f-account',u.email||u.phone||'','mail','readonly')}
  <div class="rg-grid">${select(3,'f-reg','pin',REG,u.reg,18)}${select(4,'f-tum','city',DISTRICTS[u.reg]||[],u.tuman,19,!u.reg,u.reg)}</div>
  <div class="rg-grid">${input(5,'f-last',entry.last,'idcard','autocomplete="family-name"')}${input(6,'f-first',entry.first,'person','autocomplete="given-name"')}</div>
- ${u.name&&!parts.first?`<p class="rg-legacy">${copy(25)} <b dir="auto">${esc(u.name)}</b></p>`:''}
  <div class="rg-group" role="group" aria-labelledby="rg-role-label"><div class="rg-label" id="rg-role-label">${copy(7)}</div><div class="rg-grid">${option(8,'studentReader','role','Abituriyent',u.role)}${option(9,'cap','role','Talaba',u.role)}${option(10,'teacherBoard','role',"O'qituvchi",u.role)}${option(11,'bookSearch','role','Qiziquvchi',u.role)}</div></div>
  <div class="rg-grid rg-identity"><div class="rg-group" role="group" aria-labelledby="rg-gen-label"><div class="rg-label" id="rg-gen-label">${copy(12)}</div><div class="rg-grid rg-genders">${option(14,'male','gen','Erkak',u.gen)}${option(15,'female','gen','Ayol',u.gen)}</div></div><div class="rg-age">${eduBirthdayField(u)}</div></div>
  <p id="err" role="alert" hidden></p>
@@ -6495,7 +6497,7 @@ function bind(){
    for(const option of form.querySelectorAll(`[data-${key}]`))option.setAttribute('aria-pressed',String(option===button));
   };
   backButton.onclick=()=>{
-   d.reg=region.value;d.tuman=town.value;d.age=ageInput.value;
+   eduKeepProfileEntryDraft();
    back();
   };
   form.onsubmit=async event=>{
@@ -6503,27 +6505,30 @@ function bind(){
    const submit=form.querySelector('[type=submit]');
    if(submit.disabled)return;
    const first_name=firstName.value.trim(),last_name=lastName.value.trim();
-   const oldFull=String(d.name??'').trim();
-   const keepLegacyName=Boolean(oldFull&&!first_name&&!last_name&&!eduRegGoldNameParts(d).first);
    const phone=d.phone||'',digits=phone.replace(/\D/g,''),age=Number(ageInput.value);
-   const error=phone&&digits.length!==12?24:!region.value?18:!town.value?19:!keepLegacyName&&(!first_name||!last_name)?21:!(age>=7&&age<=90)?22:null;
+   const error=phone&&digits.length!==12?24:!region.value?18:!town.value?19:(!first_name||!last_name)?21:!(age>=7&&age<=90)?22:null;
    if(error!==null){fail(error);return}
    errorBox.hidden=true;
    submit.disabled=true;backButton.disabled=true;form.inert=true;
    const profile={...d,reg:region.value,tuman:town.value,age:ageInput.value};
-   if(!keepLegacyName)Object.assign(profile,{name:first_name+' '+last_name,first_name,last_name});
+   Object.assign(profile,{name:first_name+' '+last_name,first_name,last_name});
    delete profile.phone;
    try{
     if(!client||!verified?.id)throw new Error('Session unavailable');
-    const row={id:verified.id,gender:profile.gen,user_type:profile.role,region:profile.reg,district:profile.tuman,age};
-    // For legacy profiles without explicit name parts, do not overwrite existing name columns.
-    const {id,...fields}=row;
-    const dbResult=keepLegacyName?await client.from('edu_profiles').update(fields).eq('id',id).select('id').maybeSingle():await client.from('edu_profiles').upsert({...row,first_name,last_name},{onConflict:'id'});
+    const owner=verified.id;
+    const row={id:owner,first_name,last_name,gender:profile.gen,user_type:profile.role,region:profile.reg,district:profile.tuman,age};
+    const columns=Object.keys(row).join(',');
+    const dbResult=await client.from('edu_profiles').upsert(row,{onConflict:'id'}).select(columns).single();
     if(dbResult.error)throw dbResult.error;
-    if(keepLegacyName&&!dbResult.data){form.inert=false;submit.disabled=false;backButton.disabled=false;fail(21);lastName.focus();return}
+    if(!dbResult.data||Object.keys(row).some(k=>String(dbResult.data[k])!==String(row[k])))throw new Error('Profile row not confirmed');
+    // Do not apply the first account's draft after an account change.
+    if(verified?.id!==owner||S.draft!==d||!form.isConnected)throw new Error('Profile session changed');
     const {data:authData,error:authError}=await client.auth.updateUser({data:{eduone:profile}});
     if(authError)throw authError;
-    if(authData?.user)verified=authData.user;
+    const saved=authData?.user?.user_metadata?.eduone;
+    if(verified?.id!==owner||S.draft!==d||!form.isConnected||authData?.user?.id!==owner||!saved||
+       ['name','first_name','last_name','reg','tuman','role','gen','age'].some(k=>String(saved[k])!==String(profile[k])))throw new Error('Profile metadata not confirmed');
+    verified=authData.user;
    }catch(error){
     console.warn('EduOne profile save failed');
     form.inert=false;submit.disabled=false;backButton.disabled=false;fail(23);return;
