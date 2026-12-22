@@ -889,19 +889,7 @@ body:has(.edu-catalog) .edu-catalog .edu-card-name {
 @media(max-width:370px){.edu-home-mode{padding:10px 7px;gap:5px}.edu-home-mode-symbol{flex-basis:30px;width:30px;height:30px}.edu-home-mode-copy strong{font-size:12px}.edu-home-focus-art{width:76px;height:76px;flex-basis:76px}}
 </style>
 <style id="edu-v56-activity">
-#edu-act-chart{overflow:hidden}
-#edu-act-period{border:1px solid #dbe3f4;border-radius:10px;padding:8px;background:#f4f7ff;color:#174da8;font-weight:700}
-.edu-act-filters{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0}
-.edu-act-filters button{border:1px solid #c9d9f5;border-radius:10px;background:#f2f6ff;color:#2156a3;padding:8px;font-size:12px;font-weight:700}
-.edu-act-filters button.selected{background:#1768ed;color:#fff}
-.edu-act-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text);margin-bottom:12px}
-.edu-act-legend span{display:inline-flex;align-items:center;gap:5px}
-.edu-act-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
-.edu-act-bars{display:flex;align-items:flex-end;gap:3px;height:160px;overflow:hidden}
-.edu-act-col{min-width:0;flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
-.edu-act-bar{height:125px;width:100%;max-width:32px;display:flex;flex-direction:column-reverse;justify-content:flex-start;overflow:hidden;border-radius:5px 5px 0 0}
-.edu-act-bar i{display:block;width:100%;flex-shrink:0}
-.edu-act-col small{font-size:10px;color:var(--muted)}
+
 </style>
 <style>
 .edu-progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 26px}
@@ -4745,6 +4733,84 @@ html:has(.edu-reg-gold .rg-place-dialog[open]){overflow:hidden}
 }
 #app .edu-reg-gold .rg-place-foot{padding:10px 12px 12px}
 </style>
+<style id="edu-v255-activity-premium">
+/* Scope all changes to the existing activity card. */
+#app #edu-act-chart{padding:0!important;overflow:visible;box-shadow:0 4px 9px #5b3e2330;border:0;background:transparent}
+#edu-act-chart .eact{--eact-surface:#fff;--eact-ink:#14261b;--eact-empty:#e5ebe7;--eact-muted:#4d6055;--eact-total:#004c27;box-sizing:border-box;border:2px solid #eeb126;border-radius:23px;background:linear-gradient(120deg,#fff6a1 0%,#f9be19 16%,#955b09 20%,#fce99b 34%,#ffce46 52%,#aa7615 77%,#fff4ad 87%,#bf7c08 100%);padding:3px 3px 4px;box-shadow:0 3px 0 #92630c,0 6px 10px #5c3a152d;color:var(--eact-ink);position:relative}
+[data-theme="dark"] #edu-act-chart .eact{--eact-surface:#172e25;--eact-ink:#edf9ef;--eact-empty:#31483c;--eact-muted:#c6ddcb;--eact-total:#b9ffd4}
+#edu-act-chart .eact *{box-sizing:border-box}
+#edu-act-chart .eact-head{display:flex;align-items:center;gap:5px;min-height:56px;padding:7px 7px 9px;border-radius:17px 17px 7px 7px;background:radial-gradient(ellipse at 35% -25%,#1bc965,#087138 42%,#00371d 90%);border:1px solid #147843;box-shadow:inset 0 1px 1px #82eb9a;color:white;position:relative}
+#edu-act-chart .eact-head:after{content:"";position:absolute;left:8%;right:8%;height:1px;bottom:5px;background:linear-gradient(90deg,transparent,#ebad30,#fff4af,#ebad30,transparent)}
+#edu-act-chart .eact-head>svg{width:24px;height:24px;flex-shrink:0;filter:drop-shadow(0 2px 1px #0008)}
+#edu-act-chart .eact-head h3{font-size:clamp(12px,3.4vw,17px);line-height:1.22;font-weight:850;color:white!important;text-shadow:0 1px 2px #00260d;margin:0;flex:1;min-width:0}
+#edu-act-chart .eact-period{position:relative;flex-shrink:0;z-index:3}
+#edu-act-chart #edu-act-period{min-height:34px;border:2px solid #edba39;border-radius:12px;background:linear-gradient(#fff,#f6f3e8);color:#10452b;font-weight:850;padding:4px 6px;box-shadow:0 2px 0 #a36c13,inset 0 0 0 1px #fff;white-space:nowrap;font-size:12px}
+#edu-act-chart #edu-act-period-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:106px;display:grid;gap:3px;padding:5px;border:2px solid #e3b128;border-radius:12px;background:var(--eact-surface);box-shadow:0 5px 18px #0004}
+#edu-act-chart #edu-act-period-menu[hidden]{display:none!important}
+#edu-act-chart #edu-act-period-menu button{padding:8px;border-radius:8px;border:1px solid #d6c49b;color:var(--eact-ink);background:var(--eact-surface);font-weight:700;white-space:nowrap}
+#edu-act-chart #edu-act-period-menu button[aria-pressed="true"]{background:linear-gradient(#149b50,#004b2a);color:white;border-color:#f0c456}
+#edu-act-chart .eact-body{background:var(--eact-surface);border-radius:13px 13px 17px 17px;padding:9px 6px 11px}
+#edu-act-chart .edu-act-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px}
+#edu-act-chart .edu-act-filters button{min-height:40px;display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 3px;font-size:clamp(10px,2.9vw,13px);line-height:1.15;border:1px solid #cbbda4;border-radius:11px;color:var(--eact-ink);background:linear-gradient(155deg,var(--eact-surface),var(--eact-empty));box-shadow:0 2px 0 #a59b87,0 3px 4px #0002;overflow-wrap:anywhere}
+#edu-act-chart .edu-act-filters button svg{flex:none;color:#16834b;width:14px;height:14px}
+#edu-act-chart .edu-act-filters button.selected{border:2px solid #f2c84e;color:white!important;background:radial-gradient(ellipse at 30% 0%,#209d53,#00692f 40%,#00361d);box-shadow:inset 0 1px 1px #a7ffc0,0 2px 0 #a67017,0 4px 5px #0002}
+#edu-act-chart .edu-act-filters button.selected svg,#edu-act-chart .edu-act-filters button.selected span{color:#ffe071}
+#edu-act-chart .eact-today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:4px;align-items:center;min-width:0;padding:4px 1px}
+#edu-act-chart .eact-ring{position:relative;width:100%;min-width:0;aspect-ratio:1}
+#edu-act-chart .eact-ring svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px #40210630)}
+#edu-act-chart .eact-ring-center{position:absolute;inset:31% 26%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;line-height:1.08;gap:3px}
+#edu-act-chart .eact-ring-center span{font-size:clamp(9px,2.5vw,12px);font-weight:800;color:var(--eact-ink)}
+#edu-act-chart .eact-ring-center strong{font-size:clamp(11px,3.8vw,17px);color:var(--eact-total);font-weight:900;overflow-wrap:anywhere}
+#edu-act-chart .eact-legend{display:grid;gap:4px;min-width:0;margin:0}
+#edu-act-chart .eact-item{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:3px;min-width:0;padding:4px;border:1px solid #e6b62d;border-radius:9px;background:linear-gradient(150deg,var(--eact-surface),var(--eact-empty));box-shadow:0 2px 0 #b87b16,inset 0 0 0 1px #fff7;color:var(--eact-ink);min-height:25px}
+#edu-act-chart .eact-item i{border-radius:50%;width:12px;height:12px;border:1px solid #0003;box-shadow:inset 0 1px 1px #fff9,0 1px 2px #0004}
+#edu-act-chart .eact-item b{font-size:clamp(9px,2.7vw,13px);line-height:1.1;overflow-wrap:anywhere}
+#edu-act-chart .eact-item strong{background:var(--eact-value);border:1px solid #0002;color:white!important;padding:3px 4px;border-radius:6px;text-align:center;font-size:clamp(8px,2.45vw,11px);line-height:1.12;font-weight:850;text-shadow:0 1px 1px #0009;max-width:66px;overflow-wrap:anywhere}
+#edu-act-chart .eact-week{display:grid;grid-template-columns:minmax(0,3.25fr) minmax(0,1fr);gap:5px;margin-bottom:10px}
+#edu-act-chart .eact-plot,#edu-act-chart .eact-total{border:1px solid #ecb127;border-radius:12px;padding:5px;background:var(--eact-surface);box-shadow:0 2px 0 #b67d16,0 3px 5px #0002}
+#edu-act-chart .eact-plot{display:grid;grid-template-columns:29px minmax(0,1fr);gap:2px;padding-top:10px;font-size:9px;font-weight:700}
+#edu-act-chart .eact-axis{height:112px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;line-height:1;color:var(--eact-muted)}
+#edu-act-chart .eact-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-items:end;min-width:0}
+#edu-act-chart .eact-day{text-align:center;min-width:0}
+#edu-act-chart .eact-stack{height:108px;display:flex;flex-direction:column-reverse;align-items:center;border-bottom:1px solid var(--eact-muted);background:repeating-linear-gradient(to top,transparent 0%,transparent calc(25% - 1px),#8a92864a calc(25% - 1px),#8a92864a 25%)}
+#edu-act-chart .eact-stack i{display:block;width:75%;max-width:26px;flex-shrink:0;border-radius:3px 3px 0 0;box-shadow:inset 0 1px 2px #fff8,inset -2px 0 3px #0003;min-height:0}
+#edu-act-chart .eact-day>span{font-size:clamp(7px,2.1vw,10px);line-height:1.25;white-space:nowrap;display:block;padding-top:3px;color:var(--eact-ink)}
+#edu-act-chart .eact-total{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;min-width:0;padding:4px}
+#edu-act-chart .eact-total>svg{width:31px;height:31px;filter:drop-shadow(0 2px 1px #93610065)}
+#edu-act-chart .eact-total b{font-size:clamp(9px,2.5vw,13px);line-height:1.15;overflow-wrap:anywhere}
+#edu-act-chart .eact-total strong{background:linear-gradient(#1ca253,#046230,#003c20);border:2px solid #eeb929;color:white;border-radius:13px;padding:7px 3px;width:100%;font-size:clamp(10px,3vw,15px);box-shadow:0 2px 0 #996a16;overflow-wrap:anywhere}
+#edu-act-chart .eact-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#edu-act-chart .eact-tiles .eact-item{display:flex;flex-direction:column;padding:7px 2px;gap:4px;text-align:center}
+#edu-act-chart .eact-tiles .eact-item i{width:16px;height:16px}
+#edu-act-chart .eact-tiles .eact-item strong{background:linear-gradient(#0ba547,#004b25);max-width:none;min-width:65%;font-size:10px}
+@media(min-width:500px){#edu-act-chart .eact-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}#edu-act-chart .eact-item{min-height:34px}#edu-act-chart .eact-today{gap:10px}#edu-act-chart .eact-head h3{font-size:18px}}
+@media(max-width:345px){#edu-act-chart .eact-head>svg{width:20px}#edu-act-chart .eact-head{padding-left:4px;padding-right:4px}#edu-act-chart .eact-today{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}#edu-act-chart .eact-item{gap:2px;padding:3px;grid-template-columns:10px minmax(0,1fr) auto}#edu-act-chart .eact-item i{width:10px;height:10px}#edu-act-chart .eact-plot{grid-template-columns:25px minmax(0,1fr)}}
+
+/* Only the two approved activity controls: inline vector artwork. */
+#edu-act-chart #edu-act-period{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px;min-height:35px;box-shadow:0 2px 0 #a36c13,inset 0 0 0 1px #fff6ad,0 -1px 0 #fff5b6}
+#edu-act-chart #edu-act-period .eact-date-icon{width:19px;height:19px;flex:0 0 19px}
+#edu-act-chart #edu-act-period .eact-down-icon{width:18px;height:18px;flex:0 0 18px}
+#edu-act-chart #edu-act-period .eact-period-label{white-space:nowrap}
+#edu-act-chart .edu-act-filters button[data-edu-act-filter="all"] .eact-layers-icon{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 2px 1px #38230066)}
+@media(max-width:345px){#edu-act-chart #edu-act-period{gap:3px;padding:4px}#edu-act-chart #edu-act-period .eact-date-icon{width:17px;height:17px;flex-basis:17px}#edu-act-chart #edu-act-period .eact-down-icon{width:17px;height:17px;flex-basis:17px}#edu-act-chart .edu-act-filters button[data-edu-act-filter="all"] .eact-layers-icon{width:23px;height:23px;flex-basis:23px}}
+
+/* Today only: improve readability without changing data, colors or weekly view. */
+#edu-act-chart .eact-today{grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
+#edu-act-chart .eact-today .eact-ring-center{inset:26% 24%;gap:3px}
+#edu-act-chart .eact-today .eact-ring-center span{font-size:clamp(10px,2.85vw,13px);font-weight:850;line-height:1.08}
+#edu-act-chart .eact-today .eact-ring-center strong{font-size:clamp(12.5px,4.15vw,19px);font-weight:950;line-height:1.07;overflow-wrap:normal}
+#edu-act-chart .eact-today .eact-legend{grid-auto-rows:1fr;align-items:stretch}
+#edu-act-chart .eact-today .eact-item{grid-template-columns:15px minmax(0,1fr) auto;gap:3px;padding:4px 3px;min-height:27px}
+#edu-act-chart .eact-today .eact-item i{width:15px;height:15px}
+#edu-act-chart .eact-today .eact-item b{font-size:clamp(10px,2.95vw,14px);font-weight:850;line-height:1.12}
+#edu-act-chart .eact-today .eact-item strong{font-size:clamp(9.5px,2.75vw,12px);font-weight:900;padding:3px;max-width:clamp(44px,15vw,66px);overflow-wrap:normal}
+@media(max-width:345px){
+ #edu-act-chart .eact-today{grid-template-columns:minmax(0,1.10fr) minmax(0,1fr)}
+ #edu-act-chart .eact-today .eact-item{grid-template-columns:13px minmax(0,1fr) auto;gap:2px;padding:3px 2px}
+ #edu-act-chart .eact-today .eact-item i{width:13px;height:13px}
+ #edu-act-chart .eact-today .eact-item strong{padding:3px 2px;max-width:52px}
+}
+</style>
 </head>
 <body>
 <div id="edu-v202-backdrop" aria-hidden="true"></div>
@@ -5371,7 +5437,7 @@ async function eduResetLearningProgress(){
    if(check.error||check.data?.length){alert('Serverdagi faoliyatni tozalashga ruxsat yo‘q. Natijalar qayta paydo bo‘lmasligi uchun administratorga murojaat qiling. Hozircha qayta boshlash bajarilmadi.');return;}
   }catch(e){alert('Serverdagi faoliyatni tozalab bo‘lmadi. Qayta boshlash bajarilmadi.');return;}
  }
- const keys=[eduProgressKey(),eduRetrySavedKey(),eduActKey()];
+ const keys=[eduProgressKey(),eduRetrySavedKey(),eduActKey(),eduActNewKey()];
  for(const k of keys){try{localStorage.removeItem(k)}catch(e){}}
  // Reset only learning metrics; retain user, subscription, language, subject and exam date.
  S.xp=0;S.tests=0;S.last=null;
@@ -5897,107 +5963,182 @@ function eduProfileLabel(key){
  return table?.[key]||key;
 }
 
-/* EduOne V56 — haqiqiy faoliyat, uch rang, kunlik yig'indi.
-   Saqlash: brauzerda darhol, Supabase'ga sessiya bo'lsa uzatiladi. */
-const eduActTypes={video:'#1677F2',test:'#16A46A',book:'#F59E0B'};
-let eduActFilter='all',eduActPeriod=7,eduActData=[],eduActLast=Date.now(),eduActBusy=false,eduActInteraction=Date.now();
-['pointerdown','keydown','scroll','touchmove'].forEach(ev=>document.addEventListener(ev,()=>{eduActInteraction=Date.now()},{passive:true}));
-function eduActUser(){return String(S.user?.id||S.user?.email||'guest')}
-function eduActKey(){return 'eduone_activity_v56_'+eduActUser()}
-function eduActLocal(){try{return JSON.parse(localStorage.getItem(eduActKey())||'{}')}catch{return {}}}
-function eduActSaveLocal(data){try{localStorage.setItem(eduActKey(),JSON.stringify(data))}catch{}}
+/* Activity V255 — historical V56 rows are read without mutation; new intervals
+   are local, owner-scoped, and separate so remote history cannot double-count.
+   Server persistence is a separate, not-yet-approved database change. */
+const eduActKinds=['video','test','book','notes','slide','ai'];
+const eduActTypes={video:['#81ff85','#00a83d','#00541f'],test:['#fff7a3','#ffc400','#a56500'],book:['#ff9891','#f32028','#8d0016'],notes:['#8edcff','#0088ef','#0045a5'],slide:['#f1b0ff','#9c36df','#4d0988'],ai:['#a1ffff','#00bfc0','#006b73']};
+let eduActFilter='all',eduActPeriod=1,eduActData=[],eduActDataOwner='',eduActBusy=false,eduActQueue={};
+let eduActInteraction=Date.now(),eduActPrev=null,eduActPrevWall=Date.now(),eduActPrevMono=performance.now(),eduActWriting=false;
+const eduActFrameDocuments=new WeakSet();
+const eduActL=(uz,en,ru,kk)=>({uz,en,ru,kk,kaa:kk})[S.lang]||uz;
+function eduActUser(){return String(verified?.id||'')}
+function eduActKey(){return 'eduone_activity_v56_'+String(S.user?.id||S.user?.email||'guest')}
+function eduActNewKey(owner=eduActUser()){return 'eduone_activity_v255_intervals_'+owner}
+function eduActRead(key,fallback){try{const x=JSON.parse(localStorage.getItem(key)||'null');return x&&typeof x==='object'&&!Array.isArray(x)?x:fallback}catch{return fallback}}
 function eduActDay(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function eduActContext(){
- if(!verified||!S.user||document.hidden)return null;
- const typ=(cur==='test'||cur==='edu-quiz'||cur==='edu-test-list')?'test':
- (cur==='edu-lesson')?'video':
- (cur==='edu-book'||cur==='edu-my-section')?'book':null;
- if(!typ)return null;
- // Video va kitobda foydalanuvchi faolligini tekshiramiz.
- if(typ==='video'){
-  const media=[...document.querySelectorAll('video')];
-  if(!media.some(v=>!v.paused&&!v.ended&&v.readyState>=2))return null;
+ if(!verified?.id||!S.user||document.hidden||!document.hasFocus())return null;
+ const overlay=document.getElementById('edu-v212-lesson');
+ if(overlay?.querySelector('.pop'))return null; // unavailable-content dialog is not study
+ const root=overlay||document.getElementById('app');
+ if(!root)return null;
+ const shown=el=>el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+ const activeVideo=[...root.querySelectorAll('video')].some(v=>shown(v)&&!v.paused&&!v.ended&&!v.seeking&&v.readyState>=3&&v.playbackRate>0);
+ let typ=null;
+ const material=root.querySelector('[data-edu-activity-material]');
+ if(activeVideo&&(overlay||['edu-lesson','edu-book','edu-my-section'].includes(cur)||shown(material)))typ='video';
+ else if(shown(material)&&['book','notes','slide','test','ai'].includes(material.dataset.eduActivityMaterial))typ=material.dataset.eduActivityMaterial;
+ else if(cur==='edu-lesson'&&!overlay&&eduCatalog.lessons.find(x=>x.id===eduCatalog.item)?.summary?.trim())typ='notes';
+ else if(!overlay&&cur==='edu-quiz'&&!eduQuizState.finished&&!eduQuizState.busy&&eduQuizState.questions.length)typ='test';
+ else if(!overlay&&cur==='test'&&T)typ='test';
+ else if(!overlay&&cur==='edu-progress-detail'&&eduProgressScreen==='errors'&&!eduRetry.done&&eduRetry.items.length&&root.querySelector('.edu-retry-screen:not(.edu-v62-results)'))typ='test';
+ else if(!overlay&&cur==='edu-pilot-test'){
+  try{const d=root.querySelector('#edu-pilot-frame')?.contentDocument;
+   if(d&&!eduActFrameDocuments.has(d)){
+    eduActFrameDocuments.add(d);
+    // Actual certificate interaction occurs inside the existing same-origin frame.
+    for(const ev of ['pointerdown','keydown','scroll','touchmove'])d.addEventListener(ev,()=>{if(cur==='edu-pilot-test'&&!document.hidden)eduActInteraction=Date.now()},{passive:true,capture:true});
+   }
+   if(d?.querySelector('.edu-cert-options, [data-edu-answer]')&&!d.querySelector('.edu-cert-result'))typ='test';
+  }catch{}
  }
- if(typ==='book'&&Date.now()-eduActInteraction>90000)return null;
- const isLang=(typeof eduReadHomeMode==='function'&&eduReadHomeMode()==='til');
- const ch=isLang?eduReadLanguageChoice():eduReadChoice();
- return {typ,kind:isLang?'language':'subject',item:String(ch?.id||'')};
+ else if(!overlay&&cur==='ai'&&root.querySelector('#af'))typ='ai';
+ if(!typ||typ!=='video'&&Date.now()-eduActInteraction>90000)return null;
+ // Use the actual material's subject when available; never infer AI context
+ // from the last home tab because the AI view is general-purpose.
+ let kind='unbound',item='';
+ if(typ!=='ai'){
+  const choice=eduReadChoice(),lang=eduReadLanguageChoice();
+  let explicit=material?.dataset.eduActivityContext||'';
+  const langMode=explicit==='language'||(!explicit&&!overlay&&eduReadHomeMode()==='til'&&!['edu-quiz','edu-pilot-test','edu-progress-detail','edu-my-section','edu-lesson','edu-book'].includes(cur));
+  const c=langMode?lang:choice;
+  if(c?.id&&((langMode&&c.type==='til')||(!langMode&&c.type==='fan'))){
+   kind=langMode?'language':'subject';item=String(c.id);
+  }
+  const table=cur==='edu-lesson'?'lessons':cur==='edu-book'?'books':cur==='edu-quiz'?'quizzes':null;
+  const content=table&&eduCatalog[table]?.find(x=>x.id===eduCatalog.item);
+  if(content?.subject_id){kind='subject';const match=eduVisibleSubjects().find(x=>String(eduSubjectId(x))===String(content.subject_id));item=String(match?.id||('db:'+content.subject_id));}
+ }
+ return {owner:eduActUser(),typ,kind,item,route:cur+':'+(overlay?.dataset.v244LessonId||eduCatalog?.item||'')};
 }
-function eduActAdd(typ,sec,kind,item){
- const day=eduActDay(),v=eduActLocal(),key=[day,kind,item,typ].join('|');
- v[key]=(v[key]||0)+sec;eduActSaveLocal(v);
+function eduActRecord(ctx,start,end){
+ if(!ctx||end<=start||ctx.owner!==eduActUser())return;
+ const write=()=>{
+  if(ctx.owner!==eduActUser())return;
+  const key=eduActNewKey(ctx.owner),ledger=eduActRead(key,{until:0,rows:{}}),rows=ledger.rows&&typeof ledger.rows==='object'?ledger.rows:{};
+  let t=Math.max(start,Number(ledger.until)||0);
+  while(t<end){const day=eduActDay(new Date(t)),next=new Date(t);next.setHours(24,0,0,0);const stop=Math.min(end,next.getTime());if(stop<=t)break;
+   const k=[day,ctx.kind,ctx.item,ctx.typ].join('|');rows[k]=(Number(rows[k])||0)+stop-t;t=stop;}
+  try{localStorage.setItem(key,JSON.stringify({until:Math.max(end,Number(ledger.until)||0),rows}))}catch(e){console.warn('Activity storage unavailable',e?.name)}
+ };
+ // A shared owner lock and last recorded endpoint prevent overlapping tabs.
+ if(navigator.locks?.request){if(eduActWriting)return;eduActWriting=true;
+  navigator.locks.request('eduone-activity-'+ctx.owner,{ifAvailable:true},lock=>{if(lock)write()}).catch(()=>{}).finally(()=>eduActWriting=false);
+ }else write();
 }
+function eduActTick(stop=false){
+ const now=Date.now(),mono=performance.now(),gap=mono-eduActPrevMono,wall=now-eduActPrevWall;
+ const ctx=stop?null:eduActContext();
+ const prior=eduActPrev;
+ // Only consecutive observations of the same visible active material count.
+ // Long suspension or wall-clock change is discarded, not billed.
+ if(prior&&ctx&&JSON.stringify(prior)===JSON.stringify(ctx)&&gap>0&&gap<=2500&&wall>0&&Math.abs(wall-gap)<1000)eduActRecord(prior,eduActPrevWall,now);
+ eduActPrev=ctx;eduActPrevWall=now;eduActPrevMono=mono;
+}
+['pointerdown','keydown','scroll','touchmove'].forEach(ev=>document.addEventListener(ev,()=>{eduActInteraction=Date.now()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{eduActTick(true);if(!document.hidden){eduActInteraction=Date.now();eduActSync()}});
+window.addEventListener('blur',()=>eduActTick(true));window.addEventListener('pagehide',()=>eduActTick(true));
+window.addEventListener('focus',()=>{eduActTick(true);eduActInteraction=Date.now()});
+setInterval(()=>eduActTick(),1000);
 async function eduActSync(){
- if(eduActBusy||!client||!verified||!S.user?.id)return;
+ const owner=eduActUser();if(!owner||!client||!S.user||eduActBusy)return;
  eduActBusy=true;
  try{
-  const {data,error}=await client.from('edu_activity_daily').select('activity_date,category,context_type,context_id,seconds').eq('user_id',S.user.id).gte('activity_date',eduActDay(new Date(Date.now()-35*86400000)));
-  if(!error){eduActData=data||[];if(cur==='profil')eduActUpdateChart()}
- }catch(e){console.warn('EduOne activity sync:',e)}
+  const since=new Date();since.setDate(since.getDate()-35);
+  const {data,error}=await client.from('edu_activity_daily').select('activity_date,category,context_type,context_id,seconds').eq('user_id',owner).gte('activity_date',eduActDay(since));
+  if(!error&&eduActUser()===owner){eduActData=data||[];eduActDataOwner=owner;if(cur==='profil'&&!document.querySelector('#edu-act-period-menu:not([hidden])'))eduActUpdateChart()}
+ }catch(e){console.warn('Activity history read unavailable',e?.code||'')}
  finally{eduActBusy=false}
 }
-async function eduActSend(typ,sec,kind,item){
- if(!client||!verified||!S.user?.id||!sec)return;
- try{
-  const {error}=await client.rpc('edu_activity_add',{p_category:typ,p_context_type:kind,p_context_id:item||'',p_seconds:sec});
-  if(!error)eduActSync();
- }catch(e){console.warn('Activity save:',e)}
-}
-let eduActQueue={};
-function eduActTick(){
- const now=Date.now(),delta=Math.min(15,Math.max(0,(now-eduActLast)/1000));eduActLast=now;
- const ctx=eduActContext();
- if(!ctx||delta<1)return;
- const sec=Math.round(delta);
- eduActAdd(ctx.typ,sec,ctx.kind,ctx.item);
- const key=[ctx.typ,ctx.kind,ctx.item].join('|');
- eduActQueue[key]=(eduActQueue[key]||0)+sec;
- if(eduActQueue[key]>=30){const n=eduActQueue[key];eduActQueue[key]=0;eduActSend(ctx.typ,n,ctx.kind,ctx.item)}
- if(cur==='profil')eduActUpdateChart();
-}
-setInterval(eduActTick,10000);
-document.addEventListener('visibilitychange',()=>{eduActLast=Date.now();if(!document.hidden)eduActSync()});
 function eduActTotals(){
- const local=eduActLocal(),map={};
- // Remote rows are authoritative where available, local is a fallback for offline use.
- for(const r of eduActData){
-  const k=[r.activity_date,r.context_type,r.context_id,r.category].join('|');
-  map[k]=Number(r.seconds)||0;
+ const owner=eduActUser(),map={};if(!owner||!S.user)return map;
+ // V56 may have used email instead of auth UUID. Preserve both historical
+ // forms without adding duplicate copies of the same day/category.
+ for(const key of new Set([eduActKey(),'eduone_activity_v56_'+owner,'eduone_activity_v56_'+String(verified.email||'')].filter(k=>!k.endsWith('guest')&&!k.endsWith('_')))){
+  for(const [k,v] of Object.entries(eduActRead(key,{})))if(Number.isFinite(Number(v))&&Number(v)>=0)map[k]=Math.max(map[k]||0,Number(v));
  }
- for(const [k,v] of Object.entries(local))map[k]=Math.max(map[k]||0,Number(v)||0);
+ if(eduActDataOwner===owner)for(const r of eduActData){const k=[r.activity_date,r.context_type,r.context_id,r.category].join('|');map[k]=Math.max(map[k]||0,Number(r.seconds)||0)}
+ const ledger=eduActRead(eduActNewKey(owner),{rows:{}});
+ for(const [k,v] of Object.entries(ledger.rows||{}))if(Number.isFinite(Number(v))&&v>=0)map[k]=(map[k]||0)+Number(v)/1000;
  return map;
 }
-function eduActChart(){
+function eduActNames(){return {video:eduActL('Video','Video','Видео','Video'),test:eduActL('Test','Test','Тест','Test'),book:eduActL('Darslik','Textbook','Учебник','Sabaqlıq'),notes:eduActL('Konspekt','Notes','Конспект','Konspekt'),slide:eduActL('Slayd','Slides','Слайды','Slayd'),ai:eduActL('AI Ustoz','AI Tutor','ИИ-учитель','AI Ustaz')}}
+function eduActFormat(n,short=false){
+ const sec=Math.max(0,Math.floor(n)),m=Math.floor(sec/60),h=Math.floor(m/60);
+ const hr=eduActL('soat','h','ч','saat'),mn=eduActL(short?'daq':'daqiqa','min','мин',short?'min':'minut'),ss=eduActL('soniya','sec','сек','sekund');
+ return h?h+' '+hr+(m%60?' '+m%60+' '+mn:''):m?m+' '+mn:sec?sec+' '+ss:'0 '+mn;
+}
+function eduActSeries(){
  const d=eduActTotals(),days=[],count=eduActPeriod;
- const isLang=eduActFilter==='language',choice=isLang?eduReadLanguageChoice():eduReadChoice();
- const contextId=String(choice?.id||'');
- for(let i=count-1;i>=0;i--){
-  const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()-i);
-  const key=eduActDay(date),a={date:key,video:0,test:0,book:0};
-  for(const [k,n] of Object.entries(d)){
-   const [dt,kind,item,typ]=k.split('|');
-   if(dt!==key||!a.hasOwnProperty(typ))continue;
-   if(eduActFilter!=='all'&&(kind!==eduActFilter||item!==contextId))continue;
-   a[typ]+=n;
-  }
-  days.push(a);
+ const ch=eduActFilter==='language'?eduReadLanguageChoice():eduReadChoice();
+ const normalize=x=>String(x||'').replace(/^db:/,'');
+ for(let i=count-1;i>=0;i--){const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()-i);
+  const day=eduActDay(date),a=Object.fromEntries(eduActKinds.map(k=>[k,0]));
+  for(const [k,n] of Object.entries(d)){const [dt,kind,item,typ]=k.split('|');if(dt!==day||!Object.hasOwn(a,typ)||!Number.isFinite(n)||n<0)continue;
+   if(eduActFilter!=='all'&&(kind!==eduActFilter||!ch?.id||normalize(item)!==normalize(ch.id)))continue;a[typ]+=n;}
+  days.push({date,day,a,total:Object.values(a).reduce((x,y)=>x+y,0)});
  }
- const max=Math.max(60,...days.map(x=>x.video+x.test+x.book));
- const sums={video:0,test:0,book:0};days.forEach(x=>Object.keys(sums).forEach(k=>sums[k]+=x[k]));
- const fmt=n=>n>=3600?`${Math.floor(n/3600)} soat ${Math.round(n%3600/60)} daq`:`${Math.round(n/60)} daq`;
- const names={video:'Video',test:'Test',book:'Kitob'};
- return `<div class="row sp" style="gap:10px;align-items:center;flex-wrap:wrap"><b>Faoliyat grafigi</b><select id="edu-act-period" aria-label="Davr"><option value="7" ${count===7?'selected':''}>7 kun</option><option value="30" ${count===30?'selected':''}>30 kun</option></select></div>
- <div class="edu-act-filters">${[['all','Hammasi'],['subject','Mening fanim'],['language','Chet tilim']].map(([v,t])=>`<button type="button" data-edu-act-filter="${v}" class="${eduActFilter===v?'selected':''}">${t}</button>`).join('')}</div>
- <div class="edu-act-legend">${Object.keys(sums).map(k=>`<span><i style="background:${eduActTypes[k]}"></i>${names[k]}: ${fmt(sums[k])}</span>`).join('')}</div>
- <div class="edu-act-bars">${days.map((x,i)=>{const total=x.video+x.test+x.book;return `<div class="edu-act-col" title="${x.date}: ${fmt(total)}"><div class="edu-act-bar">${['video','test','book'].map(k=>`<i style="height:${x[k]/max*100}%;background:${eduActTypes[k]}"></i>`).join('')}</div><small>${count===7?['Ya','Du','Se','Ch','Pa','Ju','Sh'][new Date(x.date+'T12:00:00').getDay()]:i%5===0?x.date.slice(8):''}</small></div>`}).join('')}</div>
- <p class="sm muted" style="margin:10px 0 0">Jami: ${fmt(Object.values(sums).reduce((a,b)=>a+b,0))}. Faqat ochilgan o‘quv materiallaridagi faol vaqt hisoblanadi. Ma’lumot bo‘lmasa 0 ko‘rsatiladi.</p>`;
+ const sums=Object.fromEntries(eduActKinds.map(k=>[k,days.reduce((acc,d)=>acc+d.a[k],0)]));
+ return {days,sums,total:Object.values(sums).reduce((x,y)=>x+y,0)};
 }
-function eduActUpdateChart(){
+function eduActPercentages(sums,total){
+ const raw=eduActKinds.map(k=>total?sums[k]/total*100:0),floor=raw.map(Math.floor);
+ if(total){let remaining=100-floor.reduce((a,b)=>a+b,0);raw.map((n,i)=>({i,r:n-floor[i]})).sort((a,b)=>b.r-a.r).slice(0,remaining).forEach(x=>floor[x.i]++)}
+ return floor;
+}
+const eduActGradient=k=>{const c=eduActTypes[k];return 'linear-gradient(145deg,'+c[0]+' 0%,'+c[1]+' 30%,'+c[1]+' 58%,'+c[2]+' 96%)'};
+function eduActDonut(sums,total){
+ const p=eduActPercentages(sums,total),names=eduActNames(),r=77,c=110, circumference=2*Math.PI*r;let offset=0;
+ const defs=eduActKinds.map(k=>{const a=eduActTypes[k];return '<linearGradient id="act-'+k+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a[0]+'"/><stop offset=".38" stop-color="'+a[1]+'"/><stop offset="1" stop-color="'+a[2]+'"/></linearGradient>'}).join('');
+ const arcs=eduActKinds.map((k,i)=>{const fraction=total?sums[k]/total:0;if(!fraction)return '';
+  const len=fraction*circumference,start=offset,ang=(start+len/2)/r-Math.PI/2;offset+=len;
+  const attr='cx="110" cy="110" r="77" fill="none" stroke-dasharray="'+len+' '+Math.max(0,circumference-len)+'" stroke-dashoffset="'+(-start)+'" transform="rotate(-90 110 110)"';
+  const [,,dark]=eduActTypes[k];const label=p[i]>=5?'<text x="'+(c+r*Math.cos(ang))+'" y="'+(c+r*Math.sin(ang)+4)+'" text-anchor="middle" font-size="15" font-weight="950" fill="#fff" stroke="#0005" stroke-width=".6" paint-order="stroke">'+p[i]+'%</text>':'';
+  return '<g><title>'+esc(names[k]+': '+p[i]+'% · '+eduActFormat(sums[k]))+'</title><circle '+attr+' stroke="'+dark+'" stroke-width="44"/><circle '+attr+' stroke="url(#act-'+k+')" stroke-width="40"/><circle cx="110" cy="110" r="95" fill="none" stroke="#ffffff88" stroke-width="1.5" stroke-dasharray="'+(fraction*2*Math.PI*95)+' '+((1-fraction)*2*Math.PI*95)+'" stroke-dashoffset="'+(-start*95/r)+'" transform="rotate(-90 110 110)"/>'+label+'</g>';
+ }).join('');
+ return '<div class="eact-ring"><svg viewBox="4 4 212 212" role="img" aria-label="'+esc(eduActKinds.map((k,i)=>names[k]+' '+p[i]+'%').join(', '))+'"><defs>'+defs+'</defs><circle cx="110" cy="110" r="77" stroke="var(--eact-empty)" stroke-width="44" fill="none"/>'+arcs+'<circle cx="110" cy="110" r="54" stroke="#d8c6a2" stroke-width="2" fill="var(--eact-surface)"/></svg><div class="eact-ring-center"><span>'+eduActL('Jami faoliyat','Total activity','Всего','Jámi belsendilik')+'</span><strong>'+esc(eduActFormat(total))+'</strong></div></div>';
+}
+function eduActWeek(days,total){
+ const max=Math.max(60,...days.map(d=>d.total)),step=max<=300?60:max<=1800?300:max<=3600?600:max<=10800?1800:3600;
+ const scale=Math.ceil(max/(step*4))*step*4;
+ const weekdays=eduActL(['Ya','Du','Se','Ch','Pa','Ju','Sh'],['Su','Mo','Tu','We','Th','Fr','Sa'],['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],['Je','Du','Se','Shá','Pi','Ju','Sh']);
+ const labels=[4,3,2,1,0].map(n=>'<span>'+esc(n?eduActFormat(scale*n/4,true):'0')+'</span>').join('');
+ return '<div class="eact-week"><div class="eact-plot"><div class="eact-axis">'+labels+'</div><div class="eact-days">'+days.map(d=>'<div class="eact-day" aria-label="'+esc(d.day+' '+eduActFormat(d.total))+'"><div class="eact-stack">'+eduActKinds.map(k=>d.a[k]>0?'<i title="'+esc(eduActNames()[k]+': '+eduActFormat(d.a[k]))+'" style="height:'+d.a[k]/scale*100+'%;background:'+eduActGradient(k)+'"></i>':'').join('')+'</div><span>'+weekdays[d.date.getDay()]+'<br>'+d.day.slice(8)+'.'+d.day.slice(5,7)+'</span></div>').join('')+'</div></div><aside class="eact-total"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#ffd65f" stroke="#a26a00" stroke-width="3"/><circle cx="20" cy="20" r="13" fill="#fff1b3" stroke="#e0ae28" stroke-width="1"/><path d="M20 10v10l7 4" fill="none" stroke="#9d6200" stroke-width="3" stroke-linecap="round"/></svg><b>'+eduActL('Jami faoliyat','Total activity','Всего','Jámi belsendilik')+'</b><strong>'+esc(eduActFormat(total))+'</strong></aside></div>';
+}
+function eduActChart(){
+ const {days,sums,total}=eduActSeries(),names=eduActNames(),today=eduActL('Bugun','Today','Сегодня','Búgin'),week=eduActL('7 kun','7 days','7 дней','7 kún'),L=eduActL;
+ const icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20h5V10H4zm8 0h5V6h-5zm8 0h5V2h-5z" fill="#ffdf60" stroke="#d69300" stroke-width=".8"/><path d="M3 23c1 9 25 8 27-10" fill="none" stroke="#ffd75a" stroke-width="3" stroke-linecap="round"/></svg>';
+ const calendarIcon='<svg class="eact-date-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="#08542c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5M17 3v5M3 10h18"/></g></svg>';
+ const downIcon='<svg class="eact-down-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4.5 8 7.5 7.5L19.5 8" fill="none" stroke="#08542c" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const layersIcon='<svg class="eact-layers-icon" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><defs><linearGradient id="act-layers-gold" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#fffad0"/><stop offset=".23" stop-color="#fff1a1"/><stop offset=".58" stop-color="#ffd13c"/><stop offset="1" stop-color="#e99800"/></linearGradient><linearGradient id="act-layers-edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd970"/><stop offset=".45" stop-color="#e7a300"/><stop offset="1" stop-color="#8c4800"/></linearGradient></defs><g stroke-linejoin="round"><path d="M4 27 21 18 38 27v3L21 39 4 30z" fill="url(#act-layers-edge)" stroke="#704000" stroke-width=".85"/><path d="m4 27 17-9 17 9-17 9z" fill="url(#act-layers-gold)" stroke="#fff6c2" stroke-width=".8"/><path d="M4 19 21 10 38 19v3L21 31 4 22z" fill="url(#act-layers-edge)" stroke="#704000" stroke-width=".85"/><path d="m4 19 17-9 17 9-17 9z" fill="url(#act-layers-gold)" stroke="#fff6c2" stroke-width=".8"/><path d="M4 11 21 2 38 11v3L21 23 4 14z" fill="url(#act-layers-edge)" stroke="#704000" stroke-width=".85"/><path d="M4 11 21 2l17 9-17 9z" fill="url(#act-layers-gold)" stroke="#ffefb0" stroke-width="1"/><path d="M5 11 21 3l16 8M5 19l16 8 16-8M5 27l16 8 16-8" fill="none" stroke="#fff9d0" stroke-width="1.2" stroke-linecap="round"/></g></svg>';
+ const filters=[['all',L('Hammasi','All','Все','Hámmesi'),'layers'],['subject',L('Mening fanim','My subject','Мой предмет','Meniń pánim'),'book'],['language',L('Chet tilim','My language','Мой язык','Shet tilim'),'globe']];
+ const legend='<div class="eact-legend '+(eduActPeriod===7?'eact-tiles':'')+'">'+eduActKinds.map(k=>'<div class="eact-item"><i style="background:'+eduActGradient(k)+'"></i><b>'+esc(names[k])+'</b><strong style="--eact-value:'+eduActGradient(k)+'">'+esc(eduActFormat(sums[k],eduActPeriod===7))+'</strong></div>').join('')+'</div>';
+ return '<div class="eact" data-i18n-ignore><header class="eact-head">'+icon+'<h3>'+L('EduOne’dagi faoliyatingiz','Your EduOne activity','Ваша активность в EduOne','EduOne-daǵı belsendiligińiz')+'</h3><div class="eact-period"><button type="button" id="edu-act-period" aria-expanded="false">'+calendarIcon+'<span class="eact-period-label">'+esc(eduActPeriod===1?today:week)+'</span>'+downIcon+'</button><div id="edu-act-period-menu" hidden>'+[[1,today],[7,week]].map(([v,t])=>'<button type="button" data-edu-act-period="'+v+'" aria-pressed="'+(v===eduActPeriod)+'">'+esc(t)+'</button>').join('')+'</div></div></header><div class="eact-body"><div class="edu-act-filters" role="group">'+filters.map(([v,t,i])=>'<button type="button" data-edu-act-filter="'+v+'" aria-pressed="'+(v===eduActFilter)+'" class="'+(v===eduActFilter?'selected':'')+'">'+(i==='layers'?layersIcon:ic(i,16))+'<b>'+esc(t)+'</b></button>').join('')+'</div>'+(eduActPeriod===1?'<div class="eact-today">'+eduActDonut(sums,total)+legend+'</div>':eduActWeek(days,total)+legend)+'</div></div>';
+}
+function eduActUpdateChart(){const box=document.getElementById('edu-act-chart');if(box)box.innerHTML=eduActChart()}
+document.addEventListener('click',e=>{
  const box=document.getElementById('edu-act-chart');if(!box)return;
- box.innerHTML=eduActChart();
- box.querySelector('#edu-act-period')?.addEventListener('change',e=>{eduActPeriod=Number(e.target.value);eduActUpdateChart()});
- box.querySelectorAll('[data-edu-act-filter]').forEach(b=>b.onclick=()=>{eduActFilter=b.dataset.eduActFilter;eduActUpdateChart()});
-}
+ const menu=box.querySelector('#edu-act-period-menu'),button=box.querySelector('#edu-act-period');
+ if(e.target.closest('#edu-act-period')){menu.hidden=!menu.hidden;button.setAttribute('aria-expanded',String(!menu.hidden));return;}
+ const p=e.target.closest('[data-edu-act-period]'),f=e.target.closest('[data-edu-act-filter]');
+ if(p&&box.contains(p)){eduActPeriod=Number(p.dataset.eduActPeriod)===7?7:1;eduActUpdateChart();box.querySelector('#edu-act-period')?.focus();return;}
+ if(f&&box.contains(f)){eduActFilter=f.dataset.eduActFilter;eduActUpdateChart();box.querySelector('[data-edu-act-filter="'+eduActFilter+'"]')?.focus();return;}
+ if(menu){menu.hidden=true;button.setAttribute('aria-expanded','false')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('edu-act-period-menu');if(m&&!m.hidden){m.hidden=true;document.getElementById('edu-act-period')?.setAttribute('aria-expanded','false');document.getElementById('edu-act-period')?.focus();}}});
+setInterval(()=>{if(cur==='profil'&&!document.querySelector('#edu-act-period-menu:not([hidden])'))eduActUpdateChart()},30000);
+
 /* Presentation and read-only profile features. Existing account actions retain their handlers. */
 const eduPsL=(uz,en,ru,kk)=>({uz,en,ru,kk})[S.lang]||uz;
 const eduPsVersion=()=>document.querySelector('title')?.textContent.match(/\bV\d+(?:\.\d+)*\b/i)?.[0]||'';
