@@ -19,8 +19,8 @@ window.EDUONE_PUBLIC_CONFIG = Object.freeze({
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EduOne V273</title>
-<meta name="eduone-release-version" content="V273">
+<title>EduOne V274</title>
+<meta name="eduone-release-version" content="V274">
 <meta name="eduone-release-base" content="V250">
 <meta name="eduone-banner-art" content="V100-reference-based-scenes-inline-webp">
 <meta name="eduone-release" content="brand-v11-2026-11-06">
@@ -4598,6 +4598,8 @@ body:has(#app > .edu-v255-admin-dashboard){margin-block:0!important}
 .en-composer .en-box{border:1.5px solid #d4a43b;border-radius:16px;padding:10px;background:#fff;box-shadow:0 2px 5px #3e2e1518;display:grid;gap:9px}
 .en-composer .en-row{border:0;border-bottom:1px solid #e9e4d8;background:transparent;color:inherit;display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,auto);gap:6px;align-items:center;text-align:left;padding:8px 2px;font:inherit;font-size:14px;font-weight:750;min-height:42px}
 .en-composer .en-row:last-child{border-bottom:0}
+.en-composer [data-en-panel=schedule] small{max-width:none;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+@media(max-width:350px){.en-composer [data-en-panel=schedule] small{font-size:11px}.en-composer [data-en-panel=schedule]>span{overflow-wrap:normal;word-break:normal}}
 .en-row-art{width:26px;height:30px;object-fit:contain;border-radius:4px}.en-row small{font-size:12px;font-weight:800;color:#00653b;text-align:right;max-width:170px;overflow-wrap:anywhere}.en-row small::after{content:" ›";font-size:19px;color:#af7f25}
 .en-composer .en-label{display:grid;gap:5px;font-size:13px;font-weight:800;color:inherit}
 .en-composer input:not([type=checkbox]):not([type=radio]),.en-composer textarea,.en-composer select{width:100%;box-sizing:border-box;padding:10px 11px;border:1px solid #d0b368;border-radius:12px;background:#fff;color:#123721;font:inherit;font-size:14px;min-width:0}
@@ -4721,6 +4723,8 @@ body:has(#app > .edu-v255-admin-dashboard){margin-block:0!important}
 .annual-backbar b{font-size:13px;line-height:1.2;overflow-wrap:anywhere}
 .annual-body input:not([type=checkbox]):not([type=radio]),.annual-body textarea,.annual-dialog input:not([type=checkbox]):not([type=radio]){font:inherit;max-width:100%;box-sizing:border-box}
 .annual-language-tabs{display:flex;flex-wrap:wrap;gap:5px}
+[data-theme=dark] #annual-title,body.dark #annual-title,[data-theme=dark] #annual-body-text,body.dark #annual-body-text{background:#173629!important;color:#f1fff5!important}
+[data-theme=dark] #annual-title::placeholder,body.dark #annual-title::placeholder,[data-theme=dark] #annual-body-text::placeholder,body.dark #annual-body-text::placeholder{color:#a7c8b7}
 .annual-langtab{border:1px solid #d6b44e;background:#f7fbf5;color:#185438;font-weight:800;border-radius:9px;padding:6px 8px;font-size:12px;cursor:pointer}
 .annual-langtab.on{background:#00703d;color:#ffe6a0;border-color:#f0c767}
 .annual-media-preview{display:block;max-height:120px;width:100%;object-fit:contain;border:1px solid #edda9d;border-radius:9px;background:#f7faf7}
@@ -5263,6 +5267,134 @@ html[data-theme="dark"] #app .edu-profile-hero268 .edu268-theme-toggle{box-shado
 .en-v273-empty p{font-size:12px;line-height:1.4;margin:0}
 html[data-theme=dark] .en-composer .en-v273-row{background:linear-gradient(#184330,#0e2d22);border-color:#c79a39}
 html[data-theme=dark] .en-v273-row :is(.en-v273-title,.en-v273-detail,.en-v273-excerpt){color:#e9f8ee}
+</style>
+<style id="edu-v274-admin-fixes">
+.eap-v274-dashboard .eap-head:after{content:none}
+#app>.edu-ap.eap-v274-dashboard:not(.edu-en-hub):not(.en-composer) .eap-card[data-ad-tab="announcehub"] b{font-size:clamp(10px,3.3vw,14.2px)!important;letter-spacing:-.35px!important;overflow-wrap:normal!important}
+#app>.edu-ap.eap-v274-dashboard:not(.edu-en-hub):not(.en-composer) .eap-card[data-ad-tab="announcehub"] b span{overflow-wrap:normal!important;word-break:normal!important}
+#app>.edu-ap.eap-v274-dashboard:not(.edu-en-hub):not(.en-composer) .eap-card[data-ad-tab="announcehub"] b span:first-child{white-space:nowrap}
+.eap-v274-dashboard .eap-card[data-ad-tab="languages"] b{overflow-wrap:normal!important}
+.eap-v274-dashboard .eap-card[data-ad-tab="languages"] b span{overflow-wrap:normal!important}
+</style>
+<style id="edu-v274-sent">
+/* The approved V273 banner/logo/buttons are retained. Only Sent history is laid out here. */
+.en-type-pop.en274-pop{max-height:calc(100dvh - 16px);display:block;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+.en274-pop .en-type-opt{margin:0;min-height:36px;padding:7px 9px;overflow-wrap:normal;word-break:normal}
+.en-composer .en274-findbar{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);gap:10px;align-items:stretch;min-width:0}
+.en274-search{position:relative;min-width:0;display:block}.en274-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:#086852;stroke-width:1.7;pointer-events:none}#en274-sent-query{height:100%;min-height:50px;font-size:16px;font-weight:700;min-width:0;padding:10px 10px 10px 39px;border:1px solid #cfdbd7;border-radius:15px;color:#153c35}#en274-sent-query::placeholder{color:#98a2ae}#en274-sent-query:focus{outline:2px solid #0d805b;outline-offset:1px}
+.en-composer .en274-filter{min-height:50px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:5px;border:1px solid #cfdbd7;border-radius:15px;background:#fff;color:#075343;font:inherit;font-size:clamp(12px,3.7vw,16px);font-weight:850;text-align:left;padding:8px;cursor:pointer;min-width:0;word-break:normal;overflow-wrap:normal}
+.en274-filter i{width:8px;height:8px;flex:0 0 8px;border-right:2px solid #ba8a23;border-bottom:2px solid #ba8a23;transform:rotate(45deg);margin:-4px 3px 0 0}
+.en274-sentrows{display:grid;gap:10px}
+.en-composer .en274-sent-card{display:grid;gap:10px;padding:14px;border:1px solid #dfcd95;border-radius:20px;background:#fff;box-shadow:0 2px 5px #3e2e1508;min-width:0;cursor:pointer}
+.en274-sent-summary{width:100%;display:grid;grid-template-columns:43px minmax(0,1fr) 14px;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.en274-sent-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(ellipse at 16% 0%,#2dd29c88,transparent 60%),linear-gradient(145deg,#087d5d,#034a32);border:1px solid #eac564;box-shadow:0 2px 4px #714a1c33;box-sizing:border-box}.en274-sent-icon svg{width:24px;height:24px;fill:none;stroke:#f4da8d;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.en274-sent-summary b{display:block;font-size:clamp(14px,4.4vw,17px);line-height:1.22;font-weight:850;color:#101718;overflow-wrap:break-word;word-break:normal}
+.en274-sent-summary small{display:block;margin-top:4px;font-size:clamp(11px,3.2vw,13px);line-height:1.3;color:#647773;overflow-wrap:break-word}
+.en274-sent-summary i{width:8px;height:8px;border-bottom:2px solid #ba8a23;border-right:2px solid #ba8a23;transform:rotate(45deg);margin:auto;transition:transform .18s}
+.en274-sent-summary[aria-expanded=true] i{transform:rotate(225deg)}
+.en274-sent-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:3px}
+.en274-sent-metrics>div+div{border-left:1px solid #e4dfd1}
+.en274-sent-metrics b{display:block;color:#183f35;font-size:clamp(17px,5.1vw,21px);font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums}
+.en274-sent-metrics>div:nth-child(2) b{color:#007c55}.en274-sent-metrics small{display:block;font-size:clamp(9.5px,3.1vw,13px);line-height:1.4;color:#5a6e67;overflow-wrap:normal;word-break:normal}
+.en274-sent-progress{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:850;color:#078045}
+.en274-sent-progress>span{background:#e6ece8;flex:1;height:6px;border-radius:9px;overflow:hidden}
+.en274-sent-progress>span b{background:linear-gradient(90deg,#005c45,#09b97f);height:100%;display:block;border-radius:9px}
+.en274-sent-detail{border-top:1px solid #e3ddc9;padding-top:8px;display:grid;gap:7px;font-size:12px;line-height:1.4;min-width:0}
+.en274-sent-detail p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.en274-sent-detail img{max-width:100%;max-height:220px;object-fit:contain;justify-self:center;border-radius:9px}
+.en274-sent-detail a{color:#087040;overflow-wrap:anywhere}
+.en274-sent-detail:not([hidden]){display:grid}.en274-sent-detail[hidden],.en274-sent-card[hidden],#en274-sent-empty[hidden]{display:none!important}
+.en274-sent-empty{text-align:center;color:#55705e;font-size:13px;padding:13px!important}
+html[data-theme=dark] .en-composer .en274-sent-card,body.dark .en-composer .en274-sent-card{background:#122d23;color:#e7f5eb;border-color:#c79a39}
+html[data-theme=dark] .en-composer .en274-filter,body.dark .en-composer .en274-filter,html[data-theme=dark] #en274-sent-query,body.dark #en274-sent-query{background:#132d22;color:#eaffed;border-color:#59766a}
+html[data-theme=dark] :is(.en274-sent-summary small,.en274-sent-empty),body.dark :is(.en274-sent-summary small,.en274-sent-empty){color:#c3d9cd}
+html[data-theme=dark] .en274-sent-metrics b,body.dark .en274-sent-metrics b{color:#69ec9e}
+html[data-theme=dark] .en274-sent-progress,body.dark .en274-sent-progress{color:#69ec9e}
+html[data-theme=dark] .en274-sent-detail a,body.dark .en274-sent-detail a{color:#7aefb0}html[data-theme=dark] .en274-sent-summary b,body.dark .en274-sent-summary b{color:#f2fff7}html[data-theme=dark] .en274-sent-metrics small,body.dark .en274-sent-metrics small{color:#c3d9cd}@media(max-width:340px){.en-composer .en274-sent-card{padding:11px;gap:8px}.en274-sent-summary{gap:8px}#en274-sent-query{padding-left:32px;font-size:14px}.en274-search svg{left:10px}.en-composer .en274-filter{padding:6px}}
+</style>
+<style>
+/* V274 notification-only statistics styling. No global statistics center selectors. */
+.en274-stats{--en274-panel:#fff;--en274-ink:#174b3b;--en274-border:#d9ca8d;--en274-track:#ebf0ed;--en274-soft:#f3f8f4;gap:8px}
+.en274-stats .en274-stat-head{min-height:0;padding:12px 10px;gap:12px}
+.en274-stat-head:before,.en274-stat-head:after{display:none!important}
+.en274-stat-head .en-brand{min-width:0;text-align:left}
+.en274-stat-head h2{color:#93f0ca!important;font-size:clamp(12px,4.3vw,17px)!important;line-height:1.14;margin:1px 0 5px;white-space:normal;word-break:normal;overflow-wrap:normal}
+.en274-stat-head .en-logo{width:clamp(57px,20vw,82px);height:auto;object-fit:contain;flex-shrink:0;max-height:none}
+.en274-stat-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(145deg,#ffecac,#f5d273,#c69837);color:#064b35;border-radius:8px;padding:4px 10px;font-weight:850;font-size:clamp(12px,3.7vw,15px);max-width:100%}
+.en274-stat-badge svg,.en274-stat-filter svg{width:21px;height:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#en274-stat-filters{display:grid;gap:7px}
+#en274-stat-results{display:grid;gap:9px}
+.en274-stat-filter-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+.en274-stat-filter{min-width:0;width:100%;display:flex;align-items:center;gap:5px;min-height:43px;padding:8px;border-radius:12px;background:var(--en274-soft);border:1px solid #d7e5db;color:var(--en274-ink);font:inherit;font-weight:800;font-size:clamp(11px,3.6vw,14px);text-align:left}
+.en274-stat-filter span{flex:1;min-width:0;white-space:normal;word-break:normal;overflow-wrap:normal}
+.en274-stat-filter .en274-stat-chevron{width:16px;margin-left:auto;color:#b98b27}
+.en274-stat-subject small{color:var(--en274-ink);display:block;font-size:11px;padding:3px 2px}
+.en274-stat-total{border:1.5px solid #d8ad46;border-radius:16px;background:linear-gradient(145deg,#069562,#00774e 44%,#004832);color:#fff;box-shadow:0 3px 9px #1e654128,inset 0 1px 2px #fff4;display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:9px 0}
+.en274-stat-total>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0 5px}
+.en274-stat-total>div+div{border-left:1px solid #efd39c77}
+.en274-stat-total b{font-size:clamp(24px,7.3vw,32px);font-weight:900;color:#ffe284;text-shadow:0 1px 2px #684000b8;line-height:1.03}
+.en274-stat-total small{font-weight:800;font-size:clamp(10px,3.4vw,13px);margin-top:4px}
+.en274-stat-card{background:var(--en274-panel);border:1px solid var(--en274-border);border-radius:15px;padding:11px;color:var(--en274-ink);box-shadow:0 2px 6px #172b1b0b}
+.en274-stat-ringcard{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);align-items:center;gap:12px}
+.en274-stat-ring{width:100%;max-width:122px;aspect-ratio:1;display:grid;place-items:center;margin:auto;border-radius:50%;box-shadow:inset 0 2px 5px #3334,0 1px 3px #0002;position:relative}
+.en274-stat-ring>div{width:74%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--en274-panel);box-shadow:inset 0 1px 3px #0002}
+.en274-stat-ring b{font-size:clamp(16px,5.1vw,23px);line-height:1.1}
+.en274-stat-ring small{font-size:clamp(9px,2.9vw,12px)}
+.en274-stat-legend>div{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:5px;padding:8px 0;font-size:clamp(10px,3.4vw,14px)}
+.en274-stat-legend>div+div{border-top:1px solid var(--en274-track)}
+.en274-stat-legend b{text-align:right;font-weight:850;white-space:nowrap}
+.en274-metric-mark{height:16px;width:16px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-weight:900;font-size:10px}
+.en274-metric-mark.green{color:#08975b}.en274-metric-mark.gold{color:#c59b1e}.en274-metric-mark.red{color:#bb493c}
+.en274-stat-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--en274-track);border-radius:11px;padding:3px;gap:4px;margin-bottom:7px}
+.en274-stat-tabs button{font:inherit;font-weight:850;min-width:0;font-size:clamp(11px,3.8vw,14px);border:0;border-radius:9px;background:transparent;color:var(--en274-ink);padding:8px 3px}
+.en274-stat-tabs button.active{color:#fff;background:linear-gradient(145deg,#07895c,#005a3c);box-shadow:0 2px 5px #14674035}
+.en274-stat-line{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.65fr) minmax(0,.9fr);gap:4px;align-items:center;padding:8px 0;font-size:clamp(10px,3.45vw,13px)}
+.en274-stat-line+ .en274-stat-line{border-top:1px solid var(--en274-track)}
+.en274-stat-line>span:first-child{min-width:0;word-break:normal;overflow-wrap:normal}
+.en274-stat-line> :not(:first-child){text-align:right}
+.en274-stat-th{font-weight:800;font-size:clamp(9px,3.1vw,12px)}
+.en274-stat-note{text-align:center;color:var(--en274-ink);font-size:11px;opacity:.8;margin:0;padding:2px}
+body.dark .en274-stats{--en274-panel:#18382c;--en274-ink:#e4f9ec;--en274-track:#29493c;--en274-soft:#254637;--en274-border:#94793c}
+@media(max-width:350px){.en274-stat-filter svg{width:17px;height:17px}.en274-stat-filter .en274-stat-chevron{width:13px}.en274-stat-card{padding:8px}.en274-stat-ringcard{gap:7px}.en274-stat-legend>div{gap:3px}.en274-stat-head h2{font-size:12px!important}}
+/* Exact final approved Statistics reference (19889.jpg), retaining the app logo. */
+.en274-stats .en274-stat-head{padding:10px 10px;gap:11px;background:linear-gradient(169deg,#4a9276,#075c40 37%,#003c29 76%,#005337) padding-box,linear-gradient(150deg,#be8c32,#ffedb1 21%,#fff2ba 47%,#c09332 82%,#e7c96d) border-box;box-shadow:0 3px 7px #78652d46;border-width:4px}
+.en274-stat-head .eap-wordmark{font-size:clamp(27px,8.2vw,39px);line-height:1.04}
+.en274-stat-filter{padding:9px 10px;font-size:clamp(12px,3.8vw,15px)}
+.en274-stat-filter .en274-stat-chevron{color:var(--en274-ink)}
+.en274-stat-total{border:0;background:linear-gradient(122deg,#005238,#008260);padding:10px 0;box-shadow:none}
+.en274-stat-total small{font-weight:650;font-size:clamp(11px,3.65vw,15px);margin:0 0 5px}
+.en274-stat-total b{font-size:clamp(23px,6.6vw,30px)}
+.en274-stat-ring{border:3px solid #a0c7ec;box-shadow:none}
+.en274-stat-ring>div{box-shadow:none;width:79%}
+.en274-stat-legend>div{grid-template-columns:19px minmax(0,1fr) auto;gap:6px}
+.en274-metric-mark{border:0;border-radius:0;width:19px;height:19px}
+.en274-metric-mark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.en274-stat-legend>div:last-child b{color:#b14339}
+.en274-stat-line{grid-template-columns:minmax(0,1.2fr) minmax(0,.58fr) minmax(0,.9fr);font-size:clamp(11px,3.5vw,14px);padding:8px 0}
+.en274-stat-line b:nth-child(2){color:#078455}.en274-stat-line b:nth-child(3){font-weight:550}
+.en274-stat-th{font-size:clamp(10px,3.18vw,12px);font-weight:650}
+.en274-stat-th span:nth-child(2){color:#078455;font-weight:850}
+body.dark .en274-stat-line b:nth-child(2),body.dark .en274-stat-th span:nth-child(2){color:#8fe8b5}
+body.dark .en274-stat-legend>div:last-child b{color:#ff9c8e}
+.en274-stat-subject .en274-stat-filter-label{flex:none}
+.en274-stat-subject .en274-stat-filter span:not(.en274-stat-filter-label){text-align:right}
+/* Reference proportion refinements from the side-by-side comparison. */
+.en274-stat-head .en-logo{width:clamp(65px,23.5vw,92px)}
+.en274-stats .en274-stat-head{padding:9px;gap:8px}
+.en274-stat-head .eap-wordmark{font-size:clamp(23px,7.2vw,32px)!important}
+.en274-stat-filter{min-height:47px}
+.en274-stat-total{padding:11px 0}
+.en274-stat-tabs button{padding:11px 3px}
+.en274-stat-line{padding:9px 0}
+@media(max-width:350px){.en274-stat-head .en-logo{width:70px}.en274-stats .en274-stat-head{gap:6px}.en274-stat-head h2{font-size:12px!important}}
+
+</style>
+<style id="eduone-v274-section-banners">
+.en-composer .en274-section-head{min-height:0;padding:12px 10px;gap:12px}
+.en-composer .en274-section-head{padding:10px 10px;gap:11px;background:linear-gradient(169deg,#4a9276,#075c40 37%,#003c29 76%,#005337) padding-box,linear-gradient(150deg,#be8c32,#ffedb1 21%,#fff2ba 47%,#c09332 82%,#e7c96d) border-box;box-shadow:0 3px 7px #78652d46;border-width:4px}
+.en-composer .en274-section-head{padding:9px;gap:8px}
+@media(max-width:350px){.en-composer .en274-section-head{gap:6px}}
+.en274-section-head .en274-section-badge-icon{display:block;width:21px;height:21px;flex-shrink:0;object-fit:contain;mix-blend-mode:multiply}
 </style>
 </head>
 <body>
@@ -8756,12 +8888,12 @@ document.addEventListener('click',e=>{
 const eapTitles={
  subjects:['Fanlar','Subjects','Предметы','Pánler'],
  languages:['Chet tillari','Foreign languages','Иностранные языки','Shet tilleri'],
- users:['Foydalanuvchilar','Users','Пользователи','Paydalanıwshılar'],
+ users:['A’zolar','Members','Участники','Aǵzalar'],
  statistics:['Statistika markazi','Statistics centre','Центр статистики','Statistika orayı'],
  octagon:['Oktagon','Octagon','Октагон','Oktagon'],
  aitutor:['AI Ustoz','AI Tutor','ИИ-учитель','AI Ustaz'],
  subscriptions:['Obunalar','Subscriptions','Подписки','Jazılıwlar'],
- announcements:['E’lonlar va bildirishnomalar','Announcements and notifications','Объявления и уведомления','Daǵazalar hám xabarlamalar'],
+ announcements:['Bildirishnomalar va e’lonlar','Notifications and announcements','Уведомления и объявления','Xabarlamalar hám daǵazalar'],
  support:['Yordam xizmati','Support','Поддержка','Járdem xızmeti'],
  appsettings:['Ilova sozlamalari','App settings','Настройки приложения','Qosımsha sazlamaları']
 };
@@ -8799,12 +8931,12 @@ const enIsRoute=tab=>tab==='announcehub'||enIsDetail(tab);
 function eapName(k){
  const text=edu245UI(...eapTitles[k]);
  const split={
- uz:{languages:['Chet','tillari'],statistics:['Statistika','markazi'],announcements:['E’lonlar va','bildirishnomalar'],support:['Yordam','xizmati'],appsettings:['Ilova','sozlamalari']},
- en:{languages:['Foreign','languages'],statistics:['Statistics','centre'],announcements:['Announcements','and notifications'],appsettings:['App','settings']},
- ru:{languages:['Иностранные','языки'],statistics:['Центр','статистики'],announcements:['Объявления','и уведомления'],appsettings:['Настройки','приложения']},
- kk:{languages:['Shet','tilleri'],statistics:['Statistika','orayı'],announcements:['Daǵazalar hám','xabarlamalar'],support:['Járdem','xızmeti'],appsettings:['Qosımsha','sazlamaları']}
+ uz:{statistics:['Statistika','markazi'],announcements:['Bildirishnomalar','va e’lonlar'],support:['Yordam','xizmati'],appsettings:['Ilova','sozlamalari']},
+ en:{languages:['Foreign','languages'],statistics:['Statistics','centre'],announcements:['Notifications','and announcements'],appsettings:['App','settings']},
+ ru:{languages:['Иностранные','языки'],statistics:['Центр','статистики'],announcements:['Уведомления','и объявления'],appsettings:['Настройки','приложения']},
+ kk:{languages:['Shet','tilleri'],statistics:['Statistika','orayı'],announcements:['Xabarlamalar','hám daǵazalar'],support:['Járdem','xızmeti'],appsettings:['Qosımsha','sazlamaları']}
  }[S.lang]?.[k];
- const br=t=>t==='Foydalanuvchilar'?'Foydalanuv<wbr>chilar':t==='bildirishnomalar'?'bildirish<wbr>nomalar':esc(t);return split?split.map(t=>'<span>'+br(t)+'</span>').join(' '):br(text);
+ const br=esc;return split?split.map(t=>'<span>'+br(t)+'</span>').join(' '):br(text);
 }
 function enDashboard(){
  const title=eapText(eapTitles.announcements);
@@ -8872,19 +9004,28 @@ const enSelectedCount=()=>enAudTotal(enAudNormalize(enEnsure().audience));
 const enTxt=()=>{const f=enEnsure();return f.texts[enEditLang]??(f.texts[enEditLang]={title:'',body:''})};
 const enValidate=()=>{const f=enEnsure();f.audience=enAudNormalize(f.audience);if(!enCatalogFiltersValid(f.audience))throw Error(enCatalogFilterWarning());const missing=f.languages.filter(l=>!(f.texts[l]?.title||'').trim()||!(f.texts[l]?.body||'').trim());if(!f.languages.length||missing.length)throw Error(enL('Sarlavha va matnni to‘ldiring: ','Complete title and message: ','Заполните заголовок и текст: ','Atama hám tekstti toltırıń: ')+missing.map(l=>enLangNames()[l]).join(', '));if(f.schedule.kind!=='now'){const t=Date.parse(f.schedule.date+'T'+f.schedule.time+':00+05:00');if(!Number.isFinite(t)||t<=Date.now())throw Error(enL('Kelajakdagi sana va vaqtni tanlang','Choose a future date and time','Выберите будущую дату и время','Keleshektegi sáne hám waqıttı tańlań'))}if(f.link&&!enLinkOK(f.link))throw Error(enL('Havola noto‘g‘ri','Invalid link','Неверная ссылка','Silteme nadurıs'));return enClone(f)};
 function enLinkOK(v){if(!v)return true;if(/^eduone:(home|profil|fanlar|tillar|(?:lesson|book|quiz):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(v))return true;try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.length>0}catch(_){return false}}
-const enHeader=t=>'<header class="eap-head en-head"><img class="en-logo" alt="" src="'+enArt.logo+'"><div class="en-brand"><span class="eap-wordmark">EduOne</span><h2>'+enE(t)+'</h2></div></header>';
+const enHeader=t=>{
+ // V274: unify only the five top-level notification headers with the approved Statistics header.
+ // The Statistics renderer, all nested annual views and non-admin/inbox headers are unchanged.
+ const tab=cur==='admin'&&adminState.allowed?adminState.tab:'';
+ const artKey=({'en-create':'create','en-calendar':'calendar','en-drafts':'drafts','en-scheduled':'scheduled','en-sent':'sent'})[tab];
+ const top=artKey&&tab!=='en-stats'&&(tab!=='en-calendar'||annualState.view==='home')&&t===eapText(enTitles[tab]);
+ if(top)return '<header class="eap-head en-head en274-stat-head en274-section-head"><img class="en-logo" alt="" src="'+enArt.logo+'"><div class="en-brand"><span class="eap-wordmark">EduOne</span><h2>'+enE(enL('Bildirishnomalar va e’lonlar','Notifications and announcements','Уведомления и объявления','Xabarlamalar hám daǵazalar'))+'</h2><div class="en274-stat-badge"><img class="en274-section-badge-icon" alt="" src="'+enArt[artKey]+'">'+enE(t)+'</div></div></header>';
+ return '<header class="eap-head en-head"><img class="en-logo" alt="" src="'+enArt.logo+'"><div class="en-brand"><span class="eap-wordmark">EduOne</span><h2>'+enE(t)+'</h2></div></header>';
+};
 const enBtn=(act,t,primary=false,attrs='')=>'<button type="button" class="en-button'+(primary?' primary':'')+'" data-en-act="'+act+'" '+attrs+'>'+enE(t)+'</button>';
 const enRow=(p,t,v)=>'<button type="button" class="en-row" data-en-panel="'+p+'"><img class="en-row-art" alt="" src="'+({type:enArt.create,audience:eapReferenceArt.users,language:eapReferenceArt.languages,schedule:enArt.scheduled}[p]||enArt.create)+'"><span>'+enE(t)+'</span><small>'+enE(v)+'</small></button>';
 const enStatusHTML=()=>enStatus?'<div role="status" class="en-msg">'+enE(enStatus)+'</div>':'';
 const enNotice=()=>'<div class="en-note">'+enE(enL('Server hali ulanmagan. Dizayn va oldindan ko‘rish mavjud; serverda saqlash, yuborish, jadval va push faol emas.','Server not connected. Design and preview are available; server storage, sending, schedules and push are inactive.','Сервер не подключён. Дизайн и предпросмотр доступны; хранение, отправка, расписание и push неактивны.','Server ele qosılmaǵan. Dizayn hám aldın ala kóriw bar; serverde saqlaw, jiberiw, reje hám push islemeydi.'))+'</div>';
 const enShell=(title,body)=>'<div class="scr edu-ap edu-en-hub en-composer" data-i18n-ignore>'+enHeader(title)+body+'</div>';
+function en274ScheduleSummary(schedule){const kind=schedule?.kind||'now',label=enTimes()[kind]||'—';if(kind==='now')return label;const parts=enSchedDateParts(schedule?.date),time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule?.time||'')?schedule.time:'—';if(kind==='once')return (parts?enSchedPad(parts.d)+'.'+enSchedPad(parts.m)+'.'+String(parts.y).padStart(4,'0'):'—')+' · '+time;if(kind==='daily')return label+' · '+time;if(kind==='weekly'){const days=enL(['Dush.','Sesh.','Chor.','Pay.','Juma','Shan.','Yak.'],['Mon.','Tue.','Wed.','Thu.','Fri.','Sat.','Sun.'],['Пн.','Вт.','Ср.','Чт.','Пт.','Сб.','Вс.'],['Dúy.','Siy.','Sár.','Piy.','Juma','Shemb.','Eks.']),index=parts?(enSchedFirst(parts.y,parts.m)+parts.d-1)%7:-1;return label+' · '+(days[index]||'—')+' '+time}return label+' · '+time}
 function enComposer(){const f=enEnsure(),t=enTxt();const lm=enLangNames(),cal=enL('Toshkent vaqti','Tashkent time','Время Ташкента','Tashkent waqıtı');return enShell(enL('Xabar yaratish','Create message','Создать сообщение','Xabar jaratıw'),(enListSandbox?enListDemoNotice():enNotice())+enStatusHTML()+
 '<section class="en-box">'+enRow('type',enL('Xabar turi','Message type','Тип сообщения','Xabar túri'),enTypes()[f.type])+enRow('audience',enL('Kimga','To','Кому','Kimge'),enSelectedCount()?enSelectedCount()+' '+enL('mezon','filters','критерия','ólshem'):enL('Barcha foydalanuvchilar','All users','Все пользователи','Barlıq paydalanıwshılar'))+enRow('language',enL('Xabar tili','Message language','Язык сообщения','Xabar tili'),f.mode==='one'?lm[f.languages[0]]:enL('Ilova tiliga mos','Match app language','По языку приложения','Qosımsha tiline sáykes'))+'</section>'+
 '<section class="en-box">'+(f.languages.length>1?'<div class="en-tabs">'+f.languages.map(l=>'<button type="button" class="en-tab '+(l===enEditLang?'active':'')+'" data-en-lang="'+l+'">'+enE(lm[l])+'</button>').join('')+'</div>':'')+
 '<label class="en-label">'+enE(enL('Sarlavha','Title','Заголовок','Atama'))+'<input id="en-title" maxlength="120" value="'+enE(t.title)+'" placeholder="'+enE(enL('Sarlavhani kiriting','Enter title','Введите заголовок','Atamanı kirgiziń'))+'"></label>'+
 '<label class="en-label">'+enE(enL('Xabar matni','Message','Сообщение','Xabar teksti'))+'<textarea id="en-body" maxlength="2000" placeholder="'+enE(enL('Xabar matnini kiriting','Enter message','Введите сообщение','Xabar tekstin kirgiziń'))+'">'+enE(t.body)+'</textarea></label>'+
 '<div class="en-btns">'+enBtn('image',enL('Rasm','Image','Изображение','Súwret'))+enBtn('link',enL('Havola','Link','Ссылка','Silteme'))+'</div><input id="en-file" type="file" accept="image/png,image/jpeg,image/webp" hidden style="display:none!important">'+(f.image?'<img class="en-media" src="'+enE(f.image)+'" alt=""><div class="en-btns">'+enBtn('image',enL('Almashtirish','Replace','Заменить','Almastırıw'))+enBtn('remove-image',enL('Olib tashlash','Remove','Удалить','Alıp taslaw'))+'</div>':'')+(f.link?'<div class="en-note">'+enE(f.link)+'</div>':'')+'</section>'+
-'<section class="en-box">'+enRow('schedule',enL('Yuborish vaqti','Send time','Время отправки','Jiberiw waqıtı'),enTimes()[f.schedule.kind]+(f.schedule.kind!=='now'?' · '+f.schedule.date+' '+f.schedule.time:''))+'</section>'+
+'<section class="en-box">'+enRow('schedule',enL('Yuborish vaqti','Send time','Время отправки','Jiberiw waqıtı'),en274ScheduleSummary(f.schedule))+'</section>'+
 '<div class="en-btns">'+enBtn('draft',enL('Qoralama','Draft','Черновик','Qaralama'),false,enBusy?'disabled':'')+enBtn('preview',enL('Oldindan ko‘rish','Preview','Предпросмотр','Aldın ala kóriw'),true,enBusy?'disabled':'')+'</div>');
 }
 function enChoice(name,value,label,selected,radio=false){return '<label><input type="'+(radio?'radio':'checkbox')+'" name="'+enE(name)+'" value="'+enE(value)+'" '+(selected?'checked':'')+'>'+enE(label)+'</label>'}
@@ -9071,7 +9212,233 @@ async function enGeneralLoad(tab,more){
  if(cur==='admin'&&adminState.tab===tab&&verified?.id===owner)render();
 }
 
-function enList(tab){if(tab==='en-drafts'||tab==='en-scheduled')return enGeneralList(tab);const map={'en-drafts':'drafts','en-scheduled':'scheduled','en-sent':'sent','en-stats':'stats'};const kind=map[tab];const title=eapText(enTitles[tab]);if(enLoaded!==tab){enLoaded=tab;enRows=[];enCursor=null;enHasMore=false;setTimeout(()=>enLoadList(tab,false),0)}let b=enNotice()+enStatusHTML();if(kind==='stats'){const r=enRows[0]||{};b+='<section class="en-box en-kpi">'+[['sent',enL('Yuborilgan','Sent','Отправлено','Jiberilgen')],['delivered',enL('Ilovada ko‘rilgan','Displayed in app','Показано в приложении','Qosımshada kórsetilgen')],['opened',enL('Ochilgan','Opened','Открыто','Ashılǵan')],['errors',enL('Xatolik','Errors','Ошибки','Qáteler')]].map(([k,t])=>'<div><small>'+enE(t)+'</small><b>'+enE((k==='errors'?r.errors??r.failed_occurrences:r[k])??'—')+'</b></div>').join('')+'</section>'}else{b+=enRows.map(r=>'<article class="en-list-card"><b>'+enE(enRowTitle(r))+'</b><small>'+enE(enStatusText(r.status))+' · '+enE(r.next_at||r.updated_at||r.created_at||'')+'</small><div class="en-btns">'+(kind==='drafts'?enBtn('edit-row',enL('Tahrirlash','Edit','Изменить','Redaktorlaw'),true,'data-id="'+enE(r.id)+'"')+enBtn('delete-row',enL('O‘chirish','Delete','Удалить','Óshiriw'),false,'data-id="'+enE(r.id)+'"'):kind==='scheduled'?enBtn('edit-row',enL('Tahrirlash','Edit','Изменить','Redaktorlaw'),true,'data-id="'+enE(r.id)+'"')+enBtn(r.status==='paused'?'resume-row':'pause-row',r.status==='paused'?enL('Davom ettirish','Resume','Возобновить','Dawam etiw'):enL('To‘xtatish','Pause','Пауза','Toqtatıw'),false,'data-id="'+enE(r.id)+'"')+enBtn('cancel-row',enL('Bekor qilish','Cancel','Отменить','Biykar etiw'),false,'data-id="'+enE(r.id)+'"'):'<small>'+enE(enL('Qabul qilingan','Recipients','Получатели','Qabıl etiwshiler'))+': '+enE(r.recipient_count??r.metrics?.sent??'—')+'</small>')+'</div></article>').join('')||'<div class="en-box">'+enE(enBusy?enL('Yuklanmoqda…','Loading…','Загрузка…','Júklenbekte…'):(enNotificationServerEnabled?enL('Hozircha yozuv yo‘q','No records yet','Записей пока нет','Házir jazba joq'):enServerUnavailable()))+'</div>'}if(enHasMore)b+=enBtn('more',enL('Yana yuklash','Load more','Загрузить ещё','Jáne júklew'));return enShell(title,b+(kind==='sent'?'<button class="en-button" data-ad-tab="announcements">'+enE(enL('Avvalgi ilova e’lonlari','Existing in-app announcements','Прежние объявления','Aldınǵı daǵazalar'))+'</button>':'')+enBtn('refresh',enL('Yangilash','Refresh','Обновить','Jańalaw')))}
+
+// V274: use V273's existing type dropdown markup, semantic selection and history slot.
+function en274Pick(trigger,label,options,selected,onSelect){
+ if(!trigger||cur!=='admin'||!adminState.allowed)return;
+ const wasSame=enTypePopup?.trigger===trigger;
+ enCloseTypeDropdown();
+ if(wasSame)return;
+ const overlay=document.createElement('div'),popup=document.createElement('div');
+ overlay.className='en-type-overlay';popup.className='en-type-pop en274-pop';
+ popup.setAttribute('role','listbox');popup.setAttribute('aria-label',label);
+ popup.innerHTML=options.map(([k,t])=>'<button type="button" role="option" class="en-type-opt '+(k===selected?'selected':'')+'" data-en274-pick="'+enE(k)+'" aria-selected="'+(k===selected)+'"><span>'+enE(t)+'</span><span>'+(k===selected?'✓':'')+'</span></button>').join('');
+ const a=trigger.getBoundingClientRect(),w=Math.min(242,Math.max(166,a.width),innerWidth-16);
+ popup.style.width=w+'px';document.body.append(overlay,popup);
+ trigger.setAttribute('aria-expanded','true');enTypePopup={overlay,popup,trigger};
+ overlay.onclick=enCloseTypeDropdown;
+ overlay.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+ overlay.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+ const bottom=innerHeight-a.bottom-8,top=a.top-8,h=popup.scrollHeight;
+ const below=bottom>=Math.min(h,Math.max(bottom,top))||bottom>=top;
+ const available=Math.max(60,below?bottom:top);
+ popup.style.maxHeight=Math.min(innerHeight-16,available)+'px';
+ popup.style.left=Math.max(8,Math.min(innerWidth-w-8,a.right-w))+'px';
+ popup.style.top=Math.max(8,Math.min(innerHeight-popup.offsetHeight-8,below?a.bottom+4:a.top-popup.offsetHeight-4))+'px';
+ popup.scrollTop=0;
+ popup.addEventListener('click',e=>{const b=e.target.closest('[data-en274-pick]'),k=b?.dataset.en274Pick;if(k===undefined||!options.some(x=>x[0]===k))return;enCloseTypeDropdown();onSelect(k)});
+}
+const en274AllLabel=()=>enL('Barchasi','All','Все','Barlıǵı');
+const en274Types=()=>[['all',en274AllLabel()],...['notification','news','ad','important'].map(k=>[k,enTypes()[k]])];
+let en274SentOwner='',en274SentType='all',en274SentQuery='',en274SentExpanded=new Set();
+function en274SentState(){
+ if(en274SentOwner!==verified?.id){en274SentOwner=verified?.id||'';en274SentType='all';en274SentQuery='';en274SentExpanded.clear()}
+}
+function en274GeneralHistory(){
+ const records=typeof en274SentRecords==='function'?en274SentRecords():null;
+ if(!Array.isArray(records))return null;
+ // Historical records never mix with calendar or scheduled/draft data.
+ const rows=records.filter(r=>r&&r.id&&r.source==='general'&&r.payload?.source==='general'&&Object.hasOwn(enTypes(),r.type)&&Number.isFinite(Date.parse(r.sent_at)));
+ const merged=new Map();
+ for(const r of rows){const prior=merged.get(r.id);if(prior)merged.set(r.id,{...prior,recipients:[...(prior.recipients||[]),...(r.recipients||[])]});else merged.set(r.id,{...r,recipients:[...(r.recipients||[])]})}
+ return [...merged.values()].sort((a,b)=>Date.parse(b.sent_at)-Date.parse(a.sent_at));
+}
+function en274SentText(r){
+ const p=r.payload||{},l=(p.mode==='one'&&p.languages?.[0])|| (p.texts?.[S.lang]?.title?S.lang:p.languages?.[0])||'uz';
+ return p.texts?.[l]||{};
+}
+function en274SentIcon(k){
+ // Reproduce the approved reference's compact emerald square / gold line icons.
+ const path=({news:'<rect x="7" y="3" width="13" height="18" rx="2"/><path d="M7 8H5a2 2 0 0 0-2 2v8a3 3 0 0 0 3 3M10 7h6v4h-6zM10 14h6m-6 3h5"/>',notification:'<path d="M8 4h8v7a4 4 0 0 1-8 0zM8 6H4v2a5 5 0 0 0 5 5M16 6h4v2a5 5 0 0 1-5 5M12 15v5m-5 1h10"/>',ad:'<path d="M3 10v4a2 2 0 0 0 2 2h4l10 4V4L9 8H5a2 2 0 0 0-2 2zm6-2v8m-3 0 2 5h3l-2-5"/>',important:'<path d="M12 3 2.5 20h19L12 3zm0 6v5m0 3v.2"/>'})[k]||'<path d="M4 6h16v12H4zM4 6l8 7 8-7"/>';
+ return '<span class="en274-sent-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></span>';
+}
+function en274Count(v){
+ return Number.isFinite(v)&&v>=0?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(v).replace(/\u00a0/g,' '):'—';
+}
+function en274Pct(v){return Number.isFinite(v)&&v>=0&&v<=100?new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(v)+'%':'—'}
+function en274SentImage(v){return typeof v==='string'&&(/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)||/^https:\/\//i.test(v)&&enLinkOK(v))}
+function en274SentCard(r){
+ const p=r.payload||{},t=en274SentText(r),expanded=en274SentExpanded.has(r.id),m=typeof en274Metric==='function'?en274Metric([r]):{};
+ const metrics=[[m.sends,enL('Yuborilgan','Sent','Отправлено','Jiberilgen')],[m.opened,enL('Ochilgan','Opened','Открыто','Ashılǵan')],[m.unopened,enL('Ochilmagan','Unopened','Не открыто','Ashılmaǵan')]];
+ const detail=(label,v)=>'<p><b>'+enE(label)+':</b> '+enE(v??'—')+'</p>';
+ const langs=Array.isArray(p.languages)?p.languages.filter(l=>EN_LANG.includes(l)):[];
+ const full=(langs.length>1?langs:langs.length?langs:[S.lang]).map(l=>{const x=p.texts?.[l]||{};return '<p>'+ (langs.length>1?'<b>'+enE(enLangNames()[l])+'</b><br>':'')+'<b>'+enE(x.title||'—')+'</b><br>'+enE(x.body||'—')+'</p>'}).join('');
+ const sentDate=enListDate(r.sent_at),ts=enTash(new Date(r.sent_at)),day=Number(ts.date.slice(8,10)),month=Number(ts.date.slice(5,7))-1;
+ const months=enL(['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentyabr','oktyabr','noyabr','dekabr']);
+ const shortDate=day+(S.lang==='uz'||S.lang==='kk'?'-':' ')+months[month]+' · '+ts.time;
+ const link=p.link&&enLinkOK(p.link)?(/^https:\/\//i.test(p.link)?'<p><b>'+enE(enL('Havola','Link','Ссылка','Silteme'))+':</b> <a target="_blank" rel="noopener noreferrer" href="'+enE(p.link)+'">'+enE(p.link)+'</a></p>':detail(enL('Havola','Link','Ссылка','Silteme'),p.link)):'';
+ const audience=detail(enL('Kimga','To','Кому','Kimge'),enAudienceSummary({audience:p.audience||{}}));
+ const detailHtml=full+(en274SentImage(p.image)?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+enE(p.image)+'">':'')+link+audience+detail(enL('Yuborilgan sana va vaqt','Sent date and time','Дата и время отправки','Jiberilgen sáne hám waqıt'),sentDate)+detail(enL('Xatolik','Errors','Ошибки','Qáteler'),en274Count(m.errors))+detail(enL('Yetkazilishi noma’lum','Delivery unknown','Доставка неизвестна','Jetkeriliwi belgisiz'),en274Count(m.unknown))+'<button type="button" class="en-button primary" data-en274-reuse="'+enE(r.id)+'">'+enE(enL('Shu asosda yangi xabar yaratish','Create a new message from this','Создать новое сообщение на основе этого','Usı tiykarında jańa xabar jaratıw'))+'</button>';
+ return '<article class="en274-sent-card" data-en274-record="'+enE(r.id)+'"><button type="button" class="en274-sent-summary" data-en274-expand="'+enE(r.id)+'" aria-expanded="'+expanded+'">'+en274SentIcon(r.type)+'<span><b>'+enE(t.title||enRowTitle(r))+'</b><small>'+enE(enTypes()[r.type]+' · '+shortDate)+'</small></span><i aria-hidden="true"></i></button><div class="en274-sent-metrics">'+metrics.map(([n,label])=>'<div><b>'+enE(en274Count(n))+'</b><small>'+enE(label)+'</small></div>').join('')+'</div><div class="en274-sent-progress"><span role="progressbar" aria-label="'+enE(enL('Ochilish foizi','Open rate','Доля открытий','Ashılıw úlesi'))+'" aria-valuemin="0" aria-valuemax="100" '+(Number.isFinite(m.rate)?'aria-valuenow="'+Math.max(0,Math.min(100,m.rate))+'"':'')+'><b style="width:'+Math.max(0,Math.min(100,Number.isFinite(m.rate)?m.rate:0))+'%"></b></span><strong>'+enE(en274Pct(m.rate))+'</strong></div><div class="en274-sent-detail" '+(expanded?'':'hidden')+'>'+detailHtml+'</div></article>';
+}
+function en274SentRows(){
+ const rows=en274GeneralHistory();
+ if(rows===null)return '';
+ const q=en274SentQuery.trim().toLocaleLowerCase();
+ const filtered=rows.filter(r=>(en274SentType==='all'||en274SentType===r.type)&&(!q||[...Object.values(r.payload?.texts||{}).flatMap(t=>[t?.title,t?.body]),enTypes()[r.type]].filter(Boolean).join(' ').toLocaleLowerCase().includes(q)));
+ return filtered.length?filtered.map(en274SentCard).join(''):'<div class="en-box en274-sent-empty" id="en274-sent-empty">'+enE(enL('Xabarlar topilmadi','No messages found','Сообщения не найдены','Xabarlar tabılmadı'))+'</div>';
+}
+function en274SentRefresh(){
+ const list=document.querySelector('#en274-sentrows');if(list)list.innerHTML=en274SentRows();
+ const value=document.querySelector('#en274-sent-filter span');if(value)value.textContent=Object.fromEntries(en274Types())[en274SentType]; 
+}
+function en274SentPage(){
+ en274SentState();
+ const title=eapText(enTitles['en-sent']),typeLabel=enL('Xabar turi','Message type','Тип сообщения','Xabar túri');
+ const alert=enListSandbox?'<div class="en-note" role="note">'+enE(enL('Sandbox · namunaviy raqamlar, haqiqiy yuborish emas.','Sandbox · sample data, not actual delivery.','Sandbox · тестовые данные, не реальная отправка.','Sandbox · úlgi sanlar, haqıyqıy jiberiw emes.'))+'</div>':enNotice();
+ return enShell(title,'<div class="en274-findbar"><label class="en274-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="en274-sent-query" type="search" value="'+enE(en274SentQuery)+'" placeholder="'+enE(enL('Qidirish','Search','Поиск','Izlew'))+'" aria-label="'+enE(enL('Qidirish','Search','Поиск','Izlew'))+'"></label><button type="button" class="en274-filter" id="en274-sent-filter" aria-label="'+enE(typeLabel)+'" aria-haspopup="listbox" aria-expanded="false"><span>'+enE(Object.fromEntries(en274Types())[en274SentType])+'</span><i aria-hidden="true"></i></button></div>'+alert+'<div class="en274-sentrows" id="en274-sentrows">'+en274SentRows()+'</div>');
+}
+function en274SentReuse(id){
+ const old=en274GeneralHistory()?.find(x=>x.id===id);
+ if(!old)return;
+ const src=enClone(old.payload||{}),fresh=enEmpty();
+ // Retain text/material/audience only. The new draft never gets historical id,
+ // send time, recipient records, metrics, request id or status.
+ fresh.type=Object.hasOwn(enTypes(),old.type)?old.type:'notification';
+ fresh.audience=enAudNormalize(src.audience||{});
+ fresh.mode=src.mode==='one'?'one':'match';
+ const chosen=EN_LANG.includes(src.languages?.[0])?src.languages[0]:'uz';
+ fresh.languages=fresh.mode==='one'?[chosen]:[...EN_LANG];
+ for(const l of EN_LANG){fresh.texts[l]={title:String(src.texts?.[l]?.title||''),body:String(src.texts?.[l]?.body||'')}}
+ fresh.image=en274SentImage(src.image)?src.image:null;fresh.link=enLinkOK(src.link)?(src.link||null):null;
+ enNew();enForm=fresh;enEditLang=fresh.languages.includes(S.lang)?S.lang:fresh.languages[0];enOneLanguage=chosen;
+ eduAdminWriteHistory('en-create');eduAdminShowRoute('en-create');
+}
+document.addEventListener('input',e=>{
+ if(cur!=='admin'||adminState.tab!=='en-sent'||!adminState.allowed||e.target.id!=='en274-sent-query')return;
+ en274SentQuery=e.target.value;en274SentRefresh();
+});
+document.addEventListener('click',e=>{
+ if(cur!=='admin'||adminState.tab!=='en-sent'||!adminState.allowed)return;
+ let b=e.target.closest?.('#en274-sent-filter,[data-en274-expand],[data-en274-reuse]');
+ if(!b&&!e.target.closest?.('.en274-sent-detail'))b=e.target.closest?.('.en274-sent-card')?.querySelector('[data-en274-expand]');
+ if(!b)return;
+ if(b.id==='en274-sent-filter'){en274Pick(b,enL('Xabar turi','Message type','Тип сообщения','Xabar túri'),en274Types(),en274SentType,v=>{en274SentType=v;en274SentRefresh()});return}
+ const id=b.dataset.en274Expand;
+ if(id!==undefined){const expanded=!en274SentExpanded.has(id);if(expanded)en274SentExpanded.add(id);else en274SentExpanded.delete(id);b.setAttribute('aria-expanded',String(expanded));b.closest('article').querySelector('.en274-sent-detail').hidden=!expanded;return}
+ if(b.dataset.en274Reuse)en274SentReuse(b.dataset.en274Reuse);
+});
+
+// V274 notification statistics: no live reads or writes. The sample ledger exists only in explicit Sandbox.
+const en274TypeOrder=['notification','news','ad','important','calendar'];
+const en274TypeNames=()=>({all:enL('Barchasi','All','Все','Barlığı'),...enTypes(),calendar:enL('Kun taqvimi','Daily calendar','Календарь дня','Kún kalendarı')});
+const en274TypePlural=()=>({all:enL('Jami xabarlar','Total messages','Всего сообщений','Jámi xabarlar'),notification:enL('Bildirishnomalar','Notifications','Уведомления','Xabarlamalar'),news:enL('Yangiliklar','News items','Новости','Jańalıqlar'),ad:enL('Reklamalar','Advertisements','Рекламные сообщения','Reklamalar'),important:enL('Muhim e’lonlar','Important announcements','Важные объявления','Áhmiyetli daǵazalar'),calendar:enL('Kun taqvimlari','Calendar entries','Записи календаря','Kún kalendarları')});
+const en274PeriodNames=()=>({today:enL('Bugun','Today','Сегодня','Búgin'),week:enL('7 kun','7 days','7 дней','7 kún'),month:enL('30 kun','30 days','30 дней','30 kún'),all:enL('Barcha vaqt','All time','Всё время','Barlıq waqıt')});
+function en274IsoDay(offset=0){
+ const today=enTash().date;
+ return new Date(Date.parse(today+'T12:00:00Z')+offset*864e5).toISOString().slice(0,10);
+}
+function en274SentRecords(){return null}
+function en274Metric(records){
+ if(records===null)return {messages:null,sends:null,opened:null,unopened:null,errors:null,unknown:null,rate:null,langs:Object.fromEntries(EN_LANG.map(l=>[l,null]))};
+ const ledger=new Map();
+ // Contract: occurrence id is unique for a recurrence/date; all language variants and retries use the same occurrence id.
+ // Recipient identity is the account ID, not device or open-event ID. Only explicit message-open events count.
+ for(const r of records||[]){
+  if(!r||typeof r.id!=='string'||!r.id)continue;
+  if(!ledger.has(r.id))ledger.set(r.id,new Map());
+  const recipients=ledger.get(r.id);
+  for(const v of r.recipients||[]){
+   if(!v||typeof v.user_id!=='string'||!v.user_id)continue;
+   const old=recipients.get(v.user_id)||{sent:false,opened:false,failed:false,unknown:false,lang:null};
+   if(v.status==='sent'){old.sent=true;if(!old.lang&&EN_LANG.includes(v.lang))old.lang=v.lang;old.opened ||= v.opened===true}
+   else if(v.status==='failed')old.failed=true;
+   else if(v.status==='unknown')old.unknown=true;
+   recipients.set(v.user_id,old);
+  }
+ }
+ let messages=0,sends=0,opened=0,errors=0,unknown=0;const langs=Object.fromEntries(EN_LANG.map(l=>[l,0]));
+ for(const recipients of ledger.values()){
+  let hasSuccess=false;
+  for(const v of recipients.values()){
+   if(v.sent){sends++;hasSuccess=true;if(v.opened)opened++;if(v.lang)langs[v.lang]++}
+   else if(v.unknown)unknown++; // unknown push delivery is neither success nor terminal failure
+   else if(v.failed)errors++;
+  }
+  messages+=Number(hasSuccess);
+ }
+ return {messages,sends,opened,unopened:sends-opened,errors,unknown,rate:sends?100*opened/sends:null,langs};
+}
+const en274N=v=>v==null?'—':String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const en274Percent=v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})+'%';
+let en274Stats={owner:null,type:'all',period:'week',subject:'all',tab:'group'};
+function en274StatsRows(records){
+ if(records===null)return null;
+ const state=en274Stats;
+ if(state.type==='calendar'&&state.subject!=='all'&&!enCatalog('subjects').some(x=>x.id===state.subject))return null;
+ const from=state.period==='today'?en274IsoDay():state.period==='week'?en274IsoDay(-6):state.period==='month'?en274IsoDay(-29):null;
+ return records.filter(r=>(state.type==='all'||r.type===state.type)&&(state.type!=='calendar'||state.subject==='all'||r.subject_id===state.subject)&&(!from||enTash(new Date(r.sent_at)).date>=from)&&new Date(r.sent_at)<=new Date());
+}
+const en274StatsIcon=(kind)=>({
+ type:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 11h12m-9 6h6"/></svg>',
+ period:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h.1m4 0h.1m4 0h.1"/></svg>',
+ subject:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg>',
+ stat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9m7 11V4m7 16v-8"/></svg>'
+}[kind]||'');
+const en274StatFilterBtn=(key,t,icon,label='')=>'<button type="button" class="en274-stat-filter" data-en274-stat-pick="'+key+'" aria-haspopup="listbox" aria-expanded="false">'+(label?'<span class="en274-stat-filter-label">'+enE(label)+'</span>':'')+'<span>'+enE(t)+'</span><svg class="en274-stat-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg></button>';
+function en274StatsFilters(){
+ const s=en274Stats,types=en274TypeNames(),periods=en274PeriodNames();
+ const selectedSubject=enCatalog('subjects').find(x=>x.id===s.subject);const subjectTitle=selectedSubject?edu248SubjectName(selectedSubject.title):s.subject==='all'?types.all:'—';
+ return '<div class="en274-stat-filter-row">'+en274StatFilterBtn('type',types[s.type],'type')+en274StatFilterBtn('period',periods[s.period],'period')+'</div>'+
+ (s.type==='calendar'?'<div class="en274-stat-subject">'+en274StatFilterBtn('subject',subjectTitle,'subject',enL('Fanlar','Subjects','Предметы','Pánler'))+(!enCatalogAvailable('subjects')?'<small>'+enE(enCatalogWarning('subjects'))+'</small>':'')+'</div>':'');
+}
+function en274StatsNotice(){return '<div class="en274-stat-note" role="note">'+enE(enListSandbox?enL('Namunaviy statistika · Sandbox, haqiqiy yuborish emas.','Sample statistics · Sandbox, not actual delivery.','Пример статистики · Sandbox, не реальная отправка.','Úlgi statistika · Sandbox, haqıyqıy jiberiw emes.'):enServerUnavailable())+'</div>'}
+function en274StatsContent(){
+ const s=en274Stats,records=en274StatsRows(en274SentRecords()),m=en274Metric(records);
+ const plural=en274TypePlural(),types=en274TypeNames();
+ const sendsLabel=enL('Jami yuborishlar','Total sends','Всего отправок','Jámi jiberiwler');
+ const openedLabel=enL('Ochilgan','Opened','Открыто','Ashılǵan'),unopenedLabel=enL('Ochilmagan','Unopened','Не открыто','Ashılmaǵan'),errorLabel=enL('Xatolik','Errors','Ошибки','Qátelik');
+ const unit=n=>n==null?'—':en274N(n)+(S.lang==='uz'?' ta':S.lang==='kk'?' dana':'');const summary='<section class="en274-stat-total"><div><small>'+enE(plural[s.type])+'</small><b>'+unit(m.messages)+'</b></div><div><small>'+enE(sendsLabel)+'</small><b>'+en274N(m.sends)+'</b></div></section>';
+ const rate=m.rate==null?0:Math.max(0,Math.min(100,m.rate)),ringStyle=m.rate==null?'background:var(--en274-track)':'background:conic-gradient(#078858 0 '+rate+'%,#e8bd41 '+rate+'% 100%)';
+ const row=(label,num,color,mark)=>'<div><span class="en274-metric-mark '+color+'">'+mark+'</span><span>'+enE(label)+'</span><b>'+en274N(num)+'</b></div>';
+ const ring='<section class="en274-stat-card en274-stat-ringcard"><div class="en274-stat-ring" style="'+ringStyle+'"><div><b>'+en274Percent(m.rate)+'</b><small>'+enE(openedLabel)+'</small></div></div><div class="en274-stat-legend">'+row(openedLabel,m.opened,'green','<svg viewBox="0 0 24 24"><path d="M2 10 12 3l10 7v11H2zM2 10l10 6 10-6"/></svg>')+row(unopenedLabel,m.unopened,'gold','<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 6 10 8 10-8"/></svg>')+row(errorLabel,m.errors,'red','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v7m0 4h.1"/></svg>')+'</div></section>';
+ const groupLabel=s.type==='calendar'?enL('Fanlar','Subjects','Предметы','Pánler'):enL('Xabar turlari','Message types','Типы сообщений','Xabar túrleri'),langLabel=enL('Tillar','Languages','Языки','Tiller');
+ const tabs='<div class="en274-stat-tabs"><button type="button" data-en274-stat-tab="group" class="'+(s.tab==='group'?'active':'')+'">'+enE(groupLabel)+'</button><button type="button" data-en274-stat-tab="languages" class="'+(s.tab==='languages'?'active':'')+'">'+enE(langLabel)+'</button></div>';
+ const tableHead=(a,b,c)=>'<div class="en274-stat-line en274-stat-th"><span>'+enE(a)+'</span><span>'+enE(b)+'</span><span>'+enE(c)+'</span></div>';
+ const tableRow=(a,b,c)=>'<div class="en274-stat-line"><span>'+enE(a)+'</span><b>'+enE(b)+'</b><b>'+enE(c)+'</b></div>';
+ let table='';
+ if(s.tab==='languages'){
+  table=tableHead(enL('Til','Language','Язык','Til'),enL('Ulush','Share','Доля','Úles'),enL('Yuborishlar','Sends','Отправки','Jiberiwler'));
+  table+=EN_LANG.map(l=>tableRow(enLangNames()[l],en274Percent(m.sends?100*m.langs[l]/m.sends:null),en274N(m.langs[l]))).join('');
+ }else if(s.type==='calendar'){
+  table=tableHead(enL('Fan','Subject','Предмет','Pán'),enL('Taqvim','Entries','Записи','Kalendar'),enL('Yuborishlar','Sends','Отправки','Jiberiwler'));
+  table+=enCatalog('subjects').filter(x=>s.subject==='all'||x.id===s.subject).map(x=>{const n=en274Metric(records===null?null:records.filter(r=>r.subject_id===x.id));return tableRow(edu248SubjectName(x.title),unit(n.messages),en274N(n.sends))}).join('');
+  if(!enCatalogAvailable('subjects'))table+='<p class="en274-stat-note">'+enE(enCatalogWarning('subjects'))+'</p>';
+ }else{
+  table=tableHead(enL('Xabar turi','Message type','Тип сообщения','Xabar túri'),enL('Xabar','Messages','Сообщения','Xabar'),enL('Yuborishlar','Sends','Отправки','Jiberiwler'));
+  table+=(s.type==='all'?en274TypeOrder:[s.type]).map(t=>{const n=en274Metric(records===null?null:records.filter(r=>r.type===t));return tableRow(types[t],unit(n.messages),en274N(n.sends))}).join('');
+ }
+ return summary+ring+'<section class="en274-stat-card en274-stat-breakdown">'+tabs+table+'</section>'+en274StatsNotice();
+}
+function en274StatsPage(){
+ const s=en274Stats;if(s.owner!==verified?.id){Object.assign(s,{owner:verified?.id,type:'all',period:'week',subject:'all',tab:'group'})}
+ const header='<header class="eap-head en-head en274-stat-head"><img class="en-logo" alt="" src="'+enArt.logo+'"><div class="en-brand"><span class="eap-wordmark">EduOne</span><h2>'+enE(enL('Bildirishnomalar va e’lonlar','Notifications and announcements','Уведомления и объявления','Xabarlamalar hám daǵazalar'))+'</h2><div class="en274-stat-badge">'+en274StatsIcon('stat')+enE(enL('Statistikasi','Statistics','Статистика','Statistikası'))+'</div></div></header>';
+ return '<div class="scr edu-ap edu-en-hub en-composer en274-stats" data-i18n-ignore>'+header+'<div id="en274-stat-filters">'+en274StatsFilters()+'</div><div id="en274-stat-results">'+en274StatsContent()+'</div></div>';
+}
+function en274StatsPaint(){
+ const f=document.getElementById('en274-stat-filters'),b=document.getElementById('en274-stat-results');if(!f||!b)return;
+ f.innerHTML=en274StatsFilters();b.innerHTML=en274StatsContent();
+}
+document.addEventListener('click',e=>{
+ if(cur!=='admin'||adminState.tab!=='en-stats'||!adminState.allowed)return;
+ const b=e.target.closest('[data-en274-stat-pick]'),tab=e.target.closest('[data-en274-stat-tab]');
+ if(tab){en274Stats.tab=tab.dataset.en274StatTab;en274StatsPaint();return}
+ if(!b)return;const key=b.dataset.en274StatPick;
+ const opts=key==='type'?['all',...en274TypeOrder].map(t=>[t,en274TypeNames()[t]]):key==='period'?Object.entries(en274PeriodNames()):[['all',en274TypeNames().all],...enCatalog('subjects').map(x=>[x.id,edu248SubjectName(x.title)])];
+ en274Pick(b,key==='type'?enL('Xabar turi','Message type','Тип сообщения','Xabar túri'):key==='period'?enL('Davr','Period','Период','Dáwir'):enL('Fanlar','Subjects','Предметы','Pánler'),opts,en274Stats[key],v=>{en274Stats[key]=v;if(key==='type'){en274Stats.tab='group'}en274StatsPaint()});
+});
+
+function enList(tab){if(tab==='en-stats')return en274StatsPage();if(tab==='en-drafts'||tab==='en-scheduled')return enGeneralList(tab);if(tab==='en-sent')return en274SentPage();const map={'en-drafts':'drafts','en-scheduled':'scheduled','en-sent':'sent','en-stats':'stats'};const kind=map[tab];const title=eapText(enTitles[tab]);if(enLoaded!==tab){enLoaded=tab;enRows=[];enCursor=null;enHasMore=false;setTimeout(()=>enLoadList(tab,false),0)}let b=enNotice()+enStatusHTML();if(kind==='stats'){const r=enRows[0]||{};b+='<section class="en-box en-kpi">'+[['sent',enL('Yuborilgan','Sent','Отправлено','Jiberilgen')],['delivered',enL('Ilovada ko‘rilgan','Displayed in app','Показано в приложении','Qosımshada kórsetilgen')],['opened',enL('Ochilgan','Opened','Открыто','Ashılǵan')],['errors',enL('Xatolik','Errors','Ошибки','Qáteler')]].map(([k,t])=>'<div><small>'+enE(t)+'</small><b>'+enE((k==='errors'?r.errors??r.failed_occurrences:r[k])??'—')+'</b></div>').join('')+'</section>'}else{b+=enRows.map(r=>'<article class="en-list-card"><b>'+enE(enRowTitle(r))+'</b><small>'+enE(enStatusText(r.status))+' · '+enE(r.next_at||r.updated_at||r.created_at||'')+'</small><div class="en-btns">'+(kind==='drafts'?enBtn('edit-row',enL('Tahrirlash','Edit','Изменить','Redaktorlaw'),true,'data-id="'+enE(r.id)+'"')+enBtn('delete-row',enL('O‘chirish','Delete','Удалить','Óshiriw'),false,'data-id="'+enE(r.id)+'"'):kind==='scheduled'?enBtn('edit-row',enL('Tahrirlash','Edit','Изменить','Redaktorlaw'),true,'data-id="'+enE(r.id)+'"')+enBtn(r.status==='paused'?'resume-row':'pause-row',r.status==='paused'?enL('Davom ettirish','Resume','Возобновить','Dawam etiw'):enL('To‘xtatish','Pause','Пауза','Toqtatıw'),false,'data-id="'+enE(r.id)+'"')+enBtn('cancel-row',enL('Bekor qilish','Cancel','Отменить','Biykar etiw'),false,'data-id="'+enE(r.id)+'"'):'<small>'+enE(enL('Qabul qilingan','Recipients','Получатели','Qabıl etiwshiler'))+': '+enE(r.recipient_count??r.metrics?.sent??'—')+'</small>')+'</div></article>').join('')||'<div class="en-box">'+enE(enBusy?enL('Yuklanmoqda…','Loading…','Загрузка…','Júklenbekte…'):(enNotificationServerEnabled?enL('Hozircha yozuv yo‘q','No records yet','Записей пока нет','Házir jazba joq'):enServerUnavailable()))+'</div>'}if(enHasMore)b+=enBtn('more',enL('Yana yuklash','Load more','Загрузить ещё','Jáne júklew'));return enShell(title,b+(kind==='sent'?'<button class="en-button" data-ad-tab="announcements">'+enE(enL('Avvalgi ilova e’lonlari','Existing in-app announcements','Прежние объявления','Aldınǵı daǵazalar'))+'</button>':'')+enBtn('refresh',enL('Yangilash','Refresh','Обновить','Jańalaw')))}
 async function enLoadList(tab,more){if(tab==='en-drafts'||tab==='en-scheduled')return enGeneralLoad(tab,more);if(!adminState.allowed||cur!=='admin'||adminState.tab!==tab)return;const kind={'en-drafts':'drafts','en-scheduled':'scheduled','en-sent':'sent','en-stats':'stats'}[tab];if(!kind)return;try{const data=await enRpc('edu_notif_list',{p_kind:kind,p_before:more?enCursor:null,p_limit:20});if(cur!=='admin'||adminState.tab!==tab)return;const rows=Array.isArray(data)?data:data?.items||[data],visible=kind==='sent'?rows.filter(enListGeneral):rows;enRows=more?enRows.concat(visible):visible;enCursor=data?.next_cursor??(rows.length===20?rows.at(-1).id:null);enHasMore=kind!=='stats'&&!!enCursor;enStatus=''}catch(e){enStatus=e.message}if(cur==='admin'&&adminState.tab===tab)render()}
 // One three-row looping picker for composer and the annual calendar. Staged values commit on Confirm only.
 let enWheelInstance=null;
@@ -9150,12 +9517,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('#edu-en-modal [d
       const texts={},languages=[];
       for(let k=0;k<4;k++){
         const title=val[2+k*2],body=val[3+k*2];
-        if(!title&&!body)continue;
         if(!title||!body){errors.push(pre+headers[2+k*2].replace(/ sarlavha$/,'')+' sarlavha va matn birga kiritilsin.');continue}
         if(length(title)>120||length(body)>2000){errors.push(pre+'Sarlavha 120, matn 2000 belgidan oshmasin.');continue}
         const lang=languageKeys[k];texts[lang]={title,body};languages.push(lang);
       }
-      if(!languages.length)errors.push(pre+'Kamida bitta to‘liq tildagi sarlavha va xabar matni zarur.');
       if(!optionalUrl(val[10]))errors.push(pre+'Rasm havolasi xavfsiz HTTPS manzili emas.');
       if(!optionalUrl(val[11],true))errors.push(pre+'Qo‘shimcha havola HTTPS yoki EduOne ichki bo‘limi bo‘lishi kerak.');
       if(errors.length===before)entries.push({month:m,day:d,mode:'match',languages,texts,image:val[10]||null,link:val[11]||null});
@@ -9308,7 +9673,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('#edu-en-modal [d
       'Noma’lum ustunda ma’lumot bor.':T('Belgisiz baǵanada maǵlıwmat bar.','Данные в неизвестном столбце.','Data in an unknown column.'),
       'Oy yoki kun noto‘g‘ri.':T('Ay yamasa kún nadurıs.','Некорректный месяц или день.','Invalid month or day.'),
       'Sarlavha 120, matn 2000 belgidan oshmasin.':T('Atama 120, tekst 2000 belgiden aspasın.','Заголовок до 120, текст до 2000 символов.','Title up to 120 and body up to 2000 characters.'),
-      'Kamida bitta to‘liq tildagi sarlavha va xabar matni zarur.':T('Keminde bir tilde tolıq atama hám xabar teksti kerek.','Требуются заголовок и текст хотя бы на одном языке.','At least one complete language title and body are required.'),
       'Rasm havolasi xavfsiz HTTPS manzili emas.':T('Súwret siltemesi qáwipsiz HTTPS mánzili emes.','Ссылка изображения должна быть безопасным HTTPS-адресом.','Image link must be a safe HTTPS URL.'),
       'Qo‘shimcha havola HTTPS yoki EduOne ichki bo‘limi bo‘lishi kerak.':T('Qosımsha silteme HTTPS yamasa EduOne ishki bólimi bolıwı kerek.','Дополнительная ссылка должна быть HTTPS или разделом EduOne.','Additional link must be HTTPS or an EduOne section.'),
       'Yuklash uchun ma’lumot qatorlari yo‘q.':T('Júklew ushın maǵlıwmat qatarları joq.','Нет строк данных для импорта.','No data rows to import.'),
@@ -9335,7 +9699,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#edu-en-modal [d
         ['Takrorlangan sana: ',T('Tákrarlanǵan sáne: ','Повторяющаяся дата: ','Duplicate date: ')]
       ])if(v.startsWith(name))return prefix+translated+v.slice(name.length);
       if(v.endsWith(' sarlavha va matn birga kiritilsin.')){
-        const name=v.split(' ')[0];return prefix+T(name+' atama hám tekst birge kirgizilsin.',name+': заполните заголовок и текст.',name+': enter both title and body.');
+        const raw=v.split(' ')[0],names={'O‘zbekcha':T('Ózbek tilinde','Узбекский','Uzbek'),'Qoraqalpoqcha':T('Qaraqalpaqsha','Каракалпакский','Karakalpak'),'Ruscha':T('Russha','Русский','Russian'),'Inglizcha':T('Inglisshe','Английский','English')},name=names[raw]||raw;return prefix+T(name+' atama hám tekst birge kirgizilsin.',name+': заполните заголовок и текст.',name+': enter both title and body.');
       }
       return prefix+T('Excel faylın oqıw qátesi. Fayldı tekserip, qaytadan júkleń.','Ошибка чтения Excel. Проверьте файл и попробуйте снова.','Excel read error. Check the file and retry.');
     });return result;
@@ -9381,17 +9745,17 @@ function annualDayCards(m,act,current){const filled=new Set(annualState.entries.
 function annualMonthsView(){return annualPage(enL('Yillik taqvim','Annual calendar','Годовой календарь','Jıllıq kalendar'),annualBackbar(annualSubjectTitle())+annualMonthCards('month'))}
 function annualDaysView(){const m=annualState.month;return annualPage(annualMonths()[m-1],annualBackbar(annualSubjectTitle())+'<section class="en-box">'+annualDayCards(m,'day',eduAdminAnnualCurrentDay(m))+'</section>')}
 function annualNewEntry(m,d){return {month:m,day:d,mode:'match',languages:[...annualLangCodes],texts:Object.fromEntries(annualLangCodes.map(l=>[l,{title:'',body:''}])),image:null,link:null}}
-function annualNormalizeEntry(e,m,d){const out={...annualNewEntry(m,d),...(e||{}),month:m,day:d};out.mode=['one','match'].includes(out.mode)?out.mode:'one';out.languages=Array.isArray(out.languages)?annualLangCodes.filter(l=>out.languages.includes(l)):[];if(!out.languages.length)out.languages=['uz'];if(out.mode==='one')out.languages=out.languages.slice(0,1);out.texts=out.texts&&typeof out.texts==='object'?out.texts:{};for(const l of out.languages)out.texts[l]={title:String(out.texts[l]?.title||''),body:String(out.texts[l]?.body||'')};return out}
+function annualNormalizeEntry(e,m,d){const out={...annualNewEntry(m,d),...(e||{}),month:m,day:d};out.mode='match';out.languages=[...annualLangCodes];const old=out.texts&&typeof out.texts==='object'?out.texts:{};out.texts=Object.fromEntries(annualLangCodes.map(l=>[l,{title:String(old[l]?.title||''),body:String(old[l]?.body||'')}]));return out}
 async function annualBeginEdit(m,d,ret='days'){if(!annualCan()||!annualState.subject||!annualValidDay(m,d)||annualState.busy)return;const s=annualState,seq=s.seq,id=s.subject,wasEdit=s.view==='edit';eduSaveScroll();s.busy=true;s.error='';s.status='';annualPaint();try{const match=s.entries.find(x=>x.month===m&&x.day===d);let entry=(annualLocal()&&annualLocalRead().drafts[annualKey(m,d)])||match||null;if(match&&!match.texts)entry=await enRpc('edu_annual_entry',{p_subject:id,p_month:m,p_day:d});if(seq!==s.seq||id!==s.subject)return;s.entry=annualNormalizeEntry(entry,m,d);s.editLang=s.entry.languages[0];s.editReturn=ret;s.month=m;s.view='edit';eduAdminRememberAnnualDay(m,d);eduAdminEntryBaseline=JSON.stringify(s.entry);if(!wasEdit)eduAdminPushAnnual()}catch(e){s.error=e?.message||String(e)}finally{s.busy=false;annualPaint()}}
-function annualEditView(){const s=annualState,e=s.entry;if(!e)return annualHome();const name=enLangNames(),active=s.editLang,eText=e.texts[active]||{title:'',body:''},langs=e.languages,validPhoto=typeof e.image==='string'&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(e.image);return annualPage(enL('Ma’lumot qo‘shish','Calendar entry','Запись календаря','Maǵlıwmat qosıw'),annualBackbar(annualSubjectTitle())+'<section class="en-box">'+annualRow('date-dialog',enL('Oy va kun','Month and day','Месяц и день','Ay hám kún'),annualDateName(e.month,e.day),enArt.calendar,s.busy)+annualRow('entry-language',enL('Xabar tili','Message language','Язык сообщения','Xabar tili'),e.mode==='one'?name[langs[0]]:langs.map(l=>name[l]).join(', '),eapReferenceArt.languages,s.busy)+(langs.length>1?'<div class="annual-language-tabs">'+langs.map(l=>'<button type="button" class="annual-langtab '+(active===l?'on':'')+'" data-ann-act="lang" data-ann-lang="'+l+'">'+enE(name[l])+'</button>').join('')+'</div>':'')+'<label class="en-label">'+enE(enL('Sarlavha','Title','Заголовок','Atama'))+'<input id="annual-title" data-ann-field="title" maxlength="120" value="'+enE(eText.title)+'"></label><label class="en-label">'+enE(enL('Xabar matni','Message','Текст сообщения','Xabar teksti'))+'<textarea id="annual-body-text" data-ann-field="body" maxlength="2000" rows="4">'+enE(eText.body)+'</textarea></label><div class="en-btns">'+annualBtn('photo',enL('Rasm qo‘shish','Add image','Добавить фото','Súwret qosıw'))+annualBtn('link',enL('Havola qo‘shish','Add link','Добавить ссылку','Silteme qosıw'))+'</div><input id="annual-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">'+(validPhoto?'<img class="annual-media-preview" alt="" src="'+enE(e.image)+'">':e.image?'<div class="annual-photo-link">'+enE(enL('Rasm havolasi','Image link','Ссылка на фото','Súwret siltemesi')+': '+e.image)+'</div>':'')+(e.image?annualBtn('remove-photo',enL('Rasmni olib tashlash','Remove image','Удалить фото','Súwretti alıp taslaw')):'')+(e.link?'<div class="annual-photo-link">'+enE(e.link)+'</div>'+annualBtn('remove-link',enL('Havolani olib tashlash','Remove link','Удалить ссылку','Siltemeni alıp taslaw')):'')+'</section><div class="annual-hint">'+enE(enL('Server ulangach, har yili avtomatik yuboriladi','Annual delivery after server connection','Ежегодная отправка после подключения сервера','Server qosılǵannan keyin hár jılı avtomat jiberiledi'))+'</div><div class="en-btns">'+annualBtn('draft-save',enL('Qoralama','Draft','Черновик','Qoralama'),false,s.busy||!annualLocal()?'disabled':'')+annualBtn('preview',enL('Oldindan ko‘rish','Preview','Предпросмотр','Aldınnan kóriw'),true,s.busy?'disabled':'')+'</div>')}
-function annualValidEntry(e){if(!annualValidDay(Number(e.month),Number(e.day)))return enL('Noto‘g‘ri oy yoki kun','Invalid month or day','Неверный месяц или день','Nadurıs ay yamasa kún');for(const l of e.languages){if(!String(e.texts[l]?.title||'').trim()||!String(e.texts[l]?.body||'').trim())return enL('Sarlavha va matnni to‘ldiring: ','Complete title and message: ','Заполните заголовок и текст: ','Atama hám tekstti toltırıń: ')+enLangNames()[l]}if(e.link&&!enLinkOK(e.link))return enL('Noto‘g‘ri havola','Invalid link','Некорректная ссылка','Nadurıs silteme');return ''}
-async function annualSave(){const s=annualState,e=s.entry;if(!annualCan()||!annualSubjectValid()||s.busy||!e)return;const err=annualValidEntry(e);if(err){annualCloseDialog();s.error=err;annualPaint();return}const data={month:e.month,day:e.day,mode:e.mode,languages:[...e.languages],texts:Object.fromEntries(e.languages.map(l=>[l,{title:String(e.texts[l].title).trim(),body:String(e.texts[l].body).trim()}])),image:e.image||null,link:e.link||null};s.busy=true;s.error='';annualPaint();try{annualCloseDialog();if(annualLocal()){const store=annualLocalRead(),key=annualKey(data.month,data.day);store.entries[key]=data;delete store.drafts[key];annualLocalWrite(store)}else{await enRpc('edu_annual_save',{p_subject:s.subject,p_entry:data});}s.status=annualLocal()?enL('Mahalliy sinov yozuvi tasdiqlandi','Local demo entry confirmed','Локальная запись подтверждена','Jergilikli jazıw tastıyıqlandı'):enL('Ma’lumot saqlandi','Entry saved','Запись сохранена','Maǵlıwmat saqlandı');eduAdminEntryBaseline=JSON.stringify(s.entry);await annualLoad();s.busy=false;await new Promise(r=>setTimeout(r,0));for(let n=0;n<100&&(eduAdminOverlayPending||eduAdminBackPending);n++)await new Promise(r=>setTimeout(r,20));if(annualCan()&&s.view==='edit'&&!eduAdminOverlayPending&&!eduAdminBackPending)eduAdminBack()}catch(e){s.error=e?.message||String(e)}finally{s.busy=false;annualPaint()}}
+function annualEditView(){const s=annualState,e=s.entry;if(!e)return annualHome();const name=enLangNames(),active=s.editLang,eText=e.texts[active]||{title:'',body:''},langs=e.languages,validPhoto=typeof e.image==='string'&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(e.image);return annualPage(enL('Ma’lumot qo‘shish','Calendar entry','Запись календаря','Maǵlıwmat qosıw'),annualBackbar(annualSubjectTitle())+'<section class="en-box">'+annualRow('date-dialog',enL('Oy va kun','Month and day','Месяц и день','Ay hám kún'),annualDateName(e.month,e.day),enArt.calendar,s.busy)+(langs.length>1?'<div class="annual-language-tabs">'+langs.map(l=>'<button type="button" class="annual-langtab '+(active===l?'on':'')+'" data-ann-act="lang" data-ann-lang="'+l+'">'+enE(name[l])+'</button>').join('')+'</div>':'')+'<label class="en-label">'+enE(enL('Sarlavha','Title','Заголовок','Atama'))+'<input id="annual-title" data-ann-field="title" maxlength="120" value="'+enE(eText.title)+'"></label><label class="en-label">'+enE(enL('Xabar matni','Message','Текст сообщения','Xabar teksti'))+'<textarea id="annual-body-text" data-ann-field="body" maxlength="2000" rows="4">'+enE(eText.body)+'</textarea></label><div class="en-btns">'+annualBtn('photo',enL('Rasm qo‘shish','Add image','Добавить фото','Súwret qosıw'))+annualBtn('link',enL('Havola qo‘shish','Add link','Добавить ссылку','Silteme qosıw'))+'</div><input id="annual-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">'+(validPhoto?'<img class="annual-media-preview" alt="" src="'+enE(e.image)+'">':e.image?'<div class="annual-photo-link">'+enE(enL('Rasm havolasi','Image link','Ссылка на фото','Súwret siltemesi')+': '+e.image)+'</div>':'')+(e.image?annualBtn('remove-photo',enL('Rasmni olib tashlash','Remove image','Удалить фото','Súwretti alıp taslaw')):'')+(e.link?'<div class="annual-photo-link">'+enE(e.link)+'</div>'+annualBtn('remove-link',enL('Havolani olib tashlash','Remove link','Удалить ссылку','Siltemeni alıp taslaw')):'')+'</section><div class="annual-hint">'+enE(enL('Server ulangach, har yili avtomatik yuboriladi','Annual delivery after server connection','Ежегодная отправка после подключения сервера','Server qosılǵannan keyin hár jılı avtomat jiberiledi'))+'</div><div class="en-btns">'+annualBtn('draft-save',enL('Qoralama','Draft','Черновик','Qoralama'),false,s.busy||!annualLocal()?'disabled':'')+annualBtn('preview',enL('Oldindan ko‘rish','Preview','Предпросмотр','Aldınnan kóriw'),true,s.busy?'disabled':'')+'</div>')}
+function annualValidEntry(e){if(!annualValidDay(Number(e.month),Number(e.day)))return enL('Noto‘g‘ri oy yoki kun','Invalid month or day','Неверный месяц или день','Nadurıs ay yamasa kún');const missing=annualLangCodes.filter(l=>!String(e.texts?.[l]?.title||'').trim()||!String(e.texts?.[l]?.body||'').trim());if(missing.length)return enL('Sarlavha va matnni to‘ldiring: ','Complete title and message: ','Заполните заголовок и текст: ','Atama hám tekstti toltırıń: ')+missing.map(l=>enLangNames()[l]).join(', ');if(e.link&&!enLinkOK(e.link))return enL('Noto‘g‘ri havola','Invalid link','Некорректная ссылка','Nadurıs silteme');return ''}
+async function annualSave(){const s=annualState,e=s.entry;if(!annualCan()||!annualSubjectValid()||s.busy||!e)return;const err=annualValidEntry(e);if(err){annualCloseDialog();s.error=err;annualPaint();return}const data={month:e.month,day:e.day,mode:'match',languages:[...annualLangCodes],texts:Object.fromEntries(annualLangCodes.map(l=>[l,{title:String(e.texts[l].title).trim(),body:String(e.texts[l].body).trim()}])),image:e.image||null,link:e.link||null};s.busy=true;s.error='';annualPaint();try{annualCloseDialog();if(annualLocal()){const store=annualLocalRead(),key=annualKey(data.month,data.day);store.entries[key]=data;delete store.drafts[key];annualLocalWrite(store)}else{await enRpc('edu_annual_save',{p_subject:s.subject,p_entry:data});}s.status=annualLocal()?enL('Mahalliy sinov yozuvi tasdiqlandi','Local demo entry confirmed','Локальная запись подтверждена','Jergilikli jazıw tastıyıqlandı'):enL('Ma’lumot saqlandi','Entry saved','Запись сохранена','Maǵlıwmat saqlandı');eduAdminEntryBaseline=JSON.stringify(s.entry);await annualLoad();s.busy=false;await new Promise(r=>setTimeout(r,0));for(let n=0;n<100&&(eduAdminOverlayPending||eduAdminBackPending);n++)await new Promise(r=>setTimeout(r,20));if(annualCan()&&s.view==='edit'&&!eduAdminOverlayPending&&!eduAdminBackPending)eduAdminBack()}catch(e){s.error=e?.message||String(e)}finally{s.busy=false;annualPaint()}}
 function annualImportView(){const s=annualState,b=s.bulk,err=b?.errors||[],entries=b?.entries||[],existing=new Set(s.entries.map(x=>annualKey(x.month,x.day))),conflicts=entries.filter(x=>existing.has(annualKey(Number(x.month),Number(x.day)))).length;return annualPage(enL('Ommaviy yuklash','Bulk upload','Массовая загрузка','Jámlik júklew'),annualBackbar(annualSubjectTitle())+'<section class="en-box">'+annualBtn('template',enL('Excel shablonini yuklab olish','Download Excel template','Скачать шаблон Excel','Excel shablonın júklep alıw'),true)+annualBtn('choose-xlsx',enL('Excel (.xlsx) tanlash','Choose Excel (.xlsx)','Выбрать Excel (.xlsx)','Excel (.xlsx) tańlaw'))+'<input id="annual-xlsx-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">'+(s.busy?annualLoading():'')+(b?'<div class="annual-import-count"><span>'+enE(enL('Yuklanadi','To import','К загрузке','Júklenedi'))+': '+entries.length+'</span><span>'+enE(enL('Xatolar','Errors','Ошибки','Qáteler'))+': '+err.length+'</span><span>'+enE(enL('Mavjud sanalar','Existing dates','Существующие даты','Bar sáneler'))+': '+conflicts+'</span></div>'+(err.length?'<div class="annual-list" role="alert">'+err.map(x=>'<div class="annual-item">'+enE(typeof x==='string'?x:x?.message||JSON.stringify(x))+'</div>').join('')+'</div>':'')+(entries.length?'<div class="annual-list">'+entries.map(x=>'<div class="annual-item"><b>'+enE(annualDateName(Number(x.month),Number(x.day)))+'</b><p>'+enE(x.texts?.[x.languages?.[0]]?.title||'')+'</p></div>').join('')+'</div>':'')+'<label class="annual-pick-label"><span>'+enE(enL('Mavjud ma’lumotni saqlab qolish','Keep existing entries','Сохранить существующие записи','Bar maǵlıwmattı saqlaw'))+'</span><input type="radio" name="annual-policy" value="keep" '+(s.bulkPolicy==='keep'?'checked':'')+'></label><label class="annual-pick-label"><span>'+enE(enL('Yangisi bilan almashtirish','Replace existing entries','Заменить новыми','Jańası menen almastırıw'))+'</span><input type="radio" name="annual-policy" value="replace" '+(s.bulkPolicy==='replace'?'checked':'')+'></label>'+annualBtn('import-confirm',enL('Saqlash','Save','Сохранить','Saqlaw'),true,err.length||!entries.length||s.busy||(!annualLocal()&&!enNotificationServerEnabled)?'disabled':''):'')+'</section>')}
 function annualHistoryView(){const rows=annualState.history;const statusLabel=x=>({sent:enL('Yuborildi','Sent','Отправлено','Jiberildi'),done:enL('Yuborildi','Sent','Отправлено','Jiberildi'),delivered:enL('Yetkazildi','Delivered','Доставлено','Jetkizildi'),failed:enL('Xato','Error','Ошибка','Qáte'),pending:enL('Navbatda','Queued','В очереди','Gezekte'),queued:enL('Navbatda','Queued','В очереди','Gezekte'),skipped:enL('O‘tkazildi','Skipped','Пропущено','Ótkerildi')})[x]||String(x||'');return annualPage(enL('Yuborilganlar','Sent','Отправлено','Jiberilgenler'),annualBackbar(annualSubjectTitle())+(annualState.loading?annualLoading():rows.length?'<div class="annual-body">'+rows.map(r=>'<div class="annual-item"><b>'+enE(annualSubjectTitle())+' · '+enE(r.date||r.local_date||r.scheduled_date||r.day_key||'')+'</b><p>'+enE(r.title||r.message_title||'')+'</p><p>'+enE(enL('Yuborilgan vaqt','Sent at','Время отправки','Jiberilgen waqıt'))+': '+enE(r.sent_time||r.sent_at||'—')+'</p><p>'+enE(enL('Qamrov','Recipients','Получатели','Qamtıw'))+': '+enE(r.recipients??r.recipient_count??r.delivered_count??r.count??'—')+'</p><p>'+enE(statusLabel(r.status))+'</p>'+(r.error||r.last_error?'<p>'+enE(r.error||r.last_error)+'</p>':'')+'</div>').join('')+'</div>':'<section class="en-box">'+enE((enNotificationServerEnabled?enL('Hali yuborilgan ma’lumot yo‘q','No sent entries yet','Отправленных записей пока нет','Ele jiberilgen maǵlıwmat joq'):enServerUnavailable()))+'</section>'))}
 function annualView(){annualOwn();if(!annualCan())return annualPage(annualSectionTitle(),enE(enL('Administrator ruxsati kerak','Admin permission required','Требуется доступ администратора','Administrator ruqsatı kerek')));if(!annualSubjectValid()&&annualState.view!=='home')return annualHome();return ({home:annualHome,months:annualMonthsView,days:annualDaysView,edit:annualEditView,import:annualImportView,history:annualHistoryView,drafts:annualDraftView}[annualState.view]||annualHome)()}
 function annualCloseDialog(){const d=document.getElementById('annual-dialog');if(d){try{d.close()}catch(_){ }d.remove()}}
 function annualBack(){if(annualCloseSubjectPopover())return true;if(document.getElementById('annual-dialog')){annualCloseDialog();return true}if(typeof enCloseWheel==='function'&&document.querySelector('[data-en-wheel]')){enCloseWheel();return true}const s=annualState;if(s.view==='home')return false;if(s.busy)return true;s.error='';s.status='';s.view=s.view==='days'?'months':s.view==='edit'?(s.editReturn||'home'):'home';s.entry=null;annualPaint();return true}
-let annualDialogState={kind:'',subject:'',mode:'one',languages:[],dateMonth:1,dateDay:1,link:''};
+let annualDialogState={kind:'',subject:'',dateMonth:1,dateDay:1,link:''};
 function annualDialog(title,body,foot){annualCloseDialog();const d=document.createElement('dialog');d.id='annual-dialog';d.className='annual-dialog';d.innerHTML='<section class="annual-d-layout"><header class="annual-d-head">'+enE(title)+'<button class="annual-d-close" data-ann-act="close" type="button" aria-label="'+enE(enL('Yopish','Close','Закрыть','Jabıw'))+'">×</button></header><div class="annual-d-main">'+body+'</div><footer class="annual-d-footer">'+foot+'</footer></section>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal()}
 /* V273 isolated annual calendar test workflow. No network or production persistence. */
 function annualLocal(){return !!(window.edu267Fixture&&verified?.id&&annualCan())}
@@ -9412,21 +9776,20 @@ function annualDraftDelete(m,d){if(!annualLocal()||!annualSubjectValid()||!annua
 // Pure local planning only; does not enqueue or deliver. YYYY-MM-DD in Tashkent.
 function annualLocalPlan(subject,data,date,seen=new Set()){
  const p=enSchedDateParts(date);if(!subject||!p||data?.settings?.enabled!==true||!/^([01]\d|2[0-3]):[0-5]\d$/.test(data.settings.time||''))return null;
- const entry=data.entries?.[annualKey(p.m,p.d)];if(!entry||annualValidEntry(entry))return null;
+ const raw=data.entries?.[annualKey(p.m,p.d)];if(!raw)return null;const entry=annualNormalizeEntry(raw,p.m,p.d);if(annualValidEntry(entry))return null;
  const key=JSON.stringify([String(subject),date]);if(seen.has(key))return null;
  return {key,subject:String(subject),date,time:data.settings.time,entry:annualCopy(entry),simulated:true}
 }
 
 function annualDialogSubject(){annualDialogState={kind:'subject',subject:annualDialogState.kind==='subject'?annualDialogState.subject:annualState.subject};const list=annualSubjects(),sel=annualSubjectValid(annualDialogState.subject)?annualDialogState.subject:'';annualDialogState.subject=sel;annualDialog(enL('Fanni tanlang','Choose a subject','Выберите предмет','Pándi tańlań'),(enCatalogSourceNotice()?'<p role="status" class="annual-status">'+enE(enCatalogSourceNotice())+'</p>':'')+(list.length?list.map(o=>'<button type="button" class="annual-sub-option '+(o.id===sel?'selected':'')+'" data-ann-act="subject-select" data-ann-subject="'+enE(o.id)+'"><span class="annual-sub-art">'+annualSubjectArt(o)+'</span><b>'+enE(edu248SubjectName(o.title))+'</b><span class="check">'+(o.id===sel?'✓':'')+'</span></button>').join(''):enE(typeof enCatalogWarning==='function'?enCatalogWarning('subjects'):enL('Fanlar mavjud emas','No subjects','Нет предметов','Pánler joq'))),annualBtn('subject-confirm',enL('Tasdiqlash','Confirm','Подтвердить','Tastıyıqlaw'),true,sel?'':'disabled'))}
-function annualDialogLang(reset=true){const ds=annualDialogState,e=annualState.entry;if(reset){Object.assign(ds,{kind:'language',mode:e.mode,languages:[...e.languages]})}const names=enLangNames(),single=ds.mode==='one';annualDialog(enL('Xabar tili','Message language','Язык сообщения','Xabar tili'),'<label class="annual-mode"><input type="radio" name="annual-mode" value="one" '+(single?'checked':'')+'>'+enE(enL('Barchaga bir tilda','One language for all','Один язык для всех','Barlıǵına bir tilde'))+'</label><label class="annual-mode"><input type="radio" name="annual-mode" value="match" '+(!single?'checked':'')+'>'+enE(enL('Ilova tiliga mos','Match app language','По языку приложения','Qosımsha tiline sáykes'))+'</label>'+annualLangCodes.map(l=>'<label class="annual-lang-option"><input type="'+(single?'radio':'checkbox')+'" name="annual-lang" value="'+l+'" '+(ds.languages.includes(l)?'checked':'')+'>'+enE(names[l])+'</label>').join(''),annualBtn('language-confirm',enL('Tasdiqlash','Confirm','Подтвердить','Tastıyıqlaw'),true,ds.languages.length?'':'disabled'))}
 function annualDialogDate(reset=true){const ds=annualDialogState,e=annualState.entry;if(reset)Object.assign(ds,{kind:'date',dateMonth:0,dateDay:e.day});annualDialog(ds.dateMonth?annualMonths()[ds.dateMonth-1]:enL('Oy va kun','Month and day','Месяц и день','Ay hám kún'),ds.dateMonth?annualBtn('date-month-back',enL('‹ Oylar','‹ Months','‹ Месяцы','‹ Aylar'))+annualDayCards(ds.dateMonth,'date-day',e.month===ds.dateMonth?e.day:null):annualMonthCards('date-month'),annualBtn('close',enL('Bekor qilish','Cancel','Отмена','Biykar etiw')))}
 function annualDialogLink(){const ds=annualDialogState,e=annualState.entry;ds.kind='link';ds.link=e.link||'';const intern=[['eduone:home',enL('Bosh sahifa','Home','Главная','Bas bet')],['eduone:profil',enL('Profil','Profile','Профиль','Profil')],['eduone:fanlar',enL('Fanlar','Subjects','Предметы','Pánler')],['eduone:tillar',enL('Chet tillari','Languages','Языки','Shet tilleri')]];for(const [kind,table,label] of [['lesson','lessons',enL('Dars','Lesson','Урок','Sabaq')],['book','books',enL('Darslik','Book','Учебник','Sabaqlıq')],['quiz','quizzes',enL('Test','Test','Тест','Test')]])for(const r of (eduCatalog[table]||[]))if(String(r.subject_id)===annualState.subject&&r.is_published!==false&&/^[0-9a-f-]{36}$/i.test(String(r.id)))intern.push(['eduone:'+kind+':'+r.id,label+' · '+r.title]);annualDialog(enL('Havola','Link','Ссылка','Silteme'),'<label>'+enE(enL('Tashqi HTTPS havola','External HTTPS link','Внешняя HTTPS-ссылка','Sırtqı HTTPS silteme'))+'<input id="annual-link-value" type="url" placeholder="https://…" value="'+enE(ds.link.startsWith('https:')?ds.link:'')+'"></label><b>'+enE(enL('EduOne bo‘limi','EduOne section','Раздел EduOne','EduOne bólimi'))+'</b><div class="annual-link-choice">'+intern.map(([v,t])=>'<button type="button" class="ann-btn '+(ds.link===v?'on':'')+'" data-ann-act="internal-link" data-ann-link="'+v+'">'+enE(t)+'</button>').join('')+'</div><p id="annual-link-error" role="alert"></p>',annualBtn('link-confirm',enL('Tasdiqlash','Confirm','Подтвердить','Tastıyıqlaw'),true))}
 function annualDialogPreview(){const e=annualState.entry;const body='<b>'+enE(annualSubjectTitle()+' · '+annualDateName(e.month,e.day))+'</b>'+e.languages.map(l=>'<div class="annual-preview"><small>'+enE(enLangNames()[l])+'</small><h4>'+enE(e.texts[l]?.title||'')+'</h4><p>'+enE(e.texts[l]?.body||'')+'</p></div>').join('')+(e.image&&/^data:image\//.test(e.image)?'<img class="annual-media-preview" alt="" src="'+enE(e.image)+'">':e.image?'<p class="annual-photo-link">'+enE(e.image)+'</p>':'')+(e.link?'<p class="annual-photo-link">'+enE(e.link)+'</p>':'');annualDialog(enL('Oldindan ko‘rish','Preview','Предпросмотр','Aldınnan kóriw'),body,'<div class="en-btns">'+annualBtn('close',enL('Tahrirlash','Edit','Редактировать','Redaktorlaw'))+annualBtn('save',enL('Tasdiqlash','Confirm','Подтвердить','Tastıyıqlaw'),true,!annualLocal()&&!enNotificationServerEnabled?'disabled':'')+'</div>')}
 async function annualReadImage(file){if(!file||!annualState.entry)return;let entry=annualState.entry;try{if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>15*1024*1024)throw Error(enL('PNG, JPG yoki WebP, 15 MB gacha','PNG, JPG or WebP, up to 15 MB','PNG, JPG или WebP, до 15 МБ','PNG, JPG yamasa WebP, 15 MB shekem'));const img=await createImageBitmap(file),scale=Math.min(1,900/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);const ctx=cv.getContext('2d',{alpha:false});ctx.drawImage(img,0,0,cv.width,cv.height);img.close();let url=cv.toDataURL('image/webp',.78);if(url.length>350000)url=cv.toDataURL('image/webp',.5);if(url.length>350000)throw Error(enL('Rasm juda katta','Image too large','Изображение слишком большое','Súwret úlken'));if(annualState.entry===entry)entry.image=url;annualState.error=''}catch(e){annualState.error=e?.message||String(e)}annualPaint()}
 async function annualParseXlsx(file){if(!file||annualState.busy)return;const s=annualState,sub=s.subject;s.busy=true;s.error='';s.bulk=null;annualPaint();try{if(!window.eduAnnualXlsx)throw Error(enL('Excel moduli ulanmagan','Excel module unavailable','Модуль Excel недоступен','Excel moduli joq'));const data=await window.eduAnnualXlsx.parse(file,S.lang);if(s.subject===sub)s.bulk={entries:Array.isArray(data?.entries)?data.entries:[],errors:Array.isArray(data?.errors)?data.errors:[]}}catch(e){s.bulk={entries:[],errors:[e?.message||String(e)]}}finally{s.busy=false;annualPaint()}}
-async function annualConfirmImport(){const s=annualState,b=s.bulk;if(!annualCan()||!annualSubjectValid()||s.busy||!b||b.errors.length||!b.entries.length)return;annualCloseDialog();s.busy=true;s.error='';annualPaint();try{if(annualLocal()){const store=annualLocalRead();for(const entry of b.entries){const key=annualKey(entry.month,entry.day);if(s.bulkPolicy==='replace'||!store.entries[key])store.entries[key]=annualCopy(entry)}annualLocalWrite(store)}else{await enRpc('edu_annual_import',{p_subject:s.subject,p_entries:b.entries,p_policy:s.bulkPolicy});}s.bulk=null;s.status=enL('Excel ma’lumotlari saqlandi','Excel entries saved','Данные Excel сохранены','Excel maǵlıwmatları saqlandı');await annualLoad()}catch(e){s.error=e?.message||String(e)}finally{s.busy=false;annualPaint()}}
+async function annualConfirmImport(){const s=annualState,b=s.bulk;if(!annualCan()||!annualSubjectValid()||s.busy||!b||b.errors.length||!b.entries.length)return;const invalid=b.entries.map(e=>annualValidEntry(e)).filter(Boolean);if(invalid.length){annualCloseDialog();s.error=invalid[0];annualPaint();return}annualCloseDialog();s.busy=true;s.error='';annualPaint();try{if(annualLocal()){const store=annualLocalRead();for(const entry of b.entries){const key=annualKey(entry.month,entry.day);if(s.bulkPolicy==='replace'||!store.entries[key])store.entries[key]=annualCopy(entry)}annualLocalWrite(store)}else{await enRpc('edu_annual_import',{p_subject:s.subject,p_entries:b.entries,p_policy:s.bulkPolicy});}s.bulk=null;s.status=enL('Excel ma’lumotlari saqlandi','Excel entries saved','Данные Excel сохранены','Excel maǵlıwmatları saqlandı');await annualLoad()}catch(e){s.error=e?.message||String(e)}finally{s.busy=false;annualPaint()}}
 document.addEventListener('input',e=>{if(!annualCan()||!annualState.entry)return;const k=e.target.dataset?.annField;if(k==='title'||k==='body'){const l=annualState.editLang;annualState.entry.texts[l]??={title:'',body:''};annualState.entry.texts[l][k]=e.target.value}if(e.target.id==='annual-link-value'){annualDialogState.link=e.target.value.trim();for(const b of document.querySelectorAll('#annual-dialog [data-ann-link]'))b.classList.remove('on')}});
-document.addEventListener('change',e=>{if(!annualCan())return;const t=e.target,ds=annualDialogState;if(t.id==='annual-file')void annualReadImage(t.files?.[0]);else if(t.id==='annual-xlsx-file')void annualParseXlsx(t.files?.[0]);else if(t.name==='annual-policy')annualState.bulkPolicy=t.value==='replace'?'replace':'keep';else if(t.name==='annual-mode'){ds.mode=t.value;ds.languages=ds.mode==='one'?[ds.languages[0]||'uz']:[...annualLangCodes];annualDialogLang(false)}else if(t.name==='annual-lang'){if(ds.mode==='one')ds.languages=[t.value];else{const a=new Set(ds.languages);if(t.checked)a.add(t.value);else a.delete(t.value);ds.languages=annualLangCodes.filter(l=>a.has(l))}const b=document.querySelector('#annual-dialog [data-ann-act=language-confirm]');if(b)b.disabled=!ds.languages.length}});
+document.addEventListener('change',e=>{if(!annualCan())return;const t=e.target;if(t.id==='annual-file')void annualReadImage(t.files?.[0]);else if(t.id==='annual-xlsx-file')void annualParseXlsx(t.files?.[0]);else if(t.name==='annual-policy')annualState.bulkPolicy=t.value==='replace'?'replace':'keep'});
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-ann-act]');if(!b||!annualCan())return;e.preventDefault();const s=annualState,ds=annualDialogState,a=b.dataset.annAct;if(a==='close'){annualCloseDialog();return}if(a==='back'){annualBack();return}if(s.busy||s.loading&&a!=='subject')return;switch(a){
 case'subject':annualOpenSubjectPopover();break;
 case'subject-select':annualCloseSubjectPopover();await annualSelectSubject(b.dataset.annSubject);break;
@@ -9441,8 +9804,6 @@ case'date-dialog':annualDialogDate();break;
 case'date-month':ds.dateMonth=Number(b.dataset.annMonth);annualDialogDate(false);break;
 case'date-month-back':ds.dateMonth=0;annualDialogDate(false);break;
 case'date-day':{const m=Number(b.dataset.annMonth),d=Number(b.dataset.annDay);annualCloseDialog();if(m!==s.entry.month||d!==s.entry.day){const match=s.entries.find(x=>x.month===m&&x.day===d)||(annualLocal()&&annualLocalRead().drafts[annualKey(m,d)]);if(match){if(!eduAdminCanLeaveRoute())break;await annualBeginEdit(m,d,s.editReturn)}else{s.entry.month=m;s.entry.day=d;eduAdminRememberAnnualDay(m,d);annualPaint()}}break}
-case'entry-language':annualDialogLang();break;
-case'language-confirm':if(!ds.languages.length)return;s.entry.mode=ds.mode;s.entry.languages=[...ds.languages];for(const l of ds.languages)s.entry.texts[l]??={title:'',body:''};if(!ds.languages.includes(s.editLang))s.editLang=ds.languages[0];annualCloseDialog();annualPaint();break;
 case'lang':if(s.entry.languages.includes(b.dataset.annLang)){s.editLang=b.dataset.annLang;annualPaint()}break;
 case'photo':document.getElementById('annual-file')?.click();break;
 case'remove-photo':s.entry.image=null;annualPaint();break;
@@ -9498,7 +9859,7 @@ function enDetail(tab){
 }
 function eapDashboard(){
  const title=eapText(['Boshqaruv paneli','Administration','Панель управления','Basqarıw paneli']);
- return '<div class="scr edu-v255-admin-dashboard edu-ap" data-i18n-ignore><header class="eap-head"><div class="eap-brand"><img class="eap-logo" alt="" src="'+eapReferenceArt.logo+'"><span class="eap-wordmark">EduOne</span></div><h2>'+title+'</h2></header><div class="eap-grid">'+Object.keys(eapTitles).map(k=>'<button class="eap-card" type="button" data-ad-tab="'+(k==='announcements'?'announcehub':k)+'"'+(S.lang!=='uz'&&['users','announcements','appsettings','languages','statistics'].includes(k)?' data-compact-name':'')+'>'+eapIcon(k)+'<b>'+eapName(k)+'</b></button>').join('')+'</div></div>';
+ return '<div class="scr edu-v255-admin-dashboard edu-ap eap-v274-dashboard" data-i18n-ignore><header class="eap-head"><div class="eap-brand"><img class="eap-logo" alt="" src="'+eapReferenceArt.logo+'"><span class="eap-wordmark">EduOne</span></div><h2>'+title+'</h2></header><div class="eap-grid">'+Object.keys(eapTitles).map(k=>'<button class="eap-card" type="button" data-ad-tab="'+(k==='announcements'?'announcehub':k)+'"'+(S.lang!=='uz'&&['users','announcements','appsettings','languages','statistics'].includes(k)?' data-compact-name':'')+'>'+eapIcon(k)+'<b>'+eapName(k)+'</b></button>').join('')+'</div></div>';
 }
 function eapPending(tab){
  return '<div class="scr fade" data-i18n-ignore>'+eduAdminTopbar(eapText(eapTitles[tab]))+'<section class="card edu-ap-sub"><b>'+eapText(eapTitles[tab])+'</b><p>'+eapSoon()+' — '+eapText(['Bu bo‘lim hali ishlab chiqilmagan.','This section is not implemented yet.','Раздел пока не реализован.','Bul bólim ele islenbegen.'])+'</p></section></div>';
