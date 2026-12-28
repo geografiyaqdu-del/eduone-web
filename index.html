@@ -20,8 +20,10 @@ window.EDUONE_PUBLIC_CONFIG = Object.freeze({
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EduOne V276</title>
-<meta name="eduone-release-version" content="V276">
+<title>EduOne V277</title>
+<meta name="eduone-release-version" content="V277">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./push-icon.png">
 <meta name="eduone-release-base" content="V250">
 <meta name="eduone-banner-art" content="V100-reference-based-scenes-inline-webp">
 <meta name="eduone-release" content="brand-v11-2026-11-06">
@@ -7386,7 +7388,7 @@ V['edu-pick']=()=>{
 };
 
 function render(){
- try{edu276AccountBoundary()}catch(_){}
+ try{edu276AccountBoundary();edu277Boundary(verified?.id||null);queueMicrotask(edu277OpenDeep)}catch(_){}
  if(!verified && (!publicViews.includes(cur) || ['signup','reset','phone','code'].includes(cur)))cur='email';
  if(verified&&!S.user&&!['reg','connecting'].includes(cur))cur='reg';
  if(verified&&S.user&&!['email','reg','connecting','edu-pick'].includes(cur)&&!eduHasChoice())cur='edu-pick';
@@ -7572,7 +7574,7 @@ function bind(){
  if(cur==='admin'){adminBind()}
  if(cur==='profil'){$('#avatar-btn').onclick=avatarOpenOptions;$('#avatar-file').onchange=e=>{const f=e.target.files?.[0];if(f)avatarChoose(f);e.target.value=''};if($('#thm'))$('#thm').onclick=toggleTheme;
   $('#edit').onclick=()=>{S.draft={...S.user};go('reg')};$('#edu-reset-progress').onclick=eduResetLearningProgress;$('#out').onclick=()=>{const question=({uz:'Haqiqatan ham hisobingizdan chiqmoqchimisiz?',kk:'Rasında da esabıńızdan shıqpaqshısız ba?',ru:'Вы действительно хотите выйти из аккаунта?',en:'Are you sure you want to log out?'})[S.lang]||'Haqiqatan ham hisobingizdan chiqmoqchimisiz?';if(window.confirm(question))$('#outy').click()};
-  $('#outy').onclick=async()=>{try{const {error}=await client.auth.signOut();if(error)throw error}catch{toast('Chiqish amalga oshmadi. Qayta urining.');return}++eduAuthAttempt;verified=null;number='';delete S.draft;['user','last','xp','tests'].forEach(k=>{try{localStorage.removeItem('edu1_'+k)}catch(e){}});S.user=null;S.last=null;S.xp=0;S.tests=0;S.chat=[];stack=[];cur='splash';render()}}
+  $('#outy').onclick=async()=>{try{await edu277BeforeLogout().catch(()=>{});const {error}=await client.auth.signOut();if(error)throw error}catch{toast('Chiqish amalga oshmadi. Qayta urining.');return}++eduAuthAttempt;verified=null;number='';delete S.draft;['user','last','xp','tests'].forEach(k=>{try{localStorage.removeItem('edu1_'+k)}catch(e){}});S.user=null;S.last=null;S.xp=0;S.tests=0;S.chat=[];stack=[];cur='splash';render()}}
 }
 
 /* EduOne Russian localization: presentation-only, does not change stored profile data. */
@@ -9479,6 +9481,128 @@ function edu276PrefLocale(code){
  const p=edu276Pref;
  void edu276PrefQueue(p,async()=>p.data?.locale===locale?undefined:enRpc('edu_notif_preferences_save',{p_locale:locale}));
 }
+/* V277 push: explicit individual device consent; V276 inbox remains authoritative. */
+const edu277Config={"firebase":{"apiKey":"AIzaSyDizhtro_Gr6geAZY8puOoPzQhvOgz3uY8","authDomain":"eduone-production.firebaseapp.com","projectId":"eduone-production","storageBucket":"eduone-production.firebasestorage.app","messagingSenderId":"267719575521","appId":"1:267719575521:web:0b9c8d849b086c430d74a0"},"vapid":"BP7_EUiRGA6YnWvzxtSp-HxB_IHd9RE-qbw0X5zybkA_V_2xX-zKl_bLQBRHHY2kxoZI272OniRBbs51uTEMfMI","origin":"https://geografiyaqdu-del.github.io","path":"/eduone-web/"};
+const edu277Id=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const edu277Base=new URL('./',location.href);
+const edu277Key='edu277-device:'+edu277Base.pathname;
+let edu277Owner=null,edu277Epoch=0,edu277Busy=false,edu277Message='',edu277Reg=null,edu277Messaging=null,edu277Lib=null,edu277App=null,edu277Bound=null,edu277Status=null,edu277Deep=new URL(location.href).searchParams.get('push'),edu277DeepBusy=false,edu277Operation=null;
+function edu277L(u,e,r,k){return edu275I(u,e,r,k)}
+function edu277Load(){try{const o=JSON.parse(localStorage.getItem(edu277Key)||'null');return o&&edu277Id.test(o.id)?o:null}catch{return null}}
+function edu277Save(o){try{if(o)localStorage.setItem(edu277Key,JSON.stringify(o));else localStorage.removeItem(edu277Key)}catch{}}
+function edu277Supported(){return !!(edu277Config?.firebase?.projectId&&edu277Config.vapid&&window.isSecureContext&&'Notification'in window&&'serviceWorker'in navigator&&'PushManager'in window&&crypto.randomUUID&&location.origin===edu277Config.origin&&location.pathname.startsWith(edu277Config.path))}
+function edu277Current(id,epoch){return !!id&&verified?.id===id&&edu277Epoch===epoch}
+async function edu277Worker(create=false){
+ if(!('serviceWorker'in navigator))return null;
+ const scope=edu277Base.href;
+ let reg=edu277Reg||await navigator.serviceWorker.getRegistration(scope);
+ if(reg&&reg.scope!==scope)reg=null;
+ if(!reg&&create)reg=await navigator.serviceWorker.register(new URL('firebase-messaging-sw.js',scope),{scope:edu277Base.pathname});
+ if(reg&&reg.scope===scope){edu277Reg=reg;return reg}return null;
+}
+async function edu277Post(type,extra={},create=false){
+ const reg=await edu277Worker(create);if(!reg)return !create;
+ let worker=reg.active;
+ if(!worker&&create){worker=reg.installing||reg.waiting;if(worker)await new Promise((ok,err)=>{const t=setTimeout(()=>err(Error('worker timeout')),12000);const check=()=>{if(worker.state==='activated'){worker.removeEventListener('statechange',check);clearTimeout(t);ok()}else if(worker.state==='redundant'){clearTimeout(t);err(Error('worker failed'))}};worker.addEventListener('statechange',check);check()});worker=reg.active}
+ if(!worker)return false;
+ return new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>reject(Error('worker timeout')),5000);channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data)};worker.postMessage({version:277,type,...extra},[channel.port2])});
+}
+async function edu277Sdk(){
+ if(!edu277Supported())throw Error('UNSUPPORTED');
+ if(edu277Lib)return edu277Lib;
+ const [apps,messaging]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging.js')]);
+ if(!await messaging.isSupported())throw Error('UNSUPPORTED');
+ edu277App=apps.getApps().find(a=>a.name==='eduone-v277')||apps.initializeApp(edu277Config.firebase,'eduone-v277');
+ edu277Messaging=messaging.getMessaging(edu277App);edu277Lib=messaging;
+ messaging.onMessage(edu277Messaging,payload=>{const d=payload?.data;if(!d||!edu277Bound||edu277Bound.owner!==verified?.id||edu277Bound.binding!==d.binding)return;
+  if(edu277Reg?.active)edu277Reg.active.postMessage({version:277,type:'foreground',data:d});
+  void edu275Inbox.refreshCount(true);if(cur==='edu-notif-inbox')void edu275Inbox.refresh({force:true,unreadOnly:edu275InboxFilter==='unread'});
+ });
+ return messaging;
+}
+function edu277Paint(){const el=document.querySelector('#edu277-push');if(el)el.innerHTML=edu277Content()}
+function edu277Content(){
+ const t=edu277L,dev=edu277Load(),id=verified?.id,localOn=!!dev&&dev.owner===id&&dev.enabled&&edu277Id.test(dev.binding||'')&&('Notification'in window)&&Notification.permission==='granted';
+ const confirmed=localOn&&edu277Bound?.owner===id&&edu277Bound?.binding===dev.binding;
+ let html='<p>'+t('Telefon Push bildirishnomalari','Phone push notifications','Push-уведомления телефона','Telefon Push xabarlamaları')+': '+(confirmed?t('Yoqilgan','On','Включено','Qosılǵan'):localOn?t('Ulanish tasdiqlanmagan','Connection not confirmed','Подключение не подтверждено','Baylanıs tastıyıqlanbadı'):t('O‘chirilgan','Off','Выключено','Óshirilgen'))+'</p>';
+ if(!edu277Supported())return html+'<p role="status">'+t('Bu qurilma yoki server sozlamasida Push hali mavjud emas. Ichki bildirishnomalar ishlaydi.','Push is not available for this device or configuration. In-app notifications continue.','Push недоступен. Внутренние уведомления работают.','Push bul qurılmada joq. Ishki xabarlamalar isleydi.')+'</p>';
+ if(Notification.permission==='denied')return html+'<p>'+t('Chrome sayt sozlamalarida bildirishnomalarga ruxsat bering. Ichki xabarlar davom etadi.','Allow notifications in Chrome site settings. In-app notifications continue.','Разрешите уведомления в настройках сайта Chrome.','Chrome sayt sazlawında ruxsat beriń.')+'</p>';
+ const allowed=edu276Pref?.data?.notifications===true;
+ html+= '<button class="inb-mark" type="button" data-edu277-push="'+(localOn?'off':'on')+'" '+(edu277Busy||(!localOn&&!allowed)?'disabled':'')+'>'+ (localOn?t('Telefon Push’ni o‘chirish','Turn off phone push','Отключить Push','Telefon Push-ti óshiriw'):t('Telefon Push’ni yoqish','Turn on phone push','Включить Push','Telefon Push-ti qosıw'))+'</button>';
+ if(!allowed)html+='<p>'+t('Avval yangi bildirishnomalarga rozilik bering.','First consent to new notifications.','Сначала разрешите новые уведомления.','Aldın jańa xabarlamalarǵa ruxsat beriń.')+'</p>';
+ if(edu277Message)html+='<p role="status">'+enE(edu277Message)+'</p>';
+ return html;
+}
+async function edu277Disable({remote=true,deleteProvider=true}={}){
+ const d=edu277Load(),id=verified?.id;edu277Bound=null;
+ if(d){edu277Save({...d,enabled:false,binding:null})}
+ // Suppress delayed FCM even when network logout fails.
+ const result=await edu277Post('state',{enabled:false}).catch(()=>false);
+ if(d&&remote&&id===d.owner)try{await enRpc('edu_push_unregister',{p_device:d.id})}catch{edu277Message=edu277L('Serverdan ajratish tasdiqlanmadi. Qurilmada Push o‘chirilgan.','Server detachment not confirmed; local push is off.','Серверное отключение не подтверждено.','Serverden ajıratıw tastıyıqlanbadı.')}
+ if(deleteProvider&&edu277Lib&&edu277Messaging)await edu277Lib.deleteToken(edu277Messaging).catch(()=>{});
+ edu277Paint();return result;
+}
+async function edu277BeforeLogout(){
+ ++edu277Epoch;
+ const operation=edu277Operation;
+ await edu277Disable().catch(()=>{});
+ if(operation)await Promise.race([operation.catch(()=>{}),new Promise(ok=>setTimeout(ok,8000))]);
+ await edu277Disable().catch(()=>{});
+}
+function edu277Run(task){const work=task();edu277Operation=work;void work.finally(()=>{if(edu277Operation===work)edu277Operation=null}).catch(()=>{});return work}
+async function edu277Enable(){
+ const id=verified?.id,epoch=edu277Epoch;if(!id||edu277Busy||!edu277Supported()||edu276Pref?.data?.notifications!==true)return;
+ edu277Busy=true;edu277Message='';edu277Paint();let dev=null,linked=false;
+ try{
+  // Permission is requested directly in the user's button event, never on load.
+  const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+  if(permission!=='granted')throw Error('DENIED');
+  if(!edu277Current(id,epoch))return;
+  const prior=edu277Load();if(prior?.owner&&prior.owner!==id){await edu277Disable({remote:false});edu277Save(null)}
+  dev=edu277Load()||{id:crypto.randomUUID(),owner:id,enabled:false,binding:null};
+  dev.owner=id;edu277Save(dev);
+  const sdk=await edu277Sdk(),reg=await edu277Worker(true);
+  if(!edu277Current(id,epoch)||!reg)throw Error('CHANGED');
+  const token=await sdk.getToken(edu277Messaging,{vapidKey:edu277Config.vapid,serviceWorkerRegistration:reg});
+  if(!token||!edu277Current(id,epoch))throw Error('TOKEN');
+  const response=await enRpc('edu_push_register',{p_device:dev.id,p_token:token});
+  if(!edu277Current(id,epoch)||!response?.enabled||!edu277Id.test(response.binding||''))throw Error('REGISTER');
+  linked=true;const ack=await edu277Post('state',{enabled:true,binding:response.binding},true);
+  if(!ack?.ok||!edu277Current(id,epoch))throw Error('WORKER');
+  edu277Bound={owner:id,binding:response.binding};edu277Save({...dev,enabled:true,binding:response.binding});
+  edu277Message=edu277L('Push yoqildi.','Push enabled.','Push включён.','Push qosıldı.');
+ }catch(err){if(!edu277Current(id,epoch))return;if(linked&&edu277Current(id,epoch))await enRpc('edu_push_unregister',{p_device:dev.id}).catch(()=>{});await edu277Post('state',{enabled:false}).catch(()=>{});if(dev)edu277Save({...dev,enabled:false,binding:null});edu277Bound=null;edu277Message=err?.message==='DENIED'?edu277L('Ruxsat berilmadi; ichki xabarlar ishlaydi.','Permission denied; inbox remains available.','Разрешение отклонено, входящие доступны.','Ruxsat berilmedi. Ishki xabarlamalar isleydi.'):edu277L('Push ulanmagan. Qayta urinib ko‘ring.','Push not connected. Try again.','Push не подключён. Повторите попытку.','Push qosılmadı. Qayta urınıń.')}
+ finally{edu277Busy=false;edu277Paint()}
+}
+async function edu277Restore(id,epoch){
+ const d=edu277Load();if(!d?.enabled||d.owner!==id)return;
+ if(!edu277Supported()||Notification.permission!=='granted'){await edu277Disable();return}
+ try{const st=await enRpc('edu_push_status',{p_device:d.id});if(!edu277Current(id,epoch))return;if(!st?.enabled||!st.available||st.binding!==d.binding){await edu277Disable();return}const sdk=await edu277Sdk();const reg=await edu277Worker(true);if(!edu277Current(id,epoch))return;
+ const token=await sdk.getToken(edu277Messaging,{vapidKey:edu277Config.vapid,serviceWorkerRegistration:reg});if(!edu277Current(id,epoch)||!token)return;
+ const r=await enRpc('edu_push_register',{p_device:d.id,p_token:token});if(!edu277Current(id,epoch)||!edu277Id.test(r?.binding||''))return;
+ const ack=await edu277Post('state',{enabled:true,binding:r.binding},true);if(ack?.ok&&edu277Current(id,epoch)){edu277Bound={owner:id,binding:r.binding};edu277Save({...d,binding:r.binding,enabled:true})}
+ }catch{/* never auto request permission; no false enabled status after error */}
+ edu277Paint();
+}
+function edu277Boundary(id){
+ if(edu277Owner===id)return;edu277Owner=id;++edu277Epoch;edu277Bound=null;edu277Message='';
+ const d=edu277Load();if(d?.owner&&d.owner!==id){void edu277Disable({remote:false});return}
+ if(id)void edu277Run(()=>edu277Restore(id,edu277Epoch));
+}
+async function edu277OpenDeep(){
+ if(edu277DeepBusy||!edu277Id.test(edu277Deep||'')||!verified?.id||!['home','profil'].includes(cur))return;
+ const id=edu277Deep,owner=verified.id;edu277Deep=null;edu277DeepBusy=true;
+ try{const url=new URL(location.href);url.searchParams.delete('push');history.replaceState(history.state,'',url.href);
+  edu275InboxResetForAccount();edu275InboxFilter='all';edu275InboxSelected=null;go('edu-notif-inbox');
+  const opened=await edu275Inbox.open(id,true);if(opened&&verified?.id===owner&&cur==='edu-notif-inbox'){edu275InboxSelected=id;go('edu-notif-detail')}
+ }finally{edu277DeepBusy=false}
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('[data-edu277-push]');if(b&&cur==='edu-notif-inbox'&&!b.disabled){event.preventDefault();if(b.dataset.edu277Push==='on')void edu277Run(edu277Enable);else{++edu277Epoch;void edu277Disable();}}
+ const off=event.target.closest('[data-edu276-pref="notifications-off"]');if(off&&cur==='edu-notif-inbox'&&!off.disabled){++edu277Epoch;void edu277Disable();}
+});
+window.addEventListener('focus',()=>{if(verified?.id&&edu277Load()?.enabled&&Notification.permission!=='granted')void edu277Disable()});
+
 function edu276PrefContent(){
  const p=edu276Pref,t=edu275I;
  const button=(act,label,disabled=false)=>'<button type="button" class="inb-mark" data-edu276-pref="'+act+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
@@ -9495,6 +9619,7 @@ function edu276PrefContent(){
  out+=button(d.notifications?'notifications-off':'notifications-on',d.notifications?t('Qabul qilishni to‘xtatish','Stop receiving','Отключить получение','Qabıllawdı toqtatıw'):t('Qabul qilishga roziman','Allow notifications','Разрешить уведомления','Xabarlamalarǵa razıman'));
  out+='<p>'+t('Reklama xabarlari hozir yuborilmaydi.','Advertisements are not sent at present.','Реклама пока не отправляется.','Reklama házir jiberilmeydi.')+'</p>';
  if(d.ads_requested)out+=button('ads-off',t('Reklama so‘rovini bekor qilish','Withdraw ads request','Отозвать запрос рекламы','Reklama sorawın biykar etiw'));
+ out+='<div id="edu277-push">'+edu277Content()+'</div>';
  return out;
 }
 function edu276PrefMarkup(){return '<section id="edu276-pref-body" aria-label="'+edu275I('Bildirishnoma sozlamalari','Notification settings','Настройки уведомлений','Xabarlama sazlawları')+'">'+edu276PrefContent()+'</section>'}
@@ -10110,9 +10235,9 @@ const edu275Inbox=(()=>{
  const available=()=>list()!==null;
  function unreadCount(){sync();return count}
  function stats(){sync();return count===null?null:{total,unread:count,read:total===null?null:total-count,opened,sample:false}}
- async function open(id){
-  const uid=sync(),row=get(id);if(!uid||!row||mutation)return null;const token=++seq;pending=false;mutation=true;countEpoch++;countPending=false;
-  try{const d=await enRpc('edu_notif_open',{p_id:id});if(sync()!==uid||seq!==token)return null;const r=normalize(d?.item);if(!r||r.id!==id||!r.opened)throw Error('Invalid server open response');authoritative(d);rows=rows.map(x=>x.id===r.id?r:x);failed=false;notify(false);return r}
+ async function open(id,direct=false){
+  const uid=sync(),row=get(id);if(!uid||(!row&&!(direct&&edu277Id.test(id)))||mutation)return null;const token=++seq;pending=false;mutation=true;countEpoch++;countPending=false;
+  try{const d=await enRpc('edu_notif_open',{p_id:id});if(sync()!==uid||seq!==token)return null;const r=normalize(d?.item);if(!r||r.id!==id||!r.opened)throw Error('Invalid server open response');authoritative(d);rows=(rows||[]).some(x=>x.id===r.id)?rows.map(x=>x.id===r.id?r:x):[r,...(rows||[])];failed=false;notify(false);return r}
   catch(e){if(sync()===uid&&seq===token){failed=true;toast(enL('Xabar ochilishi saqlanmadi. Internetni tekshiring.','Could not record opening. Check connection.','Не удалось сохранить открытие. Проверьте соединение.','Xabardı ashıw saqlanbadı. Baylanıstı tekseriń.'));}return null}
   finally{if(sync()===uid&&seq===token){mutation=false;last=0}}
  }
