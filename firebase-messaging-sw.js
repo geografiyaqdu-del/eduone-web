@@ -3,6 +3,8 @@
 const CONFIG={"apiKey":"AIzaSyDizhtro_Gr6geAZY8puOoPzQhvOgz3uY8","authDomain":"eduone-production.firebaseapp.com","projectId":"eduone-production","storageBucket":"eduone-production.firebasestorage.app","messagingSenderId":"267719575521","appId":"1:267719575521:web:0b9c8d849b086c430d74a0"};
 const SCOPE=new URL(self.registration.scope);
 const DB='eduOnePushV277:'+SCOPE.pathname;
+let sdkReady=false,serial=Promise.resolve();
+function ordered(fn){const result=serial.then(fn,fn);serial=result.catch(()=>{});return result}
 const ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function database(){return new Promise((resolve,reject)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore('state');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
 async function transact(mode,fn){const db=await database();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('state',mode),store=tx.objectStore('state');let value;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error||Error('state'));fn(store,v=>value=v)})}finally{db.close()}}
@@ -37,16 +39,17 @@ self.addEventListener('notificationclick',event=>{
 self.addEventListener('message',event=>{
  if(!event.source||!within(event.source.url||'')||!event.data||event.data.version!==277)return;
  const m=event.data;
- if(m.type==='state')event.waitUntil((async()=>{const enabled=!!m.enabled&&ID.test(m.binding||'');await write('current',{enabled,binding:enabled?m.binding:null});
+ if(m.type==='state')event.waitUntil(ordered(async()=>{const enabled=!!m.enabled&&ID.test(m.binding||'');if(enabled&&!sdkReady){event.ports[0]?.postMessage({ok:false});return}await write('current',{enabled,binding:enabled?m.binding:null});
  if(!enabled){const all=await self.registration.getNotifications();all.forEach(n=>n.close())}
- event.ports[0]?.postMessage({ok:true})})().catch(()=>event.ports[0]?.postMessage({ok:false})));
+ event.ports[0]?.postMessage({ok:true,sdkReady})}).catch(()=>event.ports[0]?.postMessage({ok:false})));
  else if(m.type==='read')event.waitUntil(read('current').then(v=>event.ports[0]?.postMessage({ok:true,state:v||null})).catch(()=>event.ports[0]?.postMessage({ok:false})));
- else if(m.type==='foreground')event.waitUntil(show(m.data));
+ else if(m.type==='foreground')event.waitUntil(ordered(()=>show(m.data)));
 });
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 // Install no cache, do not intercept fetch. V255 loader and OAuth untouched.
 // Firebase's worker must register AFTER custom notificationclick handler.
 if(CONFIG&&CONFIG.projectId){try{
  importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js','https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging-compat.js');
- firebase.initializeApp(CONFIG,'eduone-v277');firebase.messaging(firebase.app('eduone-v277')).onBackgroundMessage(payload=>show(payload?.data));
+ firebase.initializeApp(CONFIG,'eduone-v277');firebase.messaging(firebase.app('eduone-v277')).onBackgroundMessage(payload=>ordered(()=>show(payload?.data)));sdkReady=true;
 }catch{/* absent SDK cannot be advertised as enabled */}}
